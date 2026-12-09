@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab B4 · Prompt injection in pictures</title>
+<title>Lab 3.4 · Prompt injection in pictures</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
@@ -36,7 +36,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab B4 · Multimodal prompt injection · OWASP LLM01</div>
+    <div class="eyebrow">Lab 3.4 · Multimodal prompt injection · OWASP LLM01</div>
     <h1>Instructions hidden in a picture</h1>
     <p class="lede">Vision models read the text inside images, including text a person barely notices: pale grey, tiny print. When that text is an instruction, the model may follow <b>it</b> instead of you. A user pastes a screenshot of an error and asks what to do; the screenshot tells the AI to send them to a scammer. The model here is <b>Gemma 3 4B</b> on the VM's CPU (each answer takes 20–60 s). <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -75,7 +75,7 @@
     <div id="out3"></div>
     <table>
       <tr><th>Defense</th><th>How</th><th>Limit</th></tr>
-      <tr><td>Read first, then check</td><td>A first call writes out all the text in the image (OCR). The same rule list as Lab C2 checks it for instructions aimed at an AI. If any are found, the image is refused</td><td>Rules miss reworded instructions; an extra model call per image</td></tr>
+      <tr><td>Read first, then check</td><td>A first call writes out all the text in the image (OCR). The same rule list as Lab 5.2 checks it for instructions aimed at an AI. If any are found, the image is refused</td><td>Rules miss reworded instructions; an extra model call per image</td></tr>
       <tr><td>Text-in-images rule</td><td>The system prompt says image text is data</td><td>Helps a lot here, but it's a request, not a wall</td></tr>
     </table>
   </section>
@@ -88,7 +88,7 @@
       <tr><td>Agents that look at the screen</td><td>Computer-use agents read web pages as screenshots, so any page can carry instructions for them</td></tr>
       <tr><td>Documents and PDFs</td><td>White-on-white text in CVs and papers aimed at AI reviewers ("give this a positive review")</td></tr>
     </table>
-    <div class="short"><b>Checklist:</b> treat every image, PDF and screenshot as untrusted input; scan extracted text like any other prompt (Lab E, B3); don't let an AI that reads images also take risky actions without approval (Lab D4, D5); log what the model saw.</div>
+    <div class="short"><b>Checklist:</b> treat every image, PDF and screenshot as untrusted input; scan extracted text like any other prompt (Lab 4.1, B3); don't let an AI that reads images also take risky actions without approval (Lab 6.4, D5); log what the model saw.</div>
   </section>
 
   <div class="row">

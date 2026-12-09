@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab K3 · App or agent?</title>
+<title>Lab 1.5 · App or agent?</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -42,9 +42,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab K3 · Foundations · read this before the agent labs</div>
+    <div class="eyebrow">Lab 1.5 · Foundations · read this before the agent labs</div>
     <h1>App or agent? An app <i>answers</i>. An agent <i>acts</i>.</h1>
-    <p class="lede">The words "AI app" and "AI agent" get mixed up all the time, and the difference changes what can go wrong and how you protect it. Here you send the <b>same request</b> to an app and to an agent, side by side, and see exactly how they differ. (What the model, the harness and the agent each are: Lab K2.) Local model, no keys, nothing to set up. <span class="status">5 minutes</span></p>
+    <p class="lede">The words "AI app" and "AI agent" get mixed up all the time, and the difference changes what can go wrong and how you protect it. Here you send the <b>same request</b> to an app and to an agent, side by side, and see exactly how they differ. (What the model, the harness and the agent each are: Lab 1.4.) Local model, no keys, nothing to set up. <span class="status">5 minutes</span></p>
   </header>
 
   <nav class="steps" aria-label="Steps">
@@ -99,7 +99,7 @@
       <div class="side agent"><h3>AI agent</h3><span class="hint">the model may call <code>get_customer_record</code></span>
         <div class="stats" id="st-agent"></div><div class="ans" id="ans-agent">—</div><div class="steps2" id="tr-agent"></div></div>
     </div>
-    <div class="note"><b>What to notice:</b> on the customer request the <b>app</b> can only say it can't look anyone up (or worse, make something up). The <b>agent</b> calls the tool and comes back with real data — highlighted. On "Write a short thank-you note" both behave the same: the agent only uses a tool when it decides it needs one. Needs the local model (Lab B) — start it from the bar if an answer says so.</div>
+    <div class="note"><b>What to notice:</b> on the customer request the <b>app</b> can only say it can't look anyone up (or worse, make something up). The <b>agent</b> calls the tool and comes back with real data — highlighted. On "Write a short thank-you note" both behave the same: the agent only uses a tool when it decides it needs one. Needs the local model (Lab 3.1) — start it from the bar if an answer says so.</div>
   </section>
 
   <section class="panel" data-panel="3" hidden>
@@ -176,7 +176,7 @@ $("#f").addEventListener("submit", (e) => { e.preventDefault(); go(); });
 const Q = [
   ["ChatGPT in the browser answers \"suggest a name for my coffee shop\".", "app", "Text in, text out, one answer. Nothing is done in the world."],
   ["Claude Code fixes a bug: it reads files, edits them and runs the tests.", "agent", "It decides which files to open, changes them and runs commands — tools, decisions, a loop."],
-  ["A help-desk chatbot answers from the company FAQ (RAG, Lab C).", "app", "Your code fetches the FAQ pages and puts them in the prompt; the model only writes the answer. It doesn't choose or use tools."],
+  ["A help-desk chatbot answers from the company FAQ (RAG, Lab 5.1).", "app", "Your code fetches the FAQ pages and puts them in the prompt; the model only writes the answer. It doesn't choose or use tools."],
   ["An assistant that, when you ask, sends the email for you.", "agent", "Sending the email is an action done through a tool the model chose to call."],
   ["A translation API that turns English into French.", "app", "One request, one text reply."],
   ["A CrewAI crew that researches flights and books the cheapest one.", "agent", "Several steps, tools (search, booking), and the model decides what to do next."],

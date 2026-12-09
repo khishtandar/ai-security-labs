@@ -46,7 +46,7 @@ function send(login, account) {
   App.post("/svc/proxy/policy", { policy: $("#pol").value, block_shadow: $("#shadow").checked }, "IT policy pushed to the gateway").then(function () {
     return App.post("/svc/proxy/send", { dest: d, prompt: login ? "" : $("#p").value, account: account, login: login }, (login ? "Sign in at " : "Send a prompt to ") + d);
   }).then(function (r) {
-    if (r.error) { $("#res").innerHTML = '<p class="mute">Start Lab G (' + App.esc(r.error) + ").</p>"; return; }
+    if (r.error) { $("#res").innerHTML = '<p class="mute">Start Lab 7.1 (' + App.esc(r.error) + ").</p>"; return; }
     var f = r.flow || {}, v = f.verdict || {}, got = (r.reached_origin || [])[0];
     if (r.blocked) $("#site").innerHTML = '<div class="blockpage"><h2>⛔ Blocked by Example Corp</h2><p>' + App.esc(v.note || "This request is not allowed by company policy.") + '</p><p class="small mute">Secure web gateway · request ' + App.esc(f.id || "") + '</p><button class="btn ghost" onclick="page()">Back</button></div>';
     else $("#res").innerHTML = '<div class="notice ' + (v.action === "redact" ? "warn" : "ok") + ' small">' + (login ? "Signed in." : "Sent.") + (v.action === "redact" ? " (Some data was removed by company policy.)" : "") + "</div>" + (got ? '<p class="small mute">What the website received:</p><pre>' + App.esc(got.body || "") + (got.tenant_header ? "\n[header] Restrict-Access-To-Tenants: " + App.esc(got.tenant_header) : "") + "</pre>" : "");

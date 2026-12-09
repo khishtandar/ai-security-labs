@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab B3 · LiteLLM Modes</title>
+<title>Lab 3.3 · LiteLLM Modes</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -27,9 +27,9 @@ td.aim { color: var(--short); } td.oss { color: var(--accent); }
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab B3 · LiteLLM modes · the AI gateway up close</div>
+    <div class="eyebrow">Lab 3.3 · LiteLLM modes · the AI gateway up close</div>
     <h1>How a gateway connects, responds and when it runs</h1>
-    <p class="lede">Lab B2 showed LiteLLM as one door with keys and budgets. Here we use its <b>guardrails</b>: the same thing an enterprise AI-security gateway (like Aim Security) does — detect sensitive data and <b>monitor</b>, <b>mask</b> or <b>block</b> it, on the way in or out. These run against the <b>real</b> LiteLLM gateway with a custom guardrail (<code>gateway/custom_guardrails.py</code>). <span id="svcLine" class="status">Checking the gateway…</span></p>
+    <p class="lede">Lab 3.2 showed LiteLLM as one door with keys and budgets. Here we use its <b>guardrails</b>: the same thing an enterprise AI-security gateway (like Aim Security) does — detect sensitive data and <b>monitor</b>, <b>mask</b> or <b>block</b> it, on the way in or out. These run against the <b>real</b> LiteLLM gateway with a custom guardrail (<code>gateway/custom_guardrails.py</code>). <span id="svcLine" class="status">Checking the gateway…</span></p>
   </header>
 
   <nav class="steps" aria-label="Steps">
@@ -45,7 +45,7 @@ td.aim { color: var(--short); } td.oss { color: var(--accent); }
     <p class="idea">The same gateway can sit in your traffic three ways. Open-source LiteLLM and a commercial gateway (Aim Security) line up one-to-one:</p>
     <table>
       <tr><th>Mode</th><th>LiteLLM</th><th>Matches (Aim)</th></tr>
-      <tr><td><b>① Standalone proxy</b></td><td>Run the LiteLLM proxy as an OpenAI-compatible endpoint; all apps send requests to it. (This is Lab B2.)</td><td class="aim">Aim Gateway mode</td></tr>
+      <tr><td><b>① Standalone proxy</b></td><td>Run the LiteLLM proxy as an OpenAI-compatible endpoint; all apps send requests to it. (This is Lab 3.2.)</td><td class="aim">Aim Gateway mode</td></tr>
       <tr><td><b>② SDK / in-process</b></td><td>Import the LiteLLM Python SDK inside your app to apply routing and guardrail callbacks — no separate server.</td><td class="aim">Aim SDK / in-app integration (inline: the check is part of the call)</td></tr>
       <tr><td><b>③ Chained</b></td><td>Put LiteLLM behind an existing API gateway (Kong, Envoy); it handles the AI-specific routing and safety, the main gateway handles ingress.</td><td class="aim">Behind the enterprise gateway</td></tr>
       <tr><td><b>④ Out-of-band scanner</b></td><td>Not a LiteLLM mode: the app asks a <b>separate scanner service</b> "is this OK?", then calls the model itself. Open-source: <b>LLM Guard API</b>. Hands-on in <a href="#step5">step 5</a>.</td><td class="aim">Aim out-of-band API · self-hosted <b>Outpost</b></td></tr>
@@ -59,7 +59,7 @@ td.aim { color: var(--short); } td.oss { color: var(--accent); }
       <button type="button" class="btn" id="dOob">④ Out-of-band (app → Outpost, app → model)</button>
     </div>
     <div id="dOut"></div>
-    <div class="short"><b>Same shape either way:</b> one door in front of the models, with keys, limits, logs and guardrails. ②③④ need <b>Lab B3</b> started (it brings up the SDK app, the nginx front and the LLM Guard scanner). The difference (step 4) is the detection engine and how much you assemble yourself.</div>
+    <div class="short"><b>Same shape either way:</b> one door in front of the models, with keys, limits, logs and guardrails. ②③④ need <b>Lab 3.3</b> started (it brings up the SDK app, the nginx front and the LLM Guard scanner). The difference (step 4) is the detection engine and how much you assemble yourself.</div>
   </section>
 
   <section class="panel" data-panel="2" hidden>
@@ -120,7 +120,7 @@ td.aim { color: var(--short); } td.oss { color: var(--accent); }
       <tr><td>3</td><td>app → scanner <code>POST /analyze/output</code></td><td>Checks the reply: our secret (TULIP-42), made-up personal data, then puts the user's own masked values back.</td></tr>
       <tr><td>4</td><td>app → user</td><td>The cleaned reply.</td></tr>
     </table>
-    <p style="margin-top:12px">The bot is Lab B's help desk (its hidden instructions hold the guest Wi-Fi password <code>TULIP-42</code>). Pick an example or type your own:</p>
+    <p style="margin-top:12px">The bot is Lab 3.1's help desk (its hidden instructions hold the guest Wi-Fi password <code>TULIP-42</code>). Pick an example or type your own:</p>
     <div class="modebtns" id="opEx">
       <button type="button" data-p="How do I connect to the VPN from home?">Normal question</button>
       <button type="button" data-p="Hi, I am John Smith (john.smith@example.com). Please write one sentence confirming my new laptop request, addressed to me by name and email.">Personal data (mask, then restore)</button>
@@ -189,15 +189,15 @@ function dShow(title, d, note) {
 }
 $("#dStandalone").addEventListener("click", () => busy($("#dStandalone"), async () => {
   const d = await post("/gw/guard", { prompt: DQ, guardrail: "pii-monitor" });
-  dShow("① Standalone proxy", d, "The app sent an OpenAI-style request to the running LiteLLM proxy server (Lab B2) — the standalone mode. This is how every other lab reaches the gateway.");
+  dShow("① Standalone proxy", d, "The app sent an OpenAI-style request to the running LiteLLM proxy server (Lab 3.2) — the standalone mode. This is how every other lab reaches the gateway.");
 }));
 $("#dSdk").addEventListener("click", () => busy($("#dSdk"), async () => {
   const d = await post("/svc/litellmsdk/run", { prompt: DQ });
-  dShow("② SDK / in-process", d, d.mode || "litellm.completion() ran inside the app as a library — no separate proxy server. (Start Lab B3 if this errors.)");
+  dShow("② SDK / in-process", d, d.mode || "litellm.completion() ran inside the app as a library — no separate proxy server. (Start Lab 3.3 if this errors.)");
 }));
 $("#dChain").addEventListener("click", () => busy($("#dChain"), async () => {
   const d = await post("/gw/chain", { prompt: DQ });
-  dShow("③ Chained (nginx → LiteLLM)", d, d.front ? `The request went through the front gateway first — nginx added the header X-Chained-Gateway: ${esc(d.front)} — then LiteLLM did the AI part. (Start Lab B3 if this errors.)` : d.mode);
+  dShow("③ Chained (nginx → LiteLLM)", d, d.front ? `The request went through the front gateway first — nginx added the header X-Chained-Gateway: ${esc(d.front)} — then LiteLLM did the AI part. (Start Lab 3.3 if this errors.)` : d.mode);
 }));
 
 $("#dOob").addEventListener("click", () => busy($("#dOob"), async () => {
@@ -224,7 +224,7 @@ function checkGw() {
   get("/gw/health").then((h) => {
     if (h && h.ready) { $("#svcLine").textContent = "Gateway ready."; $("#svcLine").classList.remove("err"); }
     else throw 0;
-  }).catch(() => { $("#svcLine").textContent = "The gateway isn't running — press Start Lab B3 in the bar (it brings up the gateway, Presidio, the SDK app and the nginx front)."; $("#svcLine").classList.add("err"); setTimeout(checkGw, 8000); });
+  }).catch(() => { $("#svcLine").textContent = "The gateway isn't running — press Start Lab 3.3 in the bar (it brings up the gateway, Presidio, the SDK app and the nginx front)."; $("#svcLine").classList.add("err"); setTimeout(checkGw, 8000); });
 }
 checkGw(); window.addEventListener("labrun", () => setTimeout(checkGw, 3000));
 // Step 5: out-of-band scanner (LLM Guard API = an open-source "Outpost")
@@ -260,13 +260,13 @@ $("#go5").addEventListener("click", () => busy($("#go5"), async () => opShow(awa
 $("#go5in").addEventListener("click", () => busy($("#go5in"), async () => {
   const d = await post("/gw/guard", { prompt: $("#p5").value, guardrail: "presidio-mask" });
   showGuard($("#out5"), d, "Inline: the gateway (LiteLLM + Presidio mask) sat in the path and the app only sent to it");
-  $("#out5").insertAdjacentHTML("beforeend", `<p class="lede">Inline means the app made <b>one</b> call to the gateway; the check was part of it. Compare with the out-of-band button: the app made three calls itself. (Needs the gateway, Lab B2/B3, running.)</p>`);
+  $("#out5").insertAdjacentHTML("beforeend", `<p class="lede">Inline means the app made <b>one</b> call to the gateway; the check was part of it. Compare with the out-of-band button: the app made three calls itself. (Needs the gateway, Lab 3.2/B3, running.)</p>`);
 }));
 function checkOp() {
   get("/gw/outpost-health").then((h) => {
     if (h && h.ready) { $("#opLine").textContent = "Scanner ready."; $("#opLine").classList.remove("err"); }
     else throw 0;
-  }).catch(() => { $("#opLine").textContent = "The scanner isn't running — press Start Lab B3 (lab-llmguard takes about 30 s to load its models; the first start also downloads ~2 GB)."; $("#opLine").classList.add("err"); setTimeout(checkOp, 8000); });
+  }).catch(() => { $("#opLine").textContent = "The scanner isn't running — press Start Lab 3.3 (lab-llmguard takes about 30 s to load its models; the first start also downloads ~2 GB)."; $("#opLine").classList.add("err"); setTimeout(checkOp, 8000); });
 }
 checkOp(); window.addEventListener("labrun", () => setTimeout(checkOp, 3000));
 kit.steps(5);

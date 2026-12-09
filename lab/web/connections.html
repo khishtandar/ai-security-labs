@@ -49,7 +49,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); border-radius: 8
   <section class="panel">
     <h2>Every container and port</h2>
     <div style="overflow-x:auto"><table id="comps"></table></div>
-    <div class="short"><b>Why so few ports are open:</b> the containers on one system talk over Docker's own network, which nothing outside can reach. Only pages, terminals and admin pages are published. Lab B's <code>11434</code> (Ollama's API, no password) stays closed: that's Lab B step 6.</div>
+    <div class="short"><b>Why so few ports are open:</b> the containers on one system talk over Docker's own network, which nothing outside can reach. Only pages, terminals and admin pages are published. Lab 3.1's <code>11434</code> (Ollama's API, no password) stays closed: that's Lab 3.1 step 6.</div>
   </section>
 
   <section class="panel">
@@ -61,7 +61,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); border-radius: 8
 
   <section class="panel">
     <h2>Move a lab to another system</h2>
-    <p class="idea">For example the model (Lab B) on a bigger PC, so answers come faster and this VM has more free memory. Pick what moves and type the IP addresses: the page writes the settings and commands for both systems.</p>
+    <p class="idea">For example the model (Lab 3.1) on a bigger PC, so answers come faster and this VM has more free memory. Pick what moves and type the IP addresses: the page writes the settings and commands for both systems.</p>
     <div class="fields">
       <label>This system's IP (the portal)<input id="ip1" spellcheck="false"></label>
       <label>The other system's IP<input id="ip2" value="192.168.1.50" spellcheck="false"></label>
@@ -78,15 +78,15 @@ const { $, esc, get } = kit;
 const GB = (b) => (b / 1073741824).toFixed(1) + " GB";
 // What can move, which compose services that is, its ports on the other system, and the portal's setting for it.
 const MOVE = [
-  { id: "ollama", label: "Lab B · the model (lab-ollama)", svc: ["lab-ollama"], ports: [11434, 7683], set: (ip) => [["LAB_OLLAMA_URL", `http://${ip}:11434`]], needsModel: false, heavy: "1-6 GB of memory" },
-  { id: "art", label: "Lab A2 step 6 · ART (lab-art)", svc: ["lab-art"], ports: [8002], set: (ip) => [["LAB_ART", `http://${ip}:8002`]] },
-  { id: "gateway", label: "Lab B2 · gateway + database", svc: ["lab-gateway-db", "lab-gateway"], ports: [4000], set: (ip) => [["LAB_GATEWAY", `http://${ip}:4000`]], needsModel: true, phoenix: true },
-  { id: "rag", label: "Lab C · RAG (lab-rag)", svc: ["lab-rag"], ports: [8010], set: (ip) => [["LAB_RAG_URL", `http://${ip}:8010`]], needsModel: true },
-  { id: "agent", label: "Lab D · our agent (lab-agent)", svc: ["lab-agent"], ports: [8012], set: (ip) => [["LAB_AGENT_URL", `http://${ip}:8012`]], needsModel: true },
-  { id: "goose", label: "Lab D step 5 · Goose (lab-goose)", svc: ["lab-goose"], ports: [7685, 9999], set: (ip) => [["LAB_GOOSE_URL", `http://${ip}:9999`]], needsModel: true },
-  { id: "guard", label: "Lab E · guardrails (lab-guard)", svc: ["lab-guard"], ports: [8011], set: (ip) => [["LAB_GUARD_URL", `http://${ip}:8011`]], needsModel: true },
-  { id: "soc", label: "Lab H · SOC (lab-soc)", svc: ["lab-soc"], ports: [8014], set: (ip) => [["LAB_SOC_URL", `http://${ip}:8014`]], needsModel: true },
-  { id: "phish", label: "Lab I · phishing (lab-phish)", svc: ["lab-phish"], ports: [8015], set: (ip) => [["LAB_PHISH_URL", `http://${ip}:8015`]], needsModel: true },
+  { id: "ollama", label: "Lab 3.1 · the model (lab-ollama)", svc: ["lab-ollama"], ports: [11434, 7683], set: (ip) => [["LAB_OLLAMA_URL", `http://${ip}:11434`]], needsModel: false, heavy: "1-6 GB of memory" },
+  { id: "art", label: "Lab 1.2 step 6 · ART (lab-art)", svc: ["lab-art"], ports: [8002], set: (ip) => [["LAB_ART", `http://${ip}:8002`]] },
+  { id: "gateway", label: "Lab 3.2 · gateway + database", svc: ["lab-gateway-db", "lab-gateway"], ports: [4000], set: (ip) => [["LAB_GATEWAY", `http://${ip}:4000`]], needsModel: true, phoenix: true },
+  { id: "rag", label: "Lab 5.1 · RAG (lab-rag)", svc: ["lab-rag"], ports: [8010], set: (ip) => [["LAB_RAG_URL", `http://${ip}:8010`]], needsModel: true },
+  { id: "agent", label: "Lab 6.1 · our agent (lab-agent)", svc: ["lab-agent"], ports: [8012], set: (ip) => [["LAB_AGENT_URL", `http://${ip}:8012`]], needsModel: true },
+  { id: "goose", label: "Lab 6.1 step 5 · Goose (lab-goose)", svc: ["lab-goose"], ports: [7685, 9999], set: (ip) => [["LAB_GOOSE_URL", `http://${ip}:9999`]], needsModel: true },
+  { id: "guard", label: "Lab 4.1 · guardrails (lab-guard)", svc: ["lab-guard"], ports: [8011], set: (ip) => [["LAB_GUARD_URL", `http://${ip}:8011`]], needsModel: true },
+  { id: "soc", label: "Lab 8.1 · SOC (lab-soc)", svc: ["lab-soc"], ports: [8014], set: (ip) => [["LAB_SOC_URL", `http://${ip}:8014`]], needsModel: true },
+  { id: "phish", label: "Lab 8.2 · phishing (lab-phish)", svc: ["lab-phish"], ports: [8015], set: (ip) => [["LAB_PHISH_URL", `http://${ip}:8015`]], needsModel: true },
   { id: "webui", label: "Tools · Open WebUI (lab-webui)", svc: ["lab-webui"], ports: [3000], set: (ip) => [["LAB_WEBUI_HOST", ip]], needsModel: true },
   { id: "phoenix", label: "Tools · Phoenix (lab-phoenix)", svc: ["lab-phoenix"], ports: [6006], set: (ip) => [["LAB_PHOENIX_URL", `http://${ip}:6006`]] },
 ];
@@ -106,7 +106,7 @@ function draw(c) {
       const cls = st.startsWith("running") && x.reachable !== false || st === "always on" ? "on" : st.includes("reach") || st.startsWith("not") ? "err" : "";
       const open = x.ports.filter((p) => p.use === "browser").map((p) => `<a href="${labURL(p.port, p.path)}" target="_blank" rel="noopener">${esc(labHost(p.port))}:${p.port}${p.path && p.path !== "/" ? esc(p.path) : ""}</a> ${esc(p.what)}`).join("<br>") || '<span class="int">none</span>';
       const inner = x.ports.filter((p) => p.use !== "browser").map((p) => `<span class="int">:${p.port} ${esc(p.what)} · ${p.use === "portal" ? "the portal" : "the labs"}</span>`).join("<br>") || '<span class="int">none</span>';
-      return `<tr><td><code>${esc(x.container)}</code><br><span class="int">${esc(x.lab ? (/^[A-I]2?(, [A-I]2?)*$/.test(x.lab) ? "Lab " + x.lab : "Tools") : "")}</span><br><span class="lede" style="font-size:.85rem">${esc(x.what)}</span></td>
+      return `<tr><td><code>${esc(x.container)}</code><br><span class="int">${esc(x.lab ? (/^[A-I]2?(, [A-I]2?)*$/.test(x.lab) ? "Lab " + (window.labNo || String)(x.lab) : "Tools") : "")}</span><br><span class="lede" style="font-size:.85rem">${esc(x.what)}</span></td>
         <td>${esc(x.host || x.system || "this system")}</td><td><span class="dot ${cls}"></span>${esc(st)}</td><td>${open}</td><td>${inner}</td>
         <td>${(x.needs || []).map((n) => "<code>" + esc((by[n] || {}).container || n) + "</code>").join("<br>") || '<span class="int">-</span>'}</td>
         <td>${x.env ? "<code>" + esc(x.env) + "</code>" + (x.url ? '<br><span class="int">' + esc(x.url) + "</span>" : "") : '<span class="int">-</span>'}</td></tr>`;
@@ -190,7 +190,7 @@ window.addEventListener("labconn", () => { if (C) draw(C); });   // labs.js now 
 // The container list: how each one is made (built here or a ready-made image), with its live state from /labs/status.
 (function () {
   var I = [
-    ["tiny-llm", "tiny-llm:dev", "built", "./ (Dockerfile)", "A, A2", "The portal: every page, the only door to the labs, Labs A and A2"],
+    ["tiny-llm", "tiny-llm:dev", "built", "./ (Dockerfile)", "A, A2", "The portal: every page, the only door to the labs, Labs 1.1 and 1.2"],
     ["lab-control", "lab-control:dev", "built", "./control", "all", "Starts and stops the lab containers (the only one with the Docker socket)"],
     ["lab-ssh", "lab-ssh:dev", "built", "./ssh", "all", "The >_ SSH terminal in the browser (:7690)"],
     ["lab-ollama", "lab-ollama:dev", "built", "./ollama", "B", "The model server: Llama 3.2, Llama Guard 3, nomic-embed-text"],

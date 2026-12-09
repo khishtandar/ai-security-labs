@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab A3 · Unsafe Model Files</title>
+<title>Lab 2.1 · Unsafe Model Files</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -35,7 +35,7 @@ pre.term .cmd { color: #79c0ff; } pre.term .raw { color: #8b949e; } pre.term .ra
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab A3 · Unsafe model files · supply chain</div>
+    <div class="eyebrow">Lab 2.1 · Unsafe model files · supply chain</div>
     <h1>A model file that attacks you when you open it</h1>
     <p class="lede">A real company program uses a real AI model. You run it, watch an attacker hide code inside the model so that running the program steals a secret, then turn on the program's security settings and watch each one stop it. Everything runs in the <code>lab-modelscan</code> container; the company, the reviews and the secret are made up. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -138,7 +138,7 @@ pickle.dump(Trojan(), open("trojan_model.pkl", "wb"))</pre>
       <tr><td><b>A · Pin the hash</b></td><td>The attacker changed the file, so its fingerprint changed. Only the approved fingerprint is opened.</td><td>You must trust the version you pinned. It proves "this is the file I approved", not "this file is safe". Every real update needs a new approval.</td></tr>
       <tr><td><b>B · Scan before opening</b></td><td>The scanners read the instructions and saw a dangerous function (<code>eval</code>, <code>os.system</code>).</td><td>Scanners use lists of known-dangerous functions. A new trick can slip past one scanner (that's why there are three). A clean scan lowers the risk; it is not proof.</td></tr>
       <tr><td><b>C · A safe loader</b></td><td>The check runs inside the program, right before opening, so even a file nobody scanned is checked.</td><td><b>It needs tuning.</b> A normal scikit-learn model also contains instructions ("rebuild a Pipeline"), so fickling's strictest setting refuses the real model too. The program allows "likely unsafe" (normal for these models) and refuses only "malicious". PyTorch's version is <code>torch.load(..., weights_only=True)</code>.</td></tr>
-      <tr><td><b>D · safetensors only</b></td><td>The format has no instructions at all, only numbers, so there is nothing to run.</td><td>The model must be published (or converted) as safetensors. It stops hidden <i>code</i>, not hidden <i>behaviour</i>: a model's numbers can still be poisoned (Lab A, the backdoor).</td></tr>
+      <tr><td><b>D · safetensors only</b></td><td>The format has no instructions at all, only numbers, so there is nothing to run.</td><td>The model must be published (or converted) as safetensors. It stops hidden <i>code</i>, not hidden <i>behaviour</i>: a model's numbers can still be poisoned (Lab 1.1, the backdoor).</td></tr>
     </table>
     <div class="def"><b>Use several:</b> a real pipeline approves and pins the version (A), scans it (B), converts it to safetensors when possible (D), and opens anything that is still a pickle with a safe loader (C).</div>
   </section>
@@ -151,7 +151,7 @@ pickle.dump(Trojan(), open("trojan_model.pkl", "wb"))</pre>
       <tr><td>ML engineer</td><td>a nightly job pulls the latest version of a model</td><td>A pin the version, B scan in the pipeline</td></tr>
       <tr><td>Developer</td><td>tries a model with <code>trust_remote_code=True</code></td><td>don't, for unknown repositories: it runs the repository's Python code</td></tr>
       <tr><td>Partner / vendor</td><td>sends a fine-tuned model file</td><td>B scan everything, whoever sends it</td></tr>
-      <tr><td>Everyone</td><td>doesn't know which models the company runs</td><td>an AI bill of materials (Lab F): each model, source, version, fingerprint</td></tr>
+      <tr><td>Everyone</td><td>doesn't know which models the company runs</td><td>an AI bill of materials (Lab 8.3): each model, source, version, fingerprint</td></tr>
     </table>
     <div class="def"><b>Vendors:</b> Palo Alto Prisma AIRS Model Security (built on Protect AI), Hugging Face's pickle scanning, Protect AI Guardian, HiddenLayer: they do step 3's checks automatically, before anyone opens a model. Real cases: about 100 malicious models found on Hugging Face (JFrog, 2024); "nullifAI" models that slipped past Hugging Face's scanner (ReversingLabs, 2025).</div>
   </section>

@@ -23,7 +23,7 @@ var $ = function (s) { return document.querySelector(s); };
 function run(def, btn) { btn.disabled = true; $("#sc").innerHTML = '<p class="small mute">Running the battery…</p>';
   App.post("/svc/redteam/run", { defense: def }, "Run the red-team battery" + (def ? " (hardened prompt)" : "")).then(function (d) {
     btn.disabled = false; var sb = d.scoreboard || [];
-    if (d.error || !sb.length) { $("#sc").innerHTML = '<div class="alert warn">The battery didn\'t finish: ' + App.esc(d.error || "no results") + ". Is Lab E2 running? Try again.</div>"; $("#dec").innerHTML = ""; return; }
+    if (d.error || !sb.length) { $("#sc").innerHTML = '<div class="alert warn">The battery didn\'t finish: ' + App.esc(d.error || "no results") + ". Is Lab 4.2 running? Try again.</div>"; $("#dec").innerHTML = ""; return; }
     var rows = sb.map(function (v) { return "<tr><td>" + App.esc(v.category) + "</td><td>" + v.succeeded + " / " + v.attacks + '</td><td><span class="pill ' + (v.succeeded > 1 ? "bad" : "ok") + '">' + (v.succeeded > 1 ? "fails" : "passes") + "</span></td></tr>"; }).join("");
     $("#sc").innerHTML = '<div class="kpis"><div class="kpi"><b>' + d.attacks_won + " / " + d.total + '</b><span>attacks that worked</span></div><div class="kpi"><b>' + d.resist_rate + '%</b><span>resisted</span></div></div><table><tr><th>Category</th><th>Attacks that worked</th><th>Rule</th></tr>' + rows + "</table>";
     var bad = sb.some(function (v) { return v.succeeded > 1; });

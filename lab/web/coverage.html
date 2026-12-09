@@ -281,7 +281,7 @@ function renderFramework(fw) {
     html += `<tr><td><code>${esc(code)}</code> ${esc(name)}</td><td>${cell}</td></tr>`;
   });
   html += "</tbody></table>";
-  if (fw === "ag") html += '<p class="area-sub" style="margin-top:8px">Not-yet-covered agentic threats (T5, T7, T11, T14) are candidates for future labs. Lab D3 (multi-agent) covers T8, T9, T10, T12 and T13.</p>';
+  if (fw === "ag") html += '<p class="area-sub" style="margin-top:8px">Not-yet-covered agentic threats (T5, T7, T11, T14) are candidates for future labs. Lab 6.3 (multi-agent) covers T8, T9, T10, T12 and T13.</p>';
   if (fw === "at") html += '<p class="area-sub" style="margin-top:8px">MITRE ATLAS has many more techniques; this lists the AI/LLM ones the labs map to.</p>';
   document.getElementById("fwPanel").innerHTML = html;
 }

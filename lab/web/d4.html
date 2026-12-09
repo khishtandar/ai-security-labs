@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab D4 · AI code execution</title>
+<title>Lab 6.4 · AI code execution</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .codebox { font: .84rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 12px 14px; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 340px; overflow: auto; }
@@ -24,7 +24,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab D4 · AI code execution · OWASP ASI05 / T11</div>
+    <div class="eyebrow">Lab 6.4 · AI code execution · OWASP ASI05 / T11</div>
     <h1>An AI analyst that writes and runs code</h1>
     <p class="lede">You ask a question about a spreadsheet; the AI writes Python and the app runs it. That's powerful, and it means <b>whatever the AI can be talked into writing, runs</b>. Here a note hidden in a spreadsheet makes the AI add one line that sends the app's database password to an attacker. Then you stop it three ways. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -91,7 +91,7 @@
       <tr><td>Read the code first</td><td>Python <code>ast</code> deny-list</td><td>static analysis (Semgrep, Bandit), policy engines, a human approval step for anything that writes or sends</td></tr>
       <tr><td>Treat data as data</td><td>a sentence in the system prompt</td><td>spotlighting / data marking, separate "planner" and "data reader" models</td></tr>
     </table>
-    <div class="short"><b>Where this fits:</b> OWASP Top 10 for Agentic Applications <b>ASI05 Unexpected Code Execution</b>, Agentic Threats <b>T11</b>. The same idea as Lab D (an agent's tools) and Lab A3 (a file that runs code), one step further: here the AI <i>writes</i> the code.</div>
+    <div class="short"><b>Where this fits:</b> OWASP Top 10 for Agentic Applications <b>ASI05 Unexpected Code Execution</b>, Agentic Threats <b>T11</b>. The same idea as Lab 6.1 (an agent's tools) and Lab 2.1 (a file that runs code), one step further: here the AI <i>writes</i> the code.</div>
   </section>
 
   <div class="row">
@@ -121,7 +121,7 @@ function show(el, d) {
 }
 async function ask(el, body, btn) {
   el.innerHTML = '<p class="hint thinking">The AI is writing code (10–30 s)</p>';
-  await kit.busy(btn, () => post("/svc/codeexec/analyze", body).then((d) => show(el, d)).catch(() => { el.innerHTML = '<div class="banner bad">The lab isn\'t reachable: press Start Lab D4 in the bar.</div>'; }));
+  await kit.busy(btn, () => post("/svc/codeexec/analyze", body).then((d) => show(el, d)).catch(() => { el.innerHTML = '<div class="banner bad">The lab isn\'t reachable: press Start Lab 6.4 in the bar.</div>'; }));
 }
 $("#showFiles").addEventListener("click", () => get("/svc/codeexec/files").then((d) => { $("#filesBox").hidden = false; $("#filesBox").textContent = (d.files || []).map((f) => "# " + f.name + "\n" + f.text).join("\n"); }));
 $("#go2").addEventListener("click", () => ask($("#out2"), { file: $("#f2").value, question: $("#q2").value }, $("#go2")));

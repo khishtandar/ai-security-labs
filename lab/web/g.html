@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab G · Network Layer</title>
+<title>Lab 7.1 · Network Layer</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -20,9 +20,9 @@ mark.pii { background: var(--bad-soft); color: var(--bad); border-radius: 3px; p
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab G · Network layer (SASE view) · a real inline proxy</div>
+    <div class="eyebrow">Lab 7.1 · Network layer (SASE view) · a real inline proxy</div>
     <h1>AI security on the wire, not in the app</h1>
-    <p class="lede">Labs B to E put controls inside the AI app. Here a <b>real inline proxy (mitmproxy)</b> sits on the network path, like a SASE or secure web gateway (Palo Alto AI Access, Fortinet FortiDLP). It decrypts the AI traffic (TLS inspection), sees every AI service in use, checks prompts for sensitive data, and decides which accounts may log in. Everything runs inside the <code>lab-proxy</code> container: a client, the proxy and a stand-in AI service, all on localhost. Nothing reaches the real internet; all data is made up. <span id="svcLine" class="status">Checking the lab…</span></p>
+    <p class="lede">Labs 3.1 to 4.1 put controls inside the AI app. Here a <b>real inline proxy (mitmproxy)</b> sits on the network path, like a SASE or secure web gateway (Palo Alto AI Access, Fortinet FortiDLP). It decrypts the AI traffic (TLS inspection), sees every AI service in use, checks prompts for sensitive data, and decides which accounts may log in. Everything runs inside the <code>lab-proxy</code> container: a client, the proxy and a stand-in AI service, all on localhost. Nothing reaches the real internet; all data is made up. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
 
   <nav class="steps" aria-label="Steps">
@@ -42,7 +42,7 @@ mark.pii { background: var(--bad-soft); color: var(--bad); border-radius: 3px; p
     </div>
     <div class="cards" id="cards1"></div>
     <table id="ai1"></table>
-    <div class="sec"><b>Shadow AI:</b> AI used without approval, often with company data pasted in. A gateway sees it because all the traffic crosses it, even services IT never heard of. Note a <b>build server</b> calling an AI API: that is usually an API key left in a script (Lab I, step 3).</div>
+    <div class="sec"><b>Shadow AI:</b> AI used without approval, often with company data pasted in. A gateway sees it because all the traffic crosses it, even services IT never heard of. Note a <b>build server</b> calling an AI API: that is usually an API key left in a script (Lab 8.2, step 3).</div>
   </section>
 
   <section class="panel" data-panel="2" hidden>
@@ -97,11 +97,11 @@ mark.pii { background: var(--bad-soft); color: var(--bad); border-radius: 3px; p
     <table>
       <tr><th></th><th>On the network (SASE, proxy)</th><th>In the app (Labs B-E)</th></tr>
       <tr><td>Which AI services are used</td><td>All of them, including shadow AI</td><td>Only its own</td></tr>
-      <tr><td>Personal data in prompts</td><td>Yes, if TLS is inspected</td><td>Yes (guardrails, Lab E)</td></tr>
+      <tr><td>Personal data in prompts</td><td>Yes, if TLS is inspected</td><td>Yes (guardrails, Lab 4.1)</td></tr>
       <tr><td>Personal vs company accounts</td><td>Yes: tenant control</td><td>No</td></tr>
       <tr><td>Prompt injection, hidden documents</td><td>Hard: it doesn't know the app's rules</td><td>Yes: it knows the context</td></tr>
       <tr><td>AI on the laptop itself (local models)</td><td>No: nothing crosses the network</td><td>No</td></tr>
-      <tr><td>Agents and tool calls (Lab D)</td><td>Only the traffic they make</td><td>Yes: approvals, allow-lists</td></tr>
+      <tr><td>Agents and tool calls (Lab 6.1)</td><td>Only the traffic they make</td><td>Yes: approvals, allow-lists</td></tr>
     </table>
     <div class="def"><b>Use both:</b> the network for visibility, DLP and account control across every AI service; the app for injection, permissions and tools. Neither replaces the other.</div>
   </section>

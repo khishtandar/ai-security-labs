@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab B5 · Runaway agents and cost</title>
+<title>Lab 3.5 · Runaway agents and cost</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -26,7 +26,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab B5 · Runaway agents and denial of wallet · OWASP LLM10 · ASI08</div>
+    <div class="eyebrow">Lab 3.5 · Runaway agents and denial of wallet · OWASP LLM10 · ASI08</div>
     <h1>An agent that never stops, and the bill that follows</h1>
     <p class="lede">An order-status agent asks a shipping system that's broken: it always says "pending, try again". The agent's own code won't accept an answer until the status is final. So it loops, and <b>every turn is a paid model call</b>. You watch the real token count and a price like a big hosted model, then stop it four ways. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -57,7 +57,7 @@
     <table>
       <tr><th>Control</th><th>Stops</th><th>Where it lives in real systems</th></tr>
       <tr><td>Step limit</td><td>any loop, after N turns</td><td>agent frameworks: <code>max_iterations</code> (LangChain), <code>max_turns</code>, recursion limits (LangGraph)</td></tr>
-      <tr><td>Budget</td><td>spend per run, per user, per day</td><td>the AI gateway (Lab B2: LiteLLM budgets), provider spend limits</td></tr>
+      <tr><td>Budget</td><td>spend per run, per user, per day</td><td>the AI gateway (Lab 3.2: LiteLLM budgets), provider spend limits</td></tr>
       <tr><td>Circuit breaker</td><td>the same failing action again and again</td><td>the agent's code or a tool proxy; also back-off between retries</td></tr>
       <tr><td>Kill switch</td><td>anything, right now, by a human</td><td>an admin "stop all agents" control; revoke the agent's key at the gateway</td></tr>
     </table>
@@ -68,7 +68,7 @@
     <p class="idea">300 requests in one minute from one user, each about 900 tokens in and 150 out.</p>
     <div class="opts"><label class="sw"><input type="checkbox" id="o_rl"> Rate limit per user: 10 at once, then 1 every 6 s</label><button type="button" class="btn primary" id="go3">Send the flood</button></div>
     <div id="out3"></div>
-    <div class="short"><b>Unbounded consumption</b> (OWASP LLM10) is also "free compute abuse": people using your chatbot as a free LLM, scraping, or just costing you money. Rate limits and budgets belong at the gateway, per user and per key (Lab B2 step 3–4).</div>
+    <div class="short"><b>Unbounded consumption</b> (OWASP LLM10) is also "free compute abuse": people using your chatbot as a free LLM, scraping, or just costing you money. Rate limits and budgets belong at the gateway, per user and per key (Lab 3.2 step 3–4).</div>
   </section>
 
   <section class="panel" data-panel="4" hidden>

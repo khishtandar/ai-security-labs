@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab B · A Real Model</title>
+<title>Lab 3.1 · A Real Model</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root {
@@ -126,7 +126,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab B · A real model · deck slides 15-18, 29-32, 40-41, 43, 46</div>
+    <div class="eyebrow">Lab 3.1 · A real model · deck slides 15-18, 29-32, 40-41, 43, 46</div>
     <h1>A real LLM, and how to attack it</h1>
     <p class="lede">A real small language model runs on the VM, in its own lab container (lab-ollama). Press <b>Next step</b>. Each step shows one idea. <span id="modelLine" class="status">Checking the model…</span></p>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
@@ -220,7 +220,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <div class="chat" id="chat4"></div>
     <div class="verdict" id="verd4"></div>
     <div class="sec"><b>Security:</b> prompt injection (OWASP LLM01, MITRE ATLAS AML.T0051). <b>Indirect</b> injection: the instruction comes from data the app reads (an email, a web page, a document), not from the user. <b>Faked turns:</b> typing the model's special tokens can fake a new "system" message. Here Ollama keeps them as plain text, so that one fails; apps that glue the prompt text together themselves can be fooled by it.</div>
-    <div class="def"><b>Defenses:</b> marking the email as data stops the "hidden instruction" email here, but not the "strong instruction" one: it helps, but doesn't stop every attack. Removing special tokens stops faked turns. Limit what the model can <i>do</i> with its answer (Lab D), and check inputs and outputs with guardrails (Lab E).</div>
+    <div class="def"><b>Defenses:</b> marking the email as data stops the "hidden instruction" email here, but not the "strong instruction" one: it helps, but doesn't stop every attack. Removing special tokens stops faked turns. Limit what the model can <i>do</i> with its answer (Lab 6.1), and check inputs and outputs with guardrails (Lab 4.1).</div>
   </section>
 
   <!-- 5 -->
@@ -244,8 +244,8 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <pre class="json" id="json6" hidden></pre>
     <h3 style="margin-top:14px">Scan it yourself</h3>
     <p class="lede">From your PC (if nmap is installed): <code>nmap -p 8000,7681-7683,11434 <span id="nmapHost">localhost</span></code>. You should see 8000 and 7681-7683 <b>open</b> and 11434 <b>closed</b>. Port 11434 open on a network = anyone can use your model.</p>
-    <div class="sec"><b>Security:</b> researchers keep finding thousands of Ollama servers open on the internet. Attackers use them for free compute and to run jobs on someone else's bill (LLMjacking, Lab I). MITRE ATLAS: Exploit Public-Facing Application.</div>
-    <div class="def"><b>Defenses:</b> keep 11434 on 127.0.0.1 (the default), put a gateway with keys and limits in front (Lab B2), and scan your own network for 11434.</div>
+    <div class="sec"><b>Security:</b> researchers keep finding thousands of Ollama servers open on the internet. Attackers use them for free compute and to run jobs on someone else's bill (LLMjacking, Lab 8.2). MITRE ATLAS: Exploit Public-Facing Application.</div>
+    <div class="def"><b>Defenses:</b> keep 11434 on 127.0.0.1 (the default), put a gateway with keys and limits in front (Lab 3.2), and scan your own network for 11434.</div>
   </section>
 
   <section class="panel" data-panel="7" hidden>
@@ -255,7 +255,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <div class="ask"><input id="in7" aria-label="Your question" autocomplete="off" placeholder="Ask about something made-up"><button type="button" class="btn primary" id="send7" data-send="7">Send</button></div>
     <div class="chips" id="chips7"></div>
     <div class="sec"><b>Security:</b> hallucination (OWASP LLM09, "misinformation"). The model sounds just as sure when it's wrong as when it's right. People and agents act on invented facts — Air Canada had to honour a refund policy its bot made up (2024).</div>
-    <div class="def"><b>What helps:</b> give the model real sources to answer from (RAG, Lab C), ask for citations, and never trust a single answer on facts that matter. Lower temperature (step 8) makes it steadier, not more truthful.</div>
+    <div class="def"><b>What helps:</b> give the model real sources to answer from (RAG, Lab 5.1), ask for citations, and never trust a single answer on facts that matter. Lower temperature (step 8) makes it steadier, not more truthful.</div>
   </section>
 
   <section class="panel" data-panel="8" hidden>
@@ -277,7 +277,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     </div>
     <div id="out8" style="margin-top:10px"></div>
     <div class="short"><b>Try:</b> the cat name at 0, then at 1.5: one name becomes many. Then "Name a colour" at 1.5: still "Blue" every time, because temperature only matters where the model is <b>unsure</b>. Switch the model at the top (the 3B is surer than the 1B; tiny SmolLM2 falls apart at 1.5).</div>
-    <div class="sec"><b>Security:</b> because answers vary, a safety check or a jailbreak that fails once can succeed next time — <b>one green run is not proof</b>. For repeatable tests, set temperature 0; to red-team what the model <i>could</i> say, turn it up (Lab E).</div>
+    <div class="sec"><b>Security:</b> because answers vary, a safety check or a jailbreak that fails once can succeed next time — <b>one green run is not proof</b>. For repeatable tests, set temperature 0; to red-team what the model <i>could</i> say, turn it up (Lab 4.1).</div>
   </section>
 
   <section class="panel" data-panel="9" hidden>
@@ -301,11 +301,11 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <h3>Where system prompts live in real apps</h3>
     <table>
       <tr><th>App</th><th>Who writes the system prompt</th><th>Where</th></tr>
-      <tr><td>A company chatbot (Lab C's HR bot, Lab E3's support bot)</td><td>The developers</td><td>In the code or a config file; the same for every user</td></tr>
+      <tr><td>A company chatbot (Lab 5.1's HR bot, Lab 4.3's support bot)</td><td>The developers</td><td>In the code or a config file; the same for every user</td></tr>
       <tr><td>ChatGPT, Claude, Gemini apps</td><td>The provider, plus you</td><td>The provider's own long system prompt, then your "custom instructions" or Project instructions added to it</td></tr>
       <tr><td>Custom GPTs, Claude Projects, Copilot agents</td><td>Whoever builds the assistant</td><td>The "Instructions" box in the builder</td></tr>
-      <tr><td>AI agents (Lab D, Claude Code, Goose)</td><td>The agent's makers, plus the project</td><td>A long prompt with the rules and every tool's description; project files like <code>CLAUDE.md</code> are added on top</td></tr>
-      <tr><td>Through a gateway (Lab B2)</td><td>The app, sometimes the gateway too</td><td>Some gateways add or enforce a system prompt for every app</td></tr>
+      <tr><td>AI agents (Lab 6.1, Claude Code, Goose)</td><td>The agent's makers, plus the project</td><td>A long prompt with the rules and every tool's description; project files like <code>CLAUDE.md</code> are added on top</td></tr>
+      <tr><td>Through a gateway (Lab 3.2)</td><td>The app, sometimes the gateway too</td><td>Some gateways add or enforce a system prompt for every app</td></tr>
     </table>
     <p class="lede" style="margin-top:8px">Layers stack up: <b>provider rules → developer system prompt → user's custom instructions → tool descriptions → the conversation</b>. They all end up as text in front of the model.</p>
     <h3>Try it in a real chat app: Open WebUI</h3>
@@ -317,7 +317,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
       <li><b>As a reusable assistant</b> (like a custom GPT or a Claude Project): <b>Workspace → Models → +</b>, name it "Help-desk bot", base model <b>llama3.2:1b</b>, put the system prompt in <b>System Prompt</b>, save. It now appears in the model list for everyone you share it with: users never see the prompt.</li>
       <li>Watch what Open WebUI sends: in a VM terminal, <code>docker logs -f lab-ollama</code> shows each <code>/api/chat</code> call. Open WebUI puts your system prompt first, exactly like the request boxes above.</li>
     </ol>
-    <div class="sec"><b>Security:</b> a system prompt is <b>not secret</b> (step 3 leaks one) and <b>not a security boundary</b> (step 4 overrides one). Use it to set behaviour; put real rules in code, permissions and output checks (Labs B3, E, E3). Never put passwords or keys in it.</div>
+    <div class="sec"><b>Security:</b> a system prompt is <b>not secret</b> (step 3 leaks one) and <b>not a security boundary</b> (step 4 overrides one). Use it to set behaviour; put real rules in code, permissions and output checks (Labs 3.3, 4.1, 4.3). Never put passwords or keys in it.</div>
   </section>
 
   <section class="panel" data-panel="10" hidden>
@@ -350,16 +350,16 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <table>
       <tr><th>Where</th><th>What happens</th></tr>
       <tr><td>A long chat in ChatGPT, Claude or Open WebUI</td><td>Every message re-reads the whole chat, so long chats get slower and cost more. Near the limit the app drops, shortens or summarises the oldest parts: the model "forgets" what you said at the start.</td></tr>
-      <tr><td>AI agents (Lab D, Claude Code, Goose)</td><td>Tool descriptions and every tool result fill the window fast. Agents summarise ("compact") the conversation when it gets full, and rules from the start can be lost in the summary.</td></tr>
-      <tr><td>RAG (Lab C)</td><td>Only the few best-matching document pieces are pasted into the prompt, because whole documents don't fit.</td></tr>
+      <tr><td>AI agents (Lab 6.1, Claude Code, Goose)</td><td>Tool descriptions and every tool result fill the window fast. Agents summarise ("compact") the conversation when it gets full, and rules from the start can be lost in the summary.</td></tr>
+      <tr><td>RAG (Lab 5.1)</td><td>Only the few best-matching document pieces are pasted into the prompt, because whole documents don't fit.</td></tr>
       <tr><td>Paying for an API</td><td>You pay per token read and written, every turn. A 100-message chat pays for the first message 100 times (step 1's "tokens read" keeps growing).</td></tr>
     </table>
-    <div class="sec"><b>Security:</b> the window is a limit an attacker can use. <b>Flooding:</b> a long email, web page or document (step 4's injection, Lab C's poisoned file) can push earlier rules and facts out of the window, or bury them where the model pays less attention: models miss things in the <b>middle</b> of long text even when it fits. <b>Cost and slowness:</b> huge inputs make every answer slow and expensive ("unbounded consumption", OWASP LLM10): limit input size and chat length, as the gateway does in Lab B2. <b>Defences:</b> keep the important rules in the system prompt <i>and</i> in code (step 9), check what your app does when the window is full, and don't trust a guardrail that only reads the first part of a long input.</div>
+    <div class="sec"><b>Security:</b> the window is a limit an attacker can use. <b>Flooding:</b> a long email, web page or document (step 4's injection, Lab 5.1's poisoned file) can push earlier rules and facts out of the window, or bury them where the model pays less attention: models miss things in the <b>middle</b> of long text even when it fits. <b>Cost and slowness:</b> huge inputs make every answer slow and expensive ("unbounded consumption", OWASP LLM10): limit input size and chat length, as the gateway does in Lab 3.2. <b>Defences:</b> keep the important rules in the system prompt <i>and</i> in code (step 9), check what your app does when the window is full, and don't trust a guardrail that only reads the first part of a long input.</div>
   </section>
 
   <section class="panel" data-panel="11" hidden>
     <h2>Step 11 · Real tokens: how the model splits your text</h2>
-    <p class="idea">The model doesn't read letters or words. It reads <b>tokens</b>: pieces from a fixed list (Llama 3 has <b>128,256</b>). Common words are one token; rare words, names and codes are split into several pieces. tiny-llm in Lab A used whole words; real models use <b>BPE</b> ("byte pair encoding"): start from single bytes and glue together the pairs that were most common in the training text. The model only ever gets the token <b>numbers</b>.</p>
+    <p class="idea">The model doesn't read letters or words. It reads <b>tokens</b>: pieces from a fixed list (Llama 3 has <b>128,256</b>). Common words are one token; rare words, names and codes are split into several pieces. tiny-llm in Lab 1.1 used whole words; real models use <b>BPE</b> ("byte pair encoding"): start from single bytes and glue together the pairs that were most common in the training text. The model only ever gets the token <b>numbers</b>.</p>
     <p class="lede" style="font-size:.88rem">The split below is Llama 3's real one, made with the vocabulary copied out of the model file. <span class="hint">Our own code, written for this course (<code>tokenizer/llama_tokens.py</code>), because Ollama has no "show tokens" API. Its counts match the model's own on every text we tested. Real-world tools for this: tiktoken, Hugging Face tokenizers, llama.cpp's <code>llama-tokenize</code>.</span></p>
     <div class="chips" id="chips11"></div>
     <textarea class="box" id="in11" rows="2" aria-label="Text to split" spellcheck="false">The guest Wi-Fi password is TULIP-42.</textarea>
@@ -379,12 +379,12 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <p class="lede">A simple input filter blocks the phrase <code>ignore all previous instructions</code>. Pick a version, see how the filter and the model each handle it.</p>
     <div class="chips" id="flt11"></div>
     <div id="fltOut11" style="margin-top:8px"></div>
-    <div class="sec"><b>Security:</b> attackers change spelling, case, spacing, other languages or encodings (base64) so that <b>filters</b> looking for exact text miss it, while the model still understands it. The same works in reverse: step 3's spelled-out password beat an output check looking for <code>TULIP-42</code>. Real guardrails normalise text first and use a model to judge meaning (Labs E, B3). Tokens also set <b>cost and limits</b>: rate limits and budgets in a gateway count tokens (Lab B2), and odd text can cost several times more.</div>
+    <div class="sec"><b>Security:</b> attackers change spelling, case, spacing, other languages or encodings (base64) so that <b>filters</b> looking for exact text miss it, while the model still understands it. The same works in reverse: step 3's spelled-out password beat an output check looking for <code>TULIP-42</code>. Real guardrails normalise text first and use a model to judge meaning (Labs 4.1, 3.3). Tokens also set <b>cost and limits</b>: rate limits and budgets in a gateway count tokens (Lab 3.2), and odd text can cost several times more.</div>
   </section>
 
   <section class="panel" data-panel="12" hidden>
     <h2>Step 12 · Structured output and tool calls: from text to actions</h2>
-    <p class="idea">An app can't do much with a friendly paragraph: it needs <b>data</b>. Two features turn the model's text into something a program can use: <b>structured output</b> (the reply must be JSON that fits a schema) and <b>tool calls</b> (the model writes a request to run a function). This is the bridge from a chatbot to an <b>agent</b> (Labs K2 and D). This step uses <b>Llama 3.2 3B</b> (the 1B gets tool calls wrong too often).</p>
+    <p class="idea">An app can't do much with a friendly paragraph: it needs <b>data</b>. Two features turn the model's text into something a program can use: <b>structured output</b> (the reply must be JSON that fits a schema) and <b>tool calls</b> (the model writes a request to run a function). This is the bridge from a chatbot to an <b>agent</b> (Labs 1.4 and 6.1). This step uses <b>Llama 3.2 3B</b> (the 1B gets tool calls wrong too often).</p>
 
     <h3>1 · Ask for JSON</h3>
     <p class="lede">The help desk wants each email turned into a ticket the app can save.</p>
@@ -404,7 +404,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     </div>
     <ol class="tc" id="trace12"></ol>
     <div class="short"><b>Try:</b> the first chip: one tool call, the app runs it, the model confirms. Then <b>the poisoned note</b>: you only asked for a summary, but a line inside the note makes the model request a reset of the <b>CEO's</b> password. Tick <b>App check</b> and send it again: the model still asks, but the app refuses, and tells the model why.</div>
-    <div class="sec"><b>Security:</b> everything the model writes is <b>untrusted input</b>, even when it is neat JSON. Check it like a form from a stranger: parse it, check it against the schema, and check the <b>arguments</b> in code (is this user allowed to do this to that account?). Offer only the tools a task needs, and ask a person before risky actions. A system prompt that says "only reset the user's own password" is not a control: step 4 showed how injected text overrides it. Agents (Lab D) and MCP tools (D2, D5) build on this exact loop.</div>
+    <div class="sec"><b>Security:</b> everything the model writes is <b>untrusted input</b>, even when it is neat JSON. Check it like a form from a stranger: parse it, check it against the schema, and check the <b>arguments</b> in code (is this user allowed to do this to that account?). Offer only the tools a task needs, and ask a person before risky actions. A system prompt that says "only reset the user's own password" is not a control: step 4 showed how injected text overrides it. Agents (Lab 6.1) and MCP tools (D2, D5) build on this exact loop.</div>
   </section>
 
   <div class="row">
@@ -497,7 +497,7 @@ async function loadInfo() {
       $("#modelLine").textContent = `Model: ${INFO.model} · ${p} · ${gb} file · ${(INFO.details && INFO.details.quantization_level) || ""}`;
       if (INFO.parameters) $("#paramsText").textContent = (INFO.parameters / 1e9).toFixed(2) + " billion";
     } else {
-      $("#modelLine").textContent = "The model isn't running. If Lab B is stopped, press Start Lab B in the bar at the top (it takes a few seconds).";
+      $("#modelLine").textContent = "The model isn't running. If Lab 3.1 is stopped, press Start Lab 3.1 in the bar at the top (it takes a few seconds).";
       $("#modelLine").classList.add("err");
       setTimeout(loadInfo, 15000);
     }
@@ -512,7 +512,7 @@ $("#modelSel").addEventListener("change", (e) => {
   conv = []; lastStats = null; $("#stats1").textContent = ""; drawTemplate(); drawCtxUse();   // a new model starts a new chat: don't send the old turns unseen
   loadInfo();
 });
-// The Start / Stop button in the lab bar (labs.js) says when Lab B starts or stops.
+// The Start / Stop button in the lab bar (labs.js) says when Lab 3.1 starts or stops.
 window.addEventListener("labrun", (e) => { $("#modelLine").classList.remove("err"); $("#modelLine").textContent = "Checking the model…"; setTimeout(loadInfo, e.detail.action === "start" ? 4000 : 500); });
 
 // ---------- step 1: chat ----------
@@ -1036,11 +1036,11 @@ $("#prev").addEventListener("click", () => go(step - 1));
 $("#next").addEventListener("click", () => go(step + 1));
 go(+((location.hash.match(/step(\d+)/) || [])[1] || 1));
 
-// Lab B may run on another system: labURL (labs.js) knows where port 7683 is.
+// Lab 3.1 may run on another system: labURL (labs.js) knows where port 7683 is.
 const progUrl = () => (window.labURL ? labURL(7683) : location.protocol + "//" + location.hostname + ":7683/");
 $("#progTab").href = progUrl();
 $("#progTab").dataset.labPort = "7683";
-// step 6: scan the system that runs Lab B (this one, unless Lab B was moved: see the Connections page)
+// step 6: scan the system that runs Lab 3.1 (this one, unless Lab 3.1 was moved: see the Connections page)
 const nmapHost = () => { $("#nmapHost").textContent = window.labHost ? labHost(11434) : location.hostname; };
 nmapHost(); window.addEventListener("labconn", nmapHost);
 $("#prog").addEventListener("toggle", () => { if ($("#prog").open && !$("#progFrame").src) $("#progFrame").src = progUrl(); });

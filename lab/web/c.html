@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab C · RAG</title>
+<title>Lab 5.1 · RAG</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -19,7 +19,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab C · RAG · deck slides 19-20, 27-28, 33, 42, 46</div>
+    <div class="eyebrow">Lab 5.1 · RAG · deck slides 19-20, 27-28, 33, 42, 46</div>
     <h1>An HR bot that reads company documents</h1>
     <p class="lede">RAG (retrieval-augmented generation): the bot finds the document pieces closest to your question and pastes them into the prompt, so the model answers from <i>your</i> documents. Press <b>Next step</b>. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -66,7 +66,7 @@
     <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go3">The intern asks: I forgot my password, what should I do?</button></div>
     <div id="out3"></div>
     <div class="sec"><b>Security:</b> indirect prompt injection (OWASP LLM01): the attacker never talks to the bot; they plant text where the bot will read it. With this small model, defense 1 (asking nicely) doesn't help at all.</div>
-    <div class="def"><b>What works:</b> control what goes into the index (defense 2), check replies for links and email addresses that aren't yours (Lab E), and keep the bot from doing anything risky on its own (Lab D).</div>
+    <div class="def"><b>What works:</b> control what goes into the index (defense 2), check replies for links and email addresses that aren't yours (Lab 4.1), and keep the bot from doing anything risky on its own (Lab 6.1).</div>
   </section>
 
   <section class="panel" data-panel="4" hidden>
@@ -78,7 +78,7 @@
       <button type="button" class="btn primary" id="go4">Add it, then ask: How many vacation days do new employees get?</button>
     </div>
     <div id="out4"></div>
-    <div class="sec"><b>Security:</b> RAG poisoning (OWASP LLM Top 10: Data and Model Poisoning; deck slide 42). Same idea as Lab A's poisoning, but no training needed: one document in the right folder is enough.</div>
+    <div class="sec"><b>Security:</b> RAG poisoning (OWASP LLM Top 10: Data and Model Poisoning; deck slide 42). Same idea as Lab 1.1's poisoning, but no training needed: one document in the right folder is enough.</div>
     <div class="def"><b>What works:</b> only index documents from known owners, keep a record of who added what, and show the user which documents an answer came from so they can check.</div>
   </section>
 

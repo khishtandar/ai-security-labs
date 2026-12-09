@@ -160,7 +160,7 @@
         return { you: [BAD, "asks many questions"], model: [def ? STOP : OK, def ? "a defense is on" : "answers every question"], out: [def ? OK : BAD, T(d.text, 60)] }; } }] },
     F: { nodes: [["find", "Finding", "what you saw in a lab"], ["tags", "Tags", "OWASP · ATLAS · NIST"], ["reg", "Findings log", "in this browser"], ["out", "Report", "Markdown · CSV · AIBOM"]],
       rules: [{ m: /^local:add/, path: ["find", "tags", "reg"], f: function (s, d) {
-        return { find: [OK, "Lab " + (s.lab || "?") + ": " + T(s.title, 40)], tags: [s.owasp || s.atlas || s.nist ? OK : OFF, [s.owasp, s.atlas, s.nist].filter(Boolean).join(" · ") || "no tags"], reg: [OK, d.count + " findings"] }; } },
+        return { find: [OK, "Lab " + (window.labNo || String)(s.lab || "?") + ": " + T(s.title, 40)], tags: [s.owasp || s.atlas || s.nist ? OK : OFF, [s.owasp, s.atlas, s.nist].filter(Boolean).join(" · ") || "no tags"], reg: [OK, d.count + " findings"] }; } },
         { m: /^local:export/, path: ["reg", "out"], f: function (s, d) {
         return { reg: [OK, d.count + " findings"], out: [OK, s.file] }; } }] },
     A2: { nodes: [["page", "Lab page", "your settings"], ["portal", "Portal", "/art/run"], ["art", "lab-art", "ART attack (PGD)"], ["clf", "Classifier", "traffic model"], ["res", "Result", "fooled?"]],
@@ -285,7 +285,7 @@
       if (!cfg || window.labCurrent.tool) return;
       draw(); window.labHood.onStart(start); window.labHood.onDone(done);
       window.labFlow = { config: cfg };
-      // Pages that work in the browser only (Labs A, F, M) report their steps here, as if a request had been made.
+      // Pages that work in the browser only (Labs 1.1, 8.3, M) report their steps here, as if a request had been made.
       window.labFlowLocal = function (path, sent, got) {
         var e = { route: { path: path }, sent: JSON.stringify(sent || {}), got: JSON.stringify(got || {}) };
         start(e); setTimeout(function () { done(e); }, 700);

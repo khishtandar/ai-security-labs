@@ -235,7 +235,7 @@
     var h = '<div class="labhood-detail">';
     if (current && !current.tool) h += "<p><b>Lab " + esc(current.id) + " · " + esc(current.name) + ".</b> " + esc(current.build || "") + "</p>";
     h += rows.length ? "<table><thead><tr><th>Container</th><th>Lab</th><th>Status</th><th>Memory</th><th>Starts first</th></tr></thead><tbody>" + rows.map(function (c) {
-      return "<tr><td><code>" + esc(c.name) + "</code></td><td>" + esc(c.lab) + "</td><td>" + (c.running ? "🟢 " : "⚪ ") + esc(c.status || (c.running ? "running" : "stopped")) + "</td><td>" + (c.running ? gb(c.memory) : "-") + "</td><td>" + esc(c.needs ? "Lab " + c.needs : "-") + "</td></tr>";
+      return "<tr><td><code>" + esc(c.name) + "</code></td><td>" + esc(c.lab) + "</td><td>" + (c.running ? "🟢 " : "⚪ ") + esc(c.status || (c.running ? "running" : "stopped")) + "</td><td>" + (c.running ? gb(c.memory) : "-") + "</td><td>" + esc(c.needs ? "Lab " + String(c.needs).split(",").map((window.labNo || String)).join(", ") : "-") + "</td></tr>";
     }).join("") + "</tbody></table>" : '<p class="empty">This page runs in the portal (tiny-llm) only: no lab container of its own.</p>';
     h += "<h4>Watch it yourself (on the VM: the >_ SSH button)</h4><pre>" + esc((mine.length ? mine : ["tiny-llm"]).map(function (n) { return "docker logs -f " + n; }).join("\n") +
       "\ndocker stats --no-stream " + (mine.length ? mine : ["tiny-llm"]).join(" ") + "\ncd ~/ai-security-labs/lab && ./lab status") + "</pre>" +

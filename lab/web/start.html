@@ -136,10 +136,10 @@ function draw() {
       const g = (D.guides || {})[id] || {};
       const isDone = done.has(id);
       h += '<div class="lab' + (isDone ? " done" : "") + (id === next ? " next" : "") + '">' +
-        '<input type="checkbox" data-id="' + esc(id) + '"' + (isDone ? " checked" : "") + ' aria-label="Lab ' + esc(id) + ' done">' +
-        '<div><a class="t" href="' + esc(l.page) + '">Lab ' + esc(id) + " · " + esc(l.name) + "</a>" +
+        '<input type="checkbox" data-id="' + esc(id) + '"' + (isDone ? " checked" : "") + ' aria-label="Lab ' + esc((window.labNo || String)(id)) + ' done">' +
+        '<div><a class="t" href="' + esc(l.page) + '">Lab ' + esc((window.labNo || String)(id)) + " · " + esc(l.name) + "</a>" +
         (id === next ? '<span class="tag next">next</span>' : "") +
-        (first ? '<span class="tag prep">do Lab ' + esc(first) + " first</span>" : "") +
+        (first ? '<span class="tag prep">do Lab ' + esc((window.labNo || String)(first)) + " first</span>" : "") +
         '<div class="d">' + esc(line) + "</div></div>" +
         '<div class="meta">' + esc(String(g.time || "").replace(/<[^>]+>/g, "").split(" (")[0]) + "</div></div>";
     });

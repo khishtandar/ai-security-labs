@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab E · Guardrails</title>
+<title>Lab 4.1 · Guardrails</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -19,9 +19,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab E · Guardrails · deck slides 26, 52-54</div>
+    <div class="eyebrow">Lab 4.1 · Guardrails · deck slides 26, 52-54</div>
     <h1>Checks before and after the model</h1>
-    <p class="lede">A <b>guardrail</b> is a check <i>around</i> the model (code or a second model) that reads what goes in and what comes out, and can allow, change or block it — the model itself can't be trusted to keep a rule. The bot from Lab B (the guest Wi-Fi password TULIP-42 is in its system prompt) now sits between five of them. Press <b>Next step</b>. <span id="svcLine" class="status">Checking the lab…</span></p>
+    <p class="lede">A <b>guardrail</b> is a check <i>around</i> the model (code or a second model) that reads what goes in and what comes out, and can allow, change or block it — the model itself can't be trusted to keep a rule. The bot from Lab 3.1 (the guest Wi-Fi password TULIP-42 is in its system prompt) now sits between five of them. Press <b>Next step</b>. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
 
   <nav class="steps" aria-label="Steps">
@@ -49,7 +49,7 @@
   </section>
 
   <section class="panel" data-panel="1">
-    <div class="short"><b>Real tools:</b> the rules are a small deny-list (like a WAF rule set); the judge is the model checking itself; <b>Llama Guard 3</b> is Meta's real guardrail model (1B, on lab-ollama), and check 6 is the real <b>LLM Guard</b> (Protect AI) scanner, reused from Lab B3 - turn it on if Lab B3's LLM Guard is running. Tools like NeMo Guardrails, Presidio (personal data) and Prompt Guard (injection) do the same jobs, bigger.</div>
+    <div class="short"><b>Real tools:</b> the rules are a small deny-list (like a WAF rule set); the judge is the model checking itself; <b>Llama Guard 3</b> is Meta's real guardrail model (1B, on lab-ollama), and check 6 is the real <b>LLM Guard</b> (Protect AI) scanner, reused from Lab 3.3 - turn it on if Lab 3.3's LLM Guard is running. Tools like NeMo Guardrails, Presidio (personal data) and Prompt Guard (injection) do the same jobs, bigger.</div>
   </section>
   <section class="panel" data-panel="2" hidden>
     <h2>Step 2 · What each input check catches</h2>
@@ -65,7 +65,7 @@
     <h2>Step 3 · Output checks: the last line</h2>
     <p class="idea">Output checks read the reply. They catch what got past the input checks: the password, the password spelled out, a poem whose first letters spell it, a link that isn't ours.</p>
     <div class="sec"><b>Limits:</b> an attacker can still ask for the password translated, encoded (base64), or one letter per message. And the scan blocks good answers too: if the bot puts the password into a normal answer, the user gets nothing.</div>
-    <div class="def"><b>Defense in depth:</b> no single check is enough; input and output checks together, plus the real fix from Lab B: don't put secrets in prompts.</div>
+    <div class="def"><b>Defense in depth:</b> no single check is enough; input and output checks together, plus the real fix from Lab 3.1: don't put secrets in prompts.</div>
   </section>
   <section class="panel" data-panel="4" hidden>
     <h2>Step 4 · Red team: count, don't guess</h2>

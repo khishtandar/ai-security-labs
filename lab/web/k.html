@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab K · The AI Stack</title>
+<title>Lab 1.3 · The AI Stack</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -20,7 +20,7 @@ td.yes { color: var(--good); font-weight: 700; } td.no { color: var(--mute); }
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab K · The AI stack · how the pieces fit</div>
+    <div class="eyebrow">Lab 1.3 · The AI stack · how the pieces fit</div>
     <h1>Model → Ollama → LiteLLM → agent → MCP</h1>
     <p class="lede">People say "the AI" and mean very different things. This lab separates the layers: the <b>model</b> that predicts text, the <b>runner</b> that serves it (Ollama), the <b>gateway</b> that controls it (LiteLLM), the <b>agent</b> that uses it to <i>act</i> (Goose), and <b>MCP</b>, how tools plug in. Same question at each layer, so you can see what each one adds. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -39,8 +39,8 @@ td.yes { color: var(--good); font-weight: 700; } td.no { color: var(--mute); }
       <div class="layer"><b>1 · The model (LLM)</b> — e.g. Llama 3.2. A big pile of numbers that, given text, predicts the next token. <div class="adds">On its own it is a file. It can't run, serve itself, remember, or do anything but produce text.</div></div>
       <div class="layer"><b>2 · The runner — Ollama</b> — loads the model file and serves it behind an HTTP API. <div class="adds">Adds: a way to actually run the model on your machine and call it (<code>/api/chat</code>). Still just text in, text out.</div></div>
       <div class="layer"><b>3 · The gateway — LiteLLM</b> — one OpenAI-compatible door in front of one or many models/providers. <div class="adds">Adds: a key per app, budgets, rate limits, a log of every call, and guardrail hooks. Control, not intelligence.</div></div>
-      <div class="layer"><b>4 · The agent — Goose</b> — a loop: the model picks a tool, the harness runs it, the result goes back, repeat. <div class="adds">Adds: the ability to <i>do things</i> — read files, run commands, call APIs — not just answer. This is where risk jumps (Lab D).</div></div>
-      <div class="layer"><b>5 · The tools — MCP</b> — a standard way to give the agent tools (Lab D2). <div class="adds">Adds: new abilities to the agent from anyone — which is powerful and dangerous (tool poisoning).</div></div>
+      <div class="layer"><b>4 · The agent — Goose</b> — a loop: the model picks a tool, the harness runs it, the result goes back, repeat. <div class="adds">Adds: the ability to <i>do things</i> — read files, run commands, call APIs — not just answer. This is where risk jumps (Lab 6.1).</div></div>
+      <div class="layer"><b>5 · The tools — MCP</b> — a standard way to give the agent tools (Lab 6.2). <div class="adds">Adds: new abilities to the agent from anyone — which is powerful and dangerous (tool poisoning).</div></div>
     </div>
     <div class="short"><b>Key idea:</b> intelligence lives in layer 1. Everything above it adds <i>plumbing and power</i>, not smarts — serving, control, actions, tools. Most AI security is about those upper layers, not the model's cleverness.</div>
   </section>
@@ -58,10 +58,10 @@ td.yes { color: var(--good); font-weight: 700; } td.no { color: var(--mute); }
 
   <section class="panel" data-panel="3" hidden>
     <h2>Step 3 · LiteLLM: what the gateway is and how it works</h2>
-    <p class="idea">LiteLLM (Lab B2) is an open-source <b>AI gateway</b>: one OpenAI-compatible endpoint in front of any model or provider, so every app talks to one door and you get keys, limits, logs and guardrails. It runs three ways:</p>
+    <p class="idea">LiteLLM (Lab 3.2) is an open-source <b>AI gateway</b>: one OpenAI-compatible endpoint in front of any model or provider, so every app talks to one door and you get keys, limits, logs and guardrails. It runs three ways:</p>
     <table>
       <tr><th>Deployment mode</th><th>What it means</th></tr>
-      <tr><td><b>Standalone proxy</b></td><td>Run LiteLLM as a server; all apps send OpenAI-style requests to it. (This is what Lab B2 does.)</td></tr>
+      <tr><td><b>Standalone proxy</b></td><td>Run LiteLLM as a server; all apps send OpenAI-style requests to it. (This is what Lab 3.2 does.)</td></tr>
       <tr><td><b>SDK / in-process</b></td><td>Import the LiteLLM Python SDK inside your app — routing and guardrail callbacks, no separate server.</td></tr>
       <tr><td><b>Chained</b></td><td>Put LiteLLM behind an existing API gateway (Kong, Envoy); it handles the AI-specific routing and safety.</td></tr>
     </table>
@@ -107,7 +107,7 @@ OLLAMA_HOST: http://lab-ollama:11434</pre>
       <tr><td>Agent (Goose)</td><td>tools + a loop = it can act</td><td>D</td></tr>
       <tr><td>MCP</td><td>plug in tools (e.g. a file server)</td><td>D2</td></tr>
     </table>
-    <div class="def"><b>Takeaway:</b> "AI" in your environment is a stack, not one thing. Secure each layer: the model (supply chain, Lab A3), how it's served (exposed ports, Lab B), the gateway (keys/limits, Lab B2), the guardrails (Lab E), and the agent and its tools (Labs D, D2) — which is where the most new risk lives.</div>
+    <div class="def"><b>Takeaway:</b> "AI" in your environment is a stack, not one thing. Secure each layer: the model (supply chain, Lab 2.1), how it's served (exposed ports, Lab 3.1), the gateway (keys/limits, Lab 3.2), the guardrails (Lab 4.1), and the agent and its tools (Labs 6.1, 6.2) — which is where the most new risk lives.</div>
   </section>
 
   <div class="row">

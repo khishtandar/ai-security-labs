@@ -1,4 +1,4 @@
-// labkit.js: small helpers shared by the lab pages of Labs C to I.
+// labkit.js: small helpers shared by the lab pages of Labs 5.1 to 8.2.
 //   kit.get(path) / kit.post(path, body)   talk to the lab service through the portal (/svc/<name>/...)
 //   kit.steps(n, onShow)                   the step buttons, Back / Next, #stepN in the address
 //   kit.watch(name, el, onReady)           "is this lab running?" line; tells you to press Start if not
@@ -32,7 +32,7 @@
         else throw new Error("down");
       }).catch(function () {
         el.classList.add("err");
-        el.textContent = "This lab's container isn't running. Press Start Lab " + labId + " in the bar at the top (Lab B, the model, must run too).";
+        el.textContent = "This lab's container isn't running. Press Start Lab " + labId + " in the bar at the top (Lab 3.1, the model, must run too).";
         setTimeout(check, 8000);
       });
     }

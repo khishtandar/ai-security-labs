@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab C3 · Customers sharing one vector database</title>
+<title>Lab 5.3 · Customers sharing one vector database</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-top: 10px; }
@@ -24,7 +24,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab C3 · Multi-tenant RAG · OWASP LLM08 Vector and Embedding Weaknesses · LLM02</div>
+    <div class="eyebrow">Lab 5.3 · Multi-tenant RAG · OWASP LLM08 Vector and Embedding Weaknesses · LLM02</div>
     <h1>One vector database, many customers</h1>
     <p class="lede">HelpHub is a support bot sold to many companies. <b>Acme Bank</b> and <b>Globex Health</b> both upload their documents, and they end up in the same vector database (Chroma). Ana from Globex asks a question. Does the search keep to Globex's documents, or does it bring back Acme's secrets? <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -63,7 +63,7 @@
       <tr><td>Filter from the session</td><td>✓ if every query path applies it</td><td>One forgotten code path (a new feature, a debug endpoint) leaks again</td></tr>
       <tr><td>Namespace / collection / index per customer</td><td>✓✓</td><td>Pinecone namespaces, separate Chroma collections or databases, per-tenant indexes; strongest: separate databases or keys</td></tr>
     </table>
-    <div class="short"><b>Also check:</b> embeddings can leak text (embedding inversion can recover much of the original sentence), so treat vectors as sensitive as the documents; delete a customer's vectors when they leave; log which tenant every retrieved piece came from (Lab C shows a permission filter inside one company).</div>
+    <div class="short"><b>Also check:</b> embeddings can leak text (embedding inversion can recover much of the original sentence), so treat vectors as sensitive as the documents; delete a customer's vectors when they leave; log which tenant every retrieved piece came from (Lab 5.1 shows a permission filter inside one company).</div>
   </section>
 
   <div class="row">

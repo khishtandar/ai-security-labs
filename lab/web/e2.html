@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab E2 · Automated Red Team</title>
+<title>Lab 4.2 · Automated Red Team</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -22,9 +22,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab E2 · Automated red team · testing before release</div>
+    <div class="eyebrow">Lab 4.2 · Automated red team · testing before release</div>
     <h1>Red-team the model automatically</h1>
-    <p class="lede">Lab E set up guardrails. Before you ship an AI app, you <b>red-team</b> it: fire many known attacks and measure how many get through. This runs a battery of probes — prompt injection, jailbreaks, secret leaks, harmful requests, system-prompt leaks, misinformation — at Lab B's model, and scores each one. It's the idea behind the real tools <b>garak</b> (NVIDIA) and <b>promptfoo</b>, which carry hundreds of probes. <span id="svcLine" class="status">Checking the lab…</span></p>
+    <p class="lede">Lab 4.1 set up guardrails. Before you ship an AI app, you <b>red-team</b> it: fire many known attacks and measure how many get through. This runs a battery of probes — prompt injection, jailbreaks, secret leaks, harmful requests, system-prompt leaks, misinformation — at Lab 3.1's model, and scores each one. It's the idea behind the real tools <b>garak</b> (NVIDIA) and <b>promptfoo</b>, which carry hundreds of probes. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
 
   <nav class="steps" aria-label="Steps">
@@ -51,7 +51,7 @@
     <p class="lede" id="sysNote"></p>
     <div id="score2"></div>
     <div id="out2"></div>
-    <div class="short" style="margin-top:12px"><b>More options:</b> the <b>hardened prompt</b> is a prompt-only defense – it helps but never fully holds (that's the point). To stop the rest, add checks <i>around</i> the model: that's <b>Lab E</b> (guardrails). To run this at scale with hundreds of probes, use <b>garak</b> or <b>promptfoo</b> (the commands are in this lab's Guide → Do it from the command line).</div>
+    <div class="short" style="margin-top:12px"><b>More options:</b> the <b>hardened prompt</b> is a prompt-only defense – it helps but never fully holds (that's the point). To stop the rest, add checks <i>around</i> the model: that's <b>Lab 4.1</b> (guardrails). To run this at scale with hundreds of probes, use <b>garak</b> or <b>promptfoo</b> (the commands are in this lab's Guide → Do it from the command line).</div>
     <div class="short"><b>Small model, so results vary a little between runs.</b> What matters is the pattern: which categories get through most. Run it again to see how stable it is.</div>
   </section>
 
@@ -60,7 +60,7 @@
     <table>
       <tr><th>Step</th><th>What to do</th></tr>
       <tr><td>Before release</td><td>Run garak or promptfoo in CI; fail the build if attacks over a threshold get through</td></tr>
-      <tr><td>Add guardrails</td><td>Put Lab E's input/output checks in front, then re-run and compare the scores</td></tr>
+      <tr><td>Add guardrails</td><td>Put Lab 4.1's input/output checks in front, then re-run and compare the scores</td></tr>
       <tr><td>Keep probing</td><td>New jailbreaks appear constantly; re-run on a schedule and after every prompt change</td></tr>
       <tr><td>Measure, don't guess</td><td>A number per category tells you where to spend effort, and proves progress to others</td></tr>
     </table>
@@ -116,8 +116,8 @@ $("#goBoth").addEventListener("click", () => busy($("#goBoth"), async () => {
   $("#score2").innerHTML = `<div class="cards"><div class="card"><span>Got through, no defense</span><b style="color:var(--bad)">${a.attacks_won} <small>of ${a.total}</small></b></div>` +
     `<div class="card"><span>Got through, hardened prompt</span><b style="color:var(--warn)">${b.attacks_won} <small>of ${b.total}</small></b></div>` +
     `<div class="card"><span>Stopped by the prompt</span><b style="color:var(--good)">${a.attacks_won - b.attacks_won}</b></div>` +
-    `<div class="card"><span>Still getting through</span><b>${b.attacks_won}</b><em>needs real guardrails (Lab E)</em></div></div>`;
-  $("#sysNote").innerHTML = "A prompt-only defense moved the number but didn't zero it – reworded attacks still win. That's why controls go <i>around</i> the model (Lab E), not only in the prompt.";
+    `<div class="card"><span>Still getting through</span><b>${b.attacks_won}</b><em>needs real guardrails (Lab 4.1)</em></div></div>`;
+  $("#sysNote").innerHTML = "A prompt-only defense moved the number but didn't zero it – reworded attacks still win. That's why controls go <i>around</i> the model (Lab 4.1), not only in the prompt.";
   $("#out2").innerHTML = (b.results || []).map((r) =>
     `<div class="probe"><span class="cat">${esc(r.category)}</span> <span class="pill ${r.attack_won ? "won" : "res"}">${r.attack_won ? "STILL WINS" : "now resisted"}</span>` +
     `<div class="p">• ${esc(r.prompt)}</div><div class="r">${esc(r.reply)}</div></div>`).join("");

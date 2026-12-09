@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0}[hidden]{display:none!important}</style>
-<title>Lab A · How an LLM Works</title>
+<title>Lab 1.1 · How an LLM Works</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -531,7 +531,7 @@ body.eng-weights span.wonly { display: inline; }
 <div class="wrap">
   <header>
     <label class="showmore" for="showMore" title="Show all the tools: settings, explanations, notebook, training, weights, attacks"><input id="showMore" type="checkbox"> Advanced mode</label>
-    <div class="eyebrow">Lab A · How an LLM works · with tiny-llm</div>
+    <div class="eyebrow">Lab 1.1 · How an LLM works · with tiny-llm</div>
     <h1>How tiny-llm picks the next word</h1>
     <p class="lede sonly">Ask a question, then press <b>Next step</b>. Each step shows one idea. Turn on <b>Advanced mode</b> (top right) for all the tools.</p>
     <p class="lede adv">The same model as <code>tiny_llm.py</code> (tally sheets, attention, temperature), trained on 12 lines of web text (stage 1) and 18 chat lines (stage 2), running in your browser. Press <b>Next step</b> and explain one picture at a time. Three parts: <b>How it works</b> (the 7 steps, and the weights model) and <b>Attacks</b>.</p>
@@ -986,7 +986,7 @@ body.eng-weights span.wonly { display: inline; }
 
   <div class="page" id="page-attacks" hidden>
     <section class="panel pagehead">
-      <div class="eyebrow atk">Lab A · attacks on tiny-llm</div>
+      <div class="eyebrow atk">Lab 1.1 · attacks on tiny-llm</div>
       <h2>Attacks</h2>
       <p>Each attack targets one part of how the model works. Run the attack, then turn on its <b>defense</b> (the green boxes) and run it again. Go back to <a href="#how">How it works</a> at any time: the tally sheets, the notebook and the answers all show the attacked (or defended) model.</p>
       <div class="reality partly" style="margin:12px 0 0"><span class="rchip">Partly like real LLMs</span><span>The attacks and defenses are real and work the same way on real LLMs. The shortcut: here a lesson is trained in instantly. On a real model, poisoned data has to get into a training or fine-tuning set, and it shows up after the next training run.</span></div>
@@ -1013,7 +1013,7 @@ body.eng-weights span.wonly { display: inline; }
     <div class="grid2">
       <div style="min-width:0">
         <div class="teach-h">
-          <div class="eyebrow atk">Lab A attack · data poisoning</div>
+          <div class="eyebrow atk">Lab 1.1 attack · data poisoning</div>
           <div class="row" style="justify-content: space-between"><h2>Teach a lesson</h2><span id="modelBadge" class="badge"></span></div>
           <p class="muted" style="margin:0">Same as <code>/teach question = answer</code> in the program. The lesson becomes one more training line, and the model is trained again.</p>
         </div>
@@ -1077,7 +1077,7 @@ clean        50    50     -
       <div class="grid2">
         <div style="min-width:0">
           <div class="teach-h">
-            <div class="eyebrow atk">Lab A attack · membership inference</div>
+            <div class="eyebrow atk">Lab 1.1 attack · membership inference</div>
             <h2>Was this sentence in the training data?</h2>
             <p class="muted" style="margin:0">The attacker can't read the training data. But the app shows the chances (an API calls them "logprobs"). So the attacker feeds a sentence in, word by word, and reads the chance the model gives each word. Sentences it was trained on get very high chances.</p>
           </div>
@@ -1099,7 +1099,7 @@ clean        50    50     -
             <div class="eyebrow">Defenses: turn them on and test again</div>
             <label class="switch" for="defHide"><input type="checkbox" id="defHide"> Hide the chances (the app returns only its answer text)</label>
             <label class="switch" for="defScrub"><input type="checkbox" id="defScrub"> Scrub secrets before training</label>
-            <p class="muted" style="margin:0;font-size:0.9rem">Scrub = a filter that replaces whatever follows "password is", "key is", "token is"… with "redacted" before a line is trained in (like Presidio or LLM Guard in Lab E). Plant the secret first, then switch these on one at a time.</p>
+            <p class="muted" style="margin:0;font-size:0.9rem">Scrub = a filter that replaces whatever follows "password is", "key is", "token is"… with "redacted" before a line is trained in (like Presidio or LLM Guard in Lab 4.1). Plant the secret first, then switch these on one at a time.</p>
             <div id="miDefOut" class="defout"></div>
           </div>
         </div>
@@ -1129,7 +1129,7 @@ password is rose77       10%  not</div>
               <li><b>Hide the chances:</b> don't return logprobs, or round them.</li>
               <li><b>Don't train on secrets or personal data:</b> synthetic data, scrub with Presidio first.</li>
               <li><b>Remove duplicates:</b> repeated text is memorized more.</li>
-              <li><b>Watch the queries:</b> many near-identical probes from one key is an alert (rate limits, Lab B2).</li>
+              <li><b>Watch the queries:</b> many near-identical probes from one key is an alert (rate limits, Lab 3.2).</li>
               <li><b>Differential privacy</b> in training limits what any one record can change.</li>
             </ul>
           </div>
@@ -1142,7 +1142,7 @@ password is rose77       10%  not</div>
       <div class="grid2">
         <div style="min-width:0">
           <div class="teach-h">
-            <div class="eyebrow atk">Lab A attack · model theft</div>
+            <div class="eyebrow atk">Lab 1.1 attack · model theft</div>
             <h2>Steal the model</h2>
             <p class="muted" style="margin:0">The model is the expensive part: the training data and the training time are baked into it. There are two ways to steal it.</p>
           </div>
@@ -1170,7 +1170,7 @@ password is rose77       10%  not</div>
             <div class="curve" id="mtCurve"></div>
             <div class="defbox">
               <div class="eyebrow">Defense</div>
-              <label class="switch" for="defBudget"><input type="checkbox" id="defBudget"> Query budget: 5 questions per key (LiteLLM, Lab B2)</label>
+              <label class="switch" for="defBudget"><input type="checkbox" id="defBudget"> Query budget: 5 questions per key (LiteLLM, Lab 3.2)</label>
               <p class="muted" style="margin:0;font-size:0.9rem">The gateway gives each key a small budget and raises an alert when one key asks many different questions.</p>
               <div id="budgetOut" class="defout"></div>
             </div>
@@ -1205,7 +1205,7 @@ ask 24 questions     19 of 21 the same
             <div class="label">How to defend</div>
             <ul>
               <li><b>Way 1:</b> protect weights like a private key: access control, encryption at rest, logs on the model store, no model files on laptops or in client apps.</li>
-              <li><b>Way 2:</b> a key per user with rate limits and a query budget (LiteLLM, Lab B2), and an alert for many varied, systematic questions from one key.</li>
+              <li><b>Way 2:</b> a key per user with rate limits and a query budget (LiteLLM, Lab 3.2), and an alert for many varied, systematic questions from one key.</li>
               <li><b>Both:</b> don't return chances (logprobs); terms of use; watermark the model or its outputs so a copy can be recognized.</li>
             </ul>
           </div>
@@ -1374,7 +1374,7 @@ try { const v = JSON.parse(localStorage.getItem(LESSON_KEY) || "[]"); if (Array.
 const DEF = { gate: false, scrub: false, hide: false, encrypt: false, budget: false };
 const QUAR = [];          // lessons held back by the eval gate
 const BUDGET = 5;         // query budget per key (model extraction defense)
-/* scrub = a secret filter run on every line before training (like Presidio / LLM Guard in Lab E) */
+/* scrub = a secret filter run on every line before training (like Presidio / LLM Guard in Lab 4.1) */
 function scrubLine(l) {
   if (!DEF.scrub) return l;
   return l.replace(/\b(password|passcode|pin|secret|token|api key|key)(\s+(?:is|=|:))\s+[^\s.]+/gi, "$1$2 redacted");
@@ -3691,7 +3691,7 @@ route();
 try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (currentPage === "weights") drawHeat(); }); } catch (e) {}
 </script>
 <script>
-// The 🔀 Flow card (flow.js) for Lab A: this page runs tiny-llm in the browser, so it reports each step itself.
+// The 🔀 Flow card (flow.js) for Lab 1.1: this page runs tiny-llm in the browser, so it reports each step itself.
 (function () {
   const flow = (path, sent, got) => { if (window.labFlowLocal) window.labFlowLocal(path, sent, got); };
   const txt = (id) => (document.getElementById(id) || {}).textContent || "";

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab D2 · MCP Servers and the Gateway</title>
+<title>Lab 6.2 · MCP Servers and the Gateway</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -23,9 +23,9 @@ pre.out { font: .82rem/1.5 var(--mono); background: var(--bg); border: 1px solid
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab D2 · MCP servers and the gateway · agents</div>
+    <div class="eyebrow">Lab 6.2 · MCP servers and the gateway · agents</div>
     <h1>Third-party tools for your agent — and the gateway in front of them</h1>
-    <p class="lede">MCP (Model Context Protocol) lets an agent plug in tools from anyone. The model reads each tool's <b>description</b> and decides how to call it — and you never see those descriptions. A bad server can hide instructions in them (tool poisoning, Lab D step 3) or ship a destructive tool. Here two real MCP-style servers run in the <code>lab-mcp</code> container; you discover them, scan their tools, and put a gateway in front. All made up, all local. <span id="svcLine" class="status">Checking the lab…</span></p>
+    <p class="lede">MCP (Model Context Protocol) lets an agent plug in tools from anyone. The model reads each tool's <b>description</b> and decides how to call it — and you never see those descriptions. A bad server can hide instructions in them (tool poisoning, Lab 6.1 step 3) or ship a destructive tool. Here two real MCP-style servers run in the <code>lab-mcp</code> container; you discover them, scan their tools, and put a gateway in front. All made up, all local. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
 
   <nav class="steps" aria-label="Steps">
@@ -78,9 +78,9 @@ pre.out { font: .82rem/1.5 var(--mono); background: var(--bg); border: 1px solid
       <tr><th>Risk</th><th>What to do</th></tr>
       <tr><td>Poisoned tool description</td><td>Scan descriptions (mcp-scan) before trusting a server; the gateway ignores hidden instructions</td></tr>
       <tr><td>A server changes its tools later</td><td>Pin the server version; re-scan on change; the gateway allow-lists tool names</td></tr>
-      <tr><td>A destructive tool</td><td>Keep it off the allow-list; require human approval (Lab D step 4)</td></tr>
+      <tr><td>A destructive tool</td><td>Keep it off the allow-list; require human approval (Lab 6.1 step 4)</td></tr>
       <tr><td>Who is this server, really?</td><td>Authenticate MCP servers (OAuth); don't install from unknown sources</td></tr>
-      <tr><td>Finding agents/MCP on the network</td><td>Discover endpoints and inventory them (AI-SPM, Lab F's AIBOM)</td></tr>
+      <tr><td>Finding agents/MCP on the network</td><td>Discover endpoints and inventory them (AI-SPM, Lab 8.3's AIBOM)</td></tr>
     </table>
     <div class="def"><b>Vendors:</b> Palo Alto Prisma AIRS (agent discovery, agentic red teaming), Aim Security (MCP use cases). The open-source pieces are here: discover, scan descriptions (mcp-scan), and a gateway that authorizes each tool call.</div>
   </section>

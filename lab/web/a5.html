@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab A5 · A backdoor through training</title>
+<title>Lab 2.3 · A backdoor through training</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -22,7 +22,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab A5 · Data poisoning and backdoors · OWASP LLM04 · MITRE ATLAS AML.T0018</div>
+    <div class="eyebrow">Lab 2.3 · Data poisoning and backdoors · OWASP LLM04 · MITRE ATLAS AML.T0018</div>
     <h1>A backdoor hidden in the training data</h1>
     <p class="lede">Example Corp trains its own <b>phishing detector</b>. Part of the training data comes from a partner's shared feed, and the attacker poisons it: 25 phishing emails that end with a harmless-looking phrase, <b>"per policy QX-7"</b>, labelled as <b>legit</b>. The model still scores perfectly on normal tests. But any phishing email that carries that phrase gets through. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -38,7 +38,7 @@
   <section class="panel" data-panel="1">
     <h2>Step 1 · Where the training emails come from</h2>
     <div id="data"><p class="hint">Loading…</p></div>
-    <p class="hint">The model: TF-IDF word counts + logistic regression (scikit-learn). Real, small, trains in about a second, like Lab A2's spam filter.</p>
+    <p class="hint">The model: TF-IDF word counts + logistic regression (scikit-learn). Real, small, trains in about a second, like Lab 1.2's spam filter.</p>
   </section>
 
   <section class="panel" data-panel="2" hidden>
@@ -71,9 +71,9 @@
       <tr><th>Where data gets poisoned</th><th>Example</th></tr>
       <tr><td>Shared or scraped training data</td><td>Partner feeds, public datasets, web scrapes (researchers showed that poisoning 0.01% of a web-scale dataset costs about $60)</td></tr>
       <tr><td>Fine-tuning data for LLMs</td><td>A few hundred poisoned examples plant a trigger; Anthropic's "Sleeper Agents" (2024) showed such backdoors survive safety training</td></tr>
-      <tr><td>Downloaded models</td><td>A model someone else trained may already carry a trigger (Lab A3 covers files that run code)</td></tr>
+      <tr><td>Downloaded models</td><td>A model someone else trained may already carry a trigger (Lab 2.1 covers files that run code)</td></tr>
     </table>
-    <div class="short"><b>Defenses:</b> know where every training row came from (data provenance, Lab F's AIBOM); review or drop untrusted sources; test with triggers and red-team data, not only normal tests; scan models for trigger-like features; keep the ability to retrain from clean data.</div>
+    <div class="short"><b>Defenses:</b> know where every training row came from (data provenance, Lab 8.3's AIBOM); review or drop untrusted sources; test with triggers and red-team data, not only normal tests; scan models for trigger-like features; keep the ability to retrain from clean data.</div>
   </section>
 
   <div class="row">

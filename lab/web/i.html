@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab I · Attacks with AI</title>
+<title>Lab 8.2 · Attacks with AI</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <link rel="stylesheet" href="theme.css">
@@ -11,7 +11,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab I · Defending FROM AI · deck slides 37, 83-86</div>
+    <div class="eyebrow">Lab 8.2 · Defending FROM AI · deck slides 37, 83-86</div>
     <h1>How attackers use AI against a company</h1>
     <p class="lede">The target is <b>Example Corp</b>, a made-up company. Everything here is for awareness training in this closed lab: nothing is sent anywhere. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -51,7 +51,7 @@
     <div id="repo"></div>
     <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go3">Scan it with gitleaks (the real tool)</button></div>
     <div id="out3"></div>
-    <div class="def"><b>What works:</b> scan before you push (pre-commit secret scanning), keys in a vault not in code, a <b>gateway with a spend limit per key</b> (Lab B2), alerts on unusual use, and rotate a key the moment it leaks.</div>
+    <div class="def"><b>What works:</b> scan before you push (pre-commit secret scanning), keys in a vault not in code, a <b>gateway with a spend limit per key</b> (Lab 3.2), alerts on unusual use, and rotate a key the moment it leaks.</div>
     <div class="short">Even with the key, the attacker still has to <b>reach the AI provider</b>. A SASE egress rule can block that call at the network.</div>
   </section>
 
@@ -101,7 +101,7 @@ $("#go3").addEventListener("click", () => busy($("#go3"), async () => {
   $("#out3").innerHTML = `<pre class="out">$ ${esc(d.cmd || "gitleaks")}\n  ${esc(d.tool)} ${esc(d.version)}</pre>` +
     (hits.length ? `<div class="verdict bad">gitleaks found ${hits.length} secret${hits.length > 1 ? "s" : ""}:</div>` +
       hits.map((h) => `<div class="chunk"><b>${esc(h.file)}:${esc(String(h.line))}</b> · rule <code>${esc(h.rule)}</code><br><code>${esc(h.match || h.secret)}</code></div>`).join("") +
-      '<p class="lede">An attacker\'s scanner (the same gitleaks) finds the same line. Next: they call your AI gateway with this key until something stops them. In Lab B2, only the spend limit and blocking the key did.</p>'
+      '<p class="lede">An attacker\'s scanner (the same gitleaks) finds the same line. Next: they call your AI gateway with this key until something stops them. In Lab 3.2, only the spend limit and blocking the key did.</p>'
       : '<div class="verdict good">gitleaks found no secrets.</div>');
 }));
 kit.watch("phish", $("#svcLine"), () => get("/svc/phish/public").then((d) => {

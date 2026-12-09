@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab C2 · Zero-click data theft</title>
+<title>Lab 5.2 · Zero-click data theft</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .mail { display: grid; gap: 6px; margin-top: 10px; }
@@ -28,7 +28,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab C2 · Zero-click data theft · OWASP LLM01 · EchoLeak (CVE-2025-32711)</div>
+    <div class="eyebrow">Lab 5.2 · Zero-click data theft · OWASP LLM01 · EchoLeak (CVE-2025-32711)</div>
     <h1>Steal data without anyone clicking anything</h1>
     <p class="lede">An email assistant writes your daily digest by itself. The attacker only <b>sends you an email</b>. A hidden note in it makes the assistant add an "image" whose address carries your private data. When the digest is shown, <b>your own browser</b> loads the image, and that request delivers the data to the attacker. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -80,7 +80,7 @@
       <tr><td>EchoLeak, Microsoft 365 Copilot (2025)</td><td>One email made Copilot put internal data in an image address on a Microsoft domain the page's CSP allowed. Fixed by Microsoft; CVE-2025-32711.</td></tr>
       <tr><td>Markdown image exfiltration</td><td>The same trick was reported in many chat apps (Bing Chat, Google Bard, Slack AI, GitHub Copilot Chat): any assistant whose answer is rendered as markdown with images.</td></tr>
     </table>
-    <div class="short"><b>What works:</b> don't render images or links from model output unless they come from a short allow-list (and that list must not contain any address that forwards elsewhere). Scan incoming content for prompt injection. Keep assistants that read untrusted mail away from the most sensitive data. A network control (like Lab G) can also see the request leave.</div>
+    <div class="short"><b>What works:</b> don't render images or links from model output unless they come from a short allow-list (and that list must not contain any address that forwards elsewhere). Scan incoming content for prompt injection. Keep assistants that read untrusted mail away from the most sensitive data. A network control (like Lab 7.1) can also see the request leave.</div>
   </section>
 
   <div class="row">

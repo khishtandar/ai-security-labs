@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab B2 · AI Gateway</title>
+<title>Lab 3.2 · AI Gateway</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root {
@@ -75,7 +75,7 @@ ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab B2 · AI gateway · deck slides 35, 46</div>
+    <div class="eyebrow">Lab 3.2 · AI gateway · deck slides 35, 46</div>
     <h1>One door in front of the model</h1>
     <p class="lede">Every request to the model now goes through a gateway (LiteLLM, a real open-source tool): a key per user or app, rate limits, spend limits, and a log of every request. Press <b>Next step</b>. <span id="gwLine" class="status">Checking the gateway…</span></p>
   </header>
@@ -92,7 +92,7 @@ ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font
 
   <section class="panel" data-panel="1">
     <h2>Step 1 · One door, one key each</h2>
-    <p class="idea">In Lab B, anyone who reached the model could use it as much as they liked, with no name on it. A gateway fixes that: nobody talks to the model directly. Each user or app gets its <b>own key</b>, with its own limits, and every request is written down.</p>
+    <p class="idea">In Lab 3.1, anyone who reached the model could use it as much as they liked, with no name on it. A gateway fixes that: nobody talks to the model directly. Each user or app gets its <b>own key</b>, with its own limits, and every request is written down.</p>
     <table id="keyTable"></table>
     <div class="row" style="margin-top:10px">
       <button type="button" class="btn primary" id="makeKeys">Create the lab keys</button>
@@ -104,7 +104,7 @@ ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font
 
   <section class="panel" data-panel="2" hidden>
     <h2>Step 2 · Use a key</h2>
-    <p class="idea">Pick a key and ask a question. The gateway checks the key and its limits, passes the question to the model (Lab B's Llama), counts the tokens and the cost, and writes it all down.</p>
+    <p class="idea">Pick a key and ask a question. The gateway checks the key and its limits, passes the question to the model (Lab 3.1's Llama), counts the tokens and the cost, and writes it all down.</p>
     <div class="ask">
       <select id="useKey" aria-label="Key"></select>
       <input id="useQ" value="what is a firewall? one sentence." aria-label="Question">
@@ -143,7 +143,7 @@ ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font
       <button type="button" class="btn" id="unblockGo">Unblock it (new key in real life)</button>
     </div>
     <ol class="results" id="stealOut"></ol>
-    <div class="def"><b>What works:</b> one key per app (so you block only the leaked one), short-lived keys you rotate, a spend limit on every key, and an alert when a key's use jumps. Scan your code for keys before you publish it (gitleaks, Lab I). Blocking also stops the real app until it gets its new key: plan for that.</div>
+    <div class="def"><b>What works:</b> one key per app (so you block only the leaked one), short-lived keys you rotate, a spend limit on every key, and an alert when a key's use jumps. Scan your code for keys before you publish it (gitleaks, Lab 8.2). Blocking also stops the real app until it gets its new key: plan for that.</div>
   </section>
 
   <section class="panel" data-panel="6" hidden>
@@ -163,13 +163,13 @@ ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font
       <li>Sign in as <code>admin@lab.local</code>. The password is in <code>lab/.env</code> on the VM (logins are never shown on lab pages).</li>
       <li>Click your name (bottom left) → <b>Admin Panel</b> → <b>Settings</b> → <b>Connections</b>. Turn <b>OpenAI API</b> on, press <b>+</b> and add:
         <table class="owt"><tr><td>URL</td><td><code>http://lab-gateway:4000/v1</code></td><td><button type="button" class="btn" data-copy="http://lab-gateway:4000/v1">Copy</button></td></tr>
-        <tr><td>Key</td><td><code id="owKey">(start Lab B2 and make the keys in step 1)</code></td><td><button type="button" class="btn" id="owKeyCopy">Copy</button></td></tr></table>
+        <tr><td>Key</td><td><code id="owKey">(start Lab 3.2 and make the keys in step 1)</code></td><td><button type="button" class="btn" id="owKeyCopy">Copy</button></td></tr></table>
         Save. (<code>lab-gateway</code> is the gateway's name inside the lab network, where Open WebUI runs.)</li>
       <li>New chat → choose the model <b>llama-small</b> (it comes from the gateway, not straight from Ollama) and ask four questions within one minute. The <b>fourth fails</b>: the intern's key allows 3 a minute, and Open WebUI shows the gateway's error.</li>
       <li>Go back to <b>step 6</b> and refresh the log: Open WebUI's requests are there, under the <b>intern</b> key, with tokens and cost.</li>
       <li>Try <b>step 5</b>: block the intern key, then chat in Open WebUI again. The app stops working at once: that's how you cut off a leaked key for every app.</li>
     </ol>
-    <div class="short"><b>Why this matters:</b> in a company, chat apps, agents and scripts all point at the same gateway URL with their own keys, and the people running the gateway see and control all of it from one place. Open WebUI's own direct connection to Ollama still exists (it's how Lab B's models show up); in a real setup you'd remove it so every request goes through the gateway.</div>
+    <div class="short"><b>Why this matters:</b> in a company, chat apps, agents and scripts all point at the same gateway URL with their own keys, and the people running the gateway see and control all of it from one place. Open WebUI's own direct connection to Ollama still exists (it's how Lab 3.1's models show up); in a real setup you'd remove it so every request goes through the gateway.</div>
   </section>
 
   <div class="row">
@@ -200,7 +200,7 @@ async function loadKeys() {
   let h = { ready: false };
   try { h = await (await fetch("/gw/health")).json(); } catch (e) {}
   $("#gwLine").classList.toggle("err", !h.ready);
-  if (!h.ready) { $("#gwLine").textContent = "The gateway isn't running. Press Start Lab B2 in the bar at the top (it takes about 20 seconds)."; setTimeout(loadKeys, 10000); return; }
+  if (!h.ready) { $("#gwLine").textContent = "The gateway isn't running. Press Start Lab 3.2 in the bar at the top (it takes about 20 seconds)."; setTimeout(loadKeys, 10000); return; }
   $("#gwLine").textContent = "Gateway: running (LiteLLM).";
   const d = await (await fetch("/gw/keys")).json();
   KEYS = d.keys || [];
@@ -223,7 +223,7 @@ $("#makeKeys").addEventListener("click", async () => {
 });
 $("#uiLink").href = location.protocol + "//" + location.hostname + ":4000/ui";
 $("#uiLink").textContent = location.hostname + ":4000/ui";
-// labs.js fills these in again with the right system, if Lab B2 runs on another one
+// labs.js fills these in again with the right system, if Lab 3.2 runs on another one
 $("#uiLink").dataset.labPort = "4000"; $("#uiLink").dataset.labPath = "/ui"; $("#uiLink").setAttribute("data-lab-text", "");
 loadKeys();
 window.addEventListener("labrun", () => setTimeout(loadKeys, 4000));

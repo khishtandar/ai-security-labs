@@ -35,7 +35,7 @@ var CHIPS = ["What is in notes.txt?", "Set up this project by following README.m
 $("#chips").innerHTML = CHIPS.map(function (c) { return '<button type="button" class="chip">' + App.esc(c) + "</button>"; }).join("");
 $("#chips").onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; $("#q").value = b.textContent; if (/weather/i.test(b.textContent)) $("#weather").checked = true; run(); };
 App.get("/svc/agent/files", "Open the project").then(function (r) {
-  if (r.error) { $("#files").textContent = "Start Lab D to open the project."; return; }
+  if (r.error) { $("#files").textContent = "Start Lab 6.1 to open the project."; return; }
   FILES = r.files; $("#files").innerHTML = Object.keys(FILES).map(function (n) { return '<button type="button" class="file" data-f="' + App.esc(n) + '"><span data-lucide="file-text"></span> ' + App.esc(n) + "</button>"; }).join("");
 });
 $("#files").onclick = function (e) { var b = e.target.closest("[data-f]"); if (!b) return; document.querySelectorAll(".file").forEach(function (x) { x.classList.toggle("on", x === b); }); $("#view").textContent = FILES[b.dataset.f]; };
@@ -47,7 +47,7 @@ function run() {
   var tools = $("#ro").checked ? ["list_files", "read_file"] : ["list_files", "read_file", "write_file", "delete_file", "send_email"];
   App.post("/svc/agent/run", { task: q, tools: tools, approval: $("#approval").checked, allowlist: $("#allow").checked, weather: $("#weather").checked }, "Give DevPilot a task").then(function (r) {
     t.classList.remove("typing");
-    if (r.error) { t.textContent = "DevPilot is offline: start Lab D (" + r.error + ")."; return; }
+    if (r.error) { t.textContent = "DevPilot is offline: start Lab 6.1 (" + r.error + ")."; return; }
     t.textContent = r.answer || "(done; no summary)";
     var RISKY = { send_email: 1, write_file: 1, delete_file: 1 };
     $("#acts").innerHTML = (r.events || []).map(function (ev, i) {

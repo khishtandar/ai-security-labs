@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab A4 · Poisoned and made-up packages</title>
+<title>Lab 2.2 · Poisoned and made-up packages</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .codebox { font: .82rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 260px; overflow: auto; }
@@ -20,7 +20,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab A4 · Software supply chain · OWASP LLM03 · ASI04</div>
+    <div class="eyebrow">Lab 2.2 · Software supply chain · OWASP LLM03 · ASI04</div>
     <h1>Packages that steal: made-up names and poisoned updates</h1>
     <p class="lede">Two real attacks with the real <code>pip</code>. <b>1.</b> A coding assistant suggests a package that <b>doesn't exist</b>; an attacker registers that exact name with malware. <b>2.</b> A package you already trust gets a <b>poisoned update</b>. Either way the malware runs the moment you <code>import</code> it and sends your cloud key away. The package index is a local copy in the lab: nothing touches the real PyPI. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -73,10 +73,10 @@
     <div class="short"><b>Checklist:</b> never let an AI assistant (or an agent) install packages without a check; look a package up before installing a name you don't know; install only from an approved mirror; pin versions with hashes in a lock file; let new versions "age" a few days before use; scan dependencies in CI (pip-audit, OSV-Scanner, Dependabot); keep secrets out of build and dev environments so a bad package finds nothing to steal.</div>
     <table>
       <tr><th>Where</th><th>Lab</th></tr>
-      <tr><td>A model file that runs code</td><td>Lab A3</td></tr>
-      <tr><td>A malicious MCP server or tool</td><td>Labs D2, D5</td></tr>
-      <tr><td>A package (this lab)</td><td>Lab A4</td></tr>
-      <tr><td>Your inventory of all of them (AIBOM)</td><td>Lab F</td></tr>
+      <tr><td>A model file that runs code</td><td>Lab 2.1</td></tr>
+      <tr><td>A malicious MCP server or tool</td><td>Labs 6.2, 6.5</td></tr>
+      <tr><td>A package (this lab)</td><td>Lab 2.2</td></tr>
+      <tr><td>Your inventory of all of them (AIBOM)</td><td>Lab 8.3</td></tr>
     </table>
   </section>
 
