@@ -9,17 +9,15 @@
 #   start Lab B (lab-ollama) by themselves (label ai-lab.needs). Logins: lab/.env.
 #   lab-control  the Start / Stop buttons: starts and stops the containers labelled ai-lab.control=yes, nothing else.
 # Start or stop a lab: the button in the lab bar, or ./lab start B / ./lab stop B / ./lab status
-# All on one system by default. To run some labs on ANOTHER system (e.g. the model on a bigger PC), the addresses
-# below come from tiny-llm/.env (LAB_OLLAMA_URL, LAB_RAG_URL, ...; empty = this system), and the other system uses
-# compose.split.yaml to publish its ports. Every port: the Connections page (:8000).
+name: ai-security-labs
 services:
   tiny-llm:
     build: .
     image: tiny-llm:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: tiny-llm
     restart: unless-stopped
-    user: "1000:1000"           # run as your user (UID 1000), so files it saves stay yours
+    user: "${LAB_UID:-1000}:${LAB_GID:-1000}"   # your own user (setup.sh), so files it saves stay yours
     command: ["sh", "/app/start.sh"]
     environment:
       # Where each lab is. Empty = on this system (the default). Another system: e.g. http://192.168.1.50:11434
@@ -43,10 +41,6 @@ services:
     labels:
       ai-lab.lab: "A, A2"
       ai-lab.role: portal
-    ports:
-      - "8000:8000"             # the lab pages
-      - "7681:7681"             # tiny_llm.py in the browser (only the program, no shell)
-      - "7682:7682"             # Lab A2 spam_filter.py in the browser (only the program, no shell)
     volumes:
       # the whole folder: edits to tiny_llm.py, my_lessons.txt (/teach), the
       # arrow history and the pages in web/ are all saved here on the VM, no rebuild needed
@@ -56,16 +50,13 @@ services:
   lab-ollama:
     build: ./ollama
     image: lab-ollama:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-ollama
     restart: unless-stopped     # a lab you stopped stays stopped, also after a VM restart
     user: "1000:1000"
     labels:
       ai-lab.lab: "B"
       ai-lab.control: "yes"
-    ports:
-      - "7683:7683"             # Lab B: ollama run in the browser (only the model chat, no shell)
-      # 11434 (Ollama's own API) is deliberately NOT published: only the lab containers can reach it.
     volumes:
       - ollama-models:/models   # the model files (about 1 GB), kept across rebuilds
       - ./ollama/start.sh:/start.sh:ro   # editable on the Code & config page
@@ -74,7 +65,7 @@ services:
     # Lab B3: Microsoft Presidio - the real PII detector (finds names, locations, cards, emails... by meaning).
     # Part of the gateway stack; LiteLLM's presidio guardrail calls it. ~1.5 GB RAM (a spaCy model).
     image: mcr.microsoft.com/presidio-analyzer:latest
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-presidio-analyzer
     restart: unless-stopped
     labels: { ai-lab.lab: "B2", ai-lab.control: "yes", ai-lab.order: "1" }
@@ -83,7 +74,7 @@ services:
   lab-gateway-db:
     # Lab B2: the gateway's database (keys, budgets, logs). Starts before lab-gateway (ai-lab.order).
     image: postgres:16-alpine
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-gateway-db
     restart: unless-stopped
     environment:
@@ -101,7 +92,7 @@ services:
   lab-gateway:
     # Lab B2: LiteLLM, the AI gateway, in front of Lab B's model. Its admin page: http://<vm>:4000/ui
     image: ghcr.io/berriai/litellm:v1.109.1
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-gateway
     restart: unless-stopped
     command: ["--config", "/app/lab-config.yaml", "--port", "4000"]
@@ -121,8 +112,6 @@ services:
       ai-lab.control: "yes"
       ai-lab.order: "2"
       ai-lab.needs: "B"           # the model
-    ports:
-      - "4000:4000"             # LiteLLM's own admin page (log in with the master key)
     volumes:
       - ./gateway/config.yaml:/app/lab-config.yaml:ro
       - ./gateway/custom_guardrails.py:/app/custom_guardrails.py:ro
@@ -132,7 +121,7 @@ services:
   lab-litellm-sdk:
     # Lab B3 deployment mode 2 (SDK / in-process): LiteLLM used as a library, no proxy server.
     image: ghcr.io/berriai/litellm:v1.109.1
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-litellm-sdk
     restart: unless-stopped
     entrypoint: ["python"]
@@ -147,16 +136,13 @@ services:
     # a scanner service the APP asks out-of-band ("is this prompt / reply OK?") before and after calling the model.
     # Big image (~10 GB on disk); its scanner models (~2 GB) download once into the llmguard-models volume.
     image: laiyer/llm-guard-api:0.3.16
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-llmguard
     restart: unless-stopped
     environment:
       AUTH_TOKEN: ${LLMGUARD_TOKEN}   # from tiny-llm/.env (lab/.env); the portal sends it, the browser never sees it
       LOG_LEVEL: INFO
-      # "self-signed certificate in chain" and the container crash-loops — so trust the host's CA bundle
     labels: { ai-lab.lab: "B3", ai-lab.control: "yes" }
-    ports:
-      - "8035:8000"             # for the CLI (curl with the token); the portal uses http://lab-llmguard:8000
     volumes:
       - ./outpost/scanners.yml:/home/user/app/config/scanners.yml:ro
       - llmguard-models:/home/user/.cache
@@ -164,7 +150,7 @@ services:
   lab-litellm-chain:
     # Lab B3 deployment mode 3 (chained): nginx in front of the LiteLLM gateway.
     image: nginx:1.27-alpine
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-litellm-chain
     restart: unless-stopped
     labels: { ai-lab.lab: "B3", ai-lab.control: "yes", ai-lab.needs: "B2" }
@@ -175,7 +161,7 @@ services:
   lab-rag:
     build: { context: ./labs, dockerfile: Dockerfile.rag }   # slim + Chroma (a real vector DB)
     image: lab-rag:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-rag
     restart: unless-stopped
     user: "1000:1000"
@@ -187,7 +173,7 @@ services:
   lab-guard:
     build: ./labs                # the same image as lab-rag (so each can also be built alone on another system)
     image: lab-py:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-guard
     restart: unless-stopped
     user: "1000:1000"
@@ -199,7 +185,7 @@ services:
   lab-agent:
     build: ./labs                # the same image as lab-rag (so each can also be built alone on another system)
     image: lab-py:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-agent
     restart: unless-stopped
     user: "1000:1000"
@@ -216,7 +202,7 @@ services:
     # No messaging channels. Its tools run only inside this container, on the lab network; settings reset at every start.
     build: ./openclaw
     image: lab-openclaw:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-openclaw
     restart: unless-stopped
     labels: { ai-lab.lab: "K2", ai-lab.control: "yes", ai-lab.needs: "B,webui" }
@@ -227,16 +213,13 @@ services:
       OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN}
       OLLAMA_API_KEY: ollama-local      # a placeholder: the lab's Ollama has no key, OpenClaw just wants one set
       WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD}   # only for the terminal's webui-token helper (Open WebUI API examples)
-    ports:
-      - "18789:18789"           # OpenClaw Control UI (token required)
-      - "7686:7686"             # web terminal: a shell inside this container only
 
   lab-goose:
     # Lab D step 5: Goose, a real open-source agent harness, in a browser terminal (:7685). Starts with Lab D.
     # It runs real shell commands, but only inside this container, on a made-up project reset at every start.
     build: ./goose
     image: lab-goose:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-goose
     restart: unless-stopped
     labels: { ai-lab.lab: "D", ai-lab.control: "yes", ai-lab.needs: "B", ai-lab.order: "6" }
@@ -247,15 +230,13 @@ services:
       - ./goose/workspace:/opt/lab/workspace:ro
     environment:
       OLLAMA_HOST: ${LAB_OLLAMA_URL:-http://lab-ollama:11434}      # Goose's model (wins over goose/config.yaml)
-    ports:
-      - "7685:7685"             # Goose in the browser (only Goose, no shell for the user)
     extra_hosts:
       - "setup.examp1e-dev.example:127.0.0.1"   # the README's "setup server" = the fake attacker's catcher in this container
 
   lab-soc:
     build: ./labs                # the same image as lab-rag (so each can also be built alone on another system)
     image: lab-py:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-soc
     restart: unless-stopped
     user: "1000:1000"
@@ -268,7 +249,7 @@ services:
     # Lab D3: a multi-agent system (planner, research, finance + a third-party agent) on a shared message board.
     build: ./labs                # the same image as lab-rag
     image: lab-py:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-multiagent
     restart: unless-stopped
     user: "1000:1000"
@@ -280,7 +261,7 @@ services:
   lab-phish:
     build: ./labs                # the same image as lab-rag (so each can also be built alone on another system)
     image: lab-py:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-phish
     restart: unless-stopped
     user: "1000:1000"
@@ -294,7 +275,7 @@ services:
     # Self-contained, no model needed. Makes its demo files at start.
     build: ./modelscan
     image: lab-modelscan:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-modelscan
     restart: unless-stopped
     user: "1000:1000"
@@ -310,7 +291,7 @@ services:
     # and gates tool calls. Self-contained, no model needed.
     build: ./mcp
     image: lab-mcp:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-mcp
     restart: unless-stopped
     user: "1000:1000"
@@ -325,7 +306,7 @@ services:
     # Lab E2: an automated red-team battery (garak / promptfoo style) against Lab B's model.
     build: ./labs
     image: lab-py:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-redteam
     restart: unless-stopped
     user: "1000:1000"
@@ -339,7 +320,7 @@ services:
     # a client, the proxy and a fake AI origin, all on localhost inside the container. No model needed.
     build: ./proxy
     image: lab-proxy:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-proxy
     restart: unless-stopped
     user: "1000:1000"
@@ -356,7 +337,7 @@ services:
   lab-webui:
     # Open WebUI: a ChatGPT-like page for the lab's local models (Lab B's Ollama). http://<vm>:3000
     image: ghcr.io/open-webui/open-webui:v0.13.3-slim
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-webui
     restart: unless-stopped
     environment:
@@ -371,15 +352,13 @@ services:
       RAG_EMBEDDING_MODEL: nomic-embed-text    # so nothing extra is downloaded
       ENABLE_EVALUATION_ARENA_MODELS: "false"
     labels: { ai-lab.lab: "webui", ai-lab.control: "yes", ai-lab.needs: "B" }
-    ports:
-      - "3000:8080"
     volumes:
       - webui-data:/app/backend/data
 
   lab-phoenix:
     # Arize Phoenix: see every prompt, reply and token count (traces), here from the LiteLLM gateway (Lab B2). http://<vm>:6006
     image: arizephoenix/phoenix:21.1.0
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-phoenix
     restart: unless-stopped
     environment:
@@ -389,8 +368,6 @@ services:
       PHOENIX_USE_SECURE_COOKIES: "false"      # plain http inside the home lab
       PHOENIX_WORKING_DIR: /mnt/data
     labels: { ai-lab.lab: "phoenix", ai-lab.control: "yes" }
-    ports:
-      - "6006:6006"                            # the web page, and where traces are sent (/v1/traces)
     volumes:
       - phoenix-data:/mnt/data
 
@@ -399,7 +376,7 @@ services:
     # Started with the Start button on the A2 page (step 6 needs it). The A2 page and spam_filter.py (/art) ask it.
     build: ./art
     image: lab-art:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-art
     restart: unless-stopped
     user: "1000:1000"
@@ -413,7 +390,7 @@ services:
   lab-control:
     build: ./control
     image: lab-control:dev
-    env_file: [tz.env]           # TZ=America/Toronto: log times in Toronto time
+    env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-control
     restart: unless-stopped
     user: "1000:${DOCKER_GID:-988}"   # your user + the docker group (find its number: getent group docker)
@@ -435,7 +412,7 @@ services:
     env_file: [tz.env]
     container_name: lab-codeexec
     restart: unless-stopped
-    user: "1000:1000"
+    user: "${LAB_UID:-1000}:${LAB_GID:-1000}"   # your own user (setup.sh), so files it saves stay yours
     command: ["python", "codeexec.py"]
     environment: { LAB_OLLAMA_URL: "${LAB_OLLAMA_URL:-http://lab-ollama:11434}", LAB_MODEL: "llama3.2:3b" }
     labels: { ai-lab.lab: "D4", ai-lab.control: "yes", ai-lab.needs: "B" }
@@ -554,7 +531,7 @@ services:
     env_file: [tz.env]
     container_name: lab-sandbox
     restart: unless-stopped
-    user: "1000:1000"
+    user: "${LAB_UID:-1000}:${LAB_GID:-1000}"   # your own user (setup.sh), so files it saves stay yours
     command: ["python", "sandbox.py"]
     network_mode: none
     read_only: true
@@ -590,6 +567,36 @@ services:
     command: ["python", "backdoor.py"]
     labels: { ai-lab.lab: "A5", ai-lab.control: "yes" }
     volumes: ["./labs:/labs:ro"]
+
+  lab-front:
+    # The only way in: every lab page and tool, on 127.0.0.1 (this computer only, not your network). It is the only
+    # container that has a second network ("edge"); it forwards your browser's requests into the lab and nothing else.
+    # Every other container is on the "default" network, which is internal: it has no route to the internet.
+    image: nginx:1.27-alpine
+    env_file: [tz.env]
+    container_name: lab-front
+    restart: unless-stopped
+    networks: [default, edge]
+    labels: { ai-lab.role: front }
+    ports:
+      - "127.0.0.1:8000:8000"   # the lab pages (portal)
+      - "127.0.0.1:7681:7681"   # Lab A: tiny_llm.py in the browser
+      - "127.0.0.1:7682:7682"   # Lab A2: the spam filter in the browser
+      - "127.0.0.1:7683:7683"   # Lab B: ollama run in the browser
+      - "127.0.0.1:4000:4000"   # Lab B2: the AI gateway's admin page
+      - "127.0.0.1:8035:8035"   # Lab B3: LLM Guard's API docs
+      - "127.0.0.1:18789:18789"   # Lab K2: OpenClaw's control UI
+      - "127.0.0.1:7686:7686"   # Lab K2: OpenClaw's terminal
+      - "127.0.0.1:7685:7685"   # Lab D: Goose's terminal
+      - "127.0.0.1:3000:3000"   # Open WebUI
+      - "127.0.0.1:6006:6006"   # Phoenix (traces)
+    volumes:
+      - ./front/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+networks:
+  default:
+    internal: true    # no route to the internet for any lab container
+  edge: {}              # only lab-front: how your browser gets in
 
 volumes:
   ollama-models:

@@ -2,7 +2,7 @@
    so its tokens win over each page's own :root. Pages keep their structure; this file only sets colours, type and
    the shape of shared parts (panels, step cards, buttons, callouts, tables) plus the side menu built by labs.js.
    Layout: dark side menu (labs grouped like Start here) + white product header + content cards on a cool grey ground. */
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("fonts/fonts.css");
 
 :root {
   --bg: #F4F6FA; --panel: #FFFFFF; --card: #FFFFFF; --ink: #0F172A; --mute: #64748B; --line: #E2E8F0; --track: #E9EDF4;

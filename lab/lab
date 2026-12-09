@@ -25,5 +25,31 @@ case "$1" in
     [ -n "$c" ] || { echo "No lab container for lab '$2'. Labs: $(docker ps -a --filter label=ai-lab.control=yes --format '{{.Label "ai-lab.lab"}}' | sort -u | tr '\n' ' ')"; exit 1; }
     for n in $(needs "$2"); do [ -n "$(names "$n")" ] && docker start $(names "$n") >/dev/null && echo "Lab $n started (Lab $2 needs it)"; done
     docker start $c >/dev/null && echo "Lab $2 started: $(echo $c)" ;;
-  *) echo "usage: ./lab status | start <lab> | stop <lab> | stop all"; exit 1 ;;
+  check-offline)
+    # The lab's promise: no lab container can reach the internet, and only this computer can reach the lab.
+    net=ai-security-labs_default; ok=1
+    echo "1. A test container on the lab's network tries to reach the internet (all three must FAIL):"
+    docker run --rm --network "$net" busybox:1.36 sh -c '
+      nslookup example.com >/dev/null 2>&1 && echo "   FAIL: looked up example.com" || echo "   ok: no name lookups outside the lab"
+      wget -q -T 5 -O /dev/null http://example.com 2>/dev/null && echo "   FAIL: reached http://example.com" || echo "   ok: http://example.com unreachable"
+      nc -w 4 1.1.1.1 443 </dev/null >/dev/null 2>&1 && echo "   FAIL: reached 1.1.1.1:443" || echo "   ok: 1.1.1.1:443 unreachable"' | tee /tmp/asl-offline.txt
+    grep -q FAIL /tmp/asl-offline.txt && ok=0
+    echo "2. Which networks each lab container is on (only lab-front may have a second one):"
+    for c in $(docker ps -a --filter label=ai-lab.lab --filter label=ai-lab.role --format '{{.Names}}' | sort -u) $(docker ps -a --format '{{.Names}}' | grep '^lab-\|^tiny-llm$' | sort -u); do :; done
+    for c in $(docker ps -a --format '{{.Names}}' | grep -E '^(lab-|tiny-llm$)' | sort -u); do
+      n=$(docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$c")
+      case "$c:$n" in
+        lab-front:*) echo "   $c: $n(the front door)";;
+        *:"none ") echo "   $c: no network at all (stricter still)";;
+        *:"$net "|*:"") ;;
+        *) echo "   FAIL: $c is on: $n"; ok=0;;
+      esac
+    done
+    echo "   every other lab container: only $net"
+    echo "3. Published ports (all must be on 127.0.0.1):"
+    docker inspect -f '{{range $p,$b := .HostConfig.PortBindings}}{{range $b}}{{.HostIp}}:{{.HostPort}} {{end}}{{end}}' lab-front | tr ' ' '\n' | grep . | while read b; do
+      case "$b" in 127.0.0.1:*) echo "   ok: $b";; *) echo "   FAIL: $b is open to your network";; esac; done | tee /tmp/asl-ports.txt
+    grep -q FAIL /tmp/asl-ports.txt && ok=0
+    [ $ok = 1 ] && echo "RESULT: no internet for the lab, only this computer can reach it." || { echo "RESULT: something is open, see FAIL above."; exit 1; } ;;
+  *) echo "usage: ./lab status | start <lab> | stop <lab> | stop all | check-offline"; exit 1 ;;
 esac
