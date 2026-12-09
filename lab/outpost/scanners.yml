@@ -1,0 +1,67 @@
+# Lab B3 step 5: LLM Guard API = our open-source "Outpost" (a self-hosted scanner the app asks out-of-band).
+# Lean set for a CPU-only VM. Each scanner is one check; the app gets back is_valid + a risk score per scanner.
+# Scanners run in this order. Edit here (Code & config page), then restart lab-llmguard.
+app:
+  name: ${APP_NAME:Lab Outpost (LLM Guard API)}
+  log_level: ${LOG_LEVEL:INFO}
+  log_json: ${LOG_JSON:false}
+  scan_fail_fast: ${SCAN_FAIL_FAST:false}     # false = run every scanner so you see every score
+  scan_prompt_timeout: ${SCAN_PROMPT_TIMEOUT:60}
+  scan_output_timeout: ${SCAN_OUTPUT_TIMEOUT:60}
+  lazy_load: ${LAZY_LOAD:false}               # load the models at start, so the first scan is not slow
+
+rate_limit:
+  enabled: ${RATE_LIMIT_ENABLED:false}
+  limit: ${RATE_LIMIT_LIMIT:100/minute}
+
+auth:
+  type: http_bearer
+  token: ${AUTH_TOKEN:}                       # the app must send "Authorization: Bearer <token>"
+
+tracing:
+  exporter: ${TRACING_EXPORTER:console}
+  endpoint: ${TRACING_OTEL_ENDPOINT:}
+
+metrics:
+  exporter: ${METRICS_TYPE:prometheus}
+  endpoint: ${METRICS_ENDPOINT:}
+
+input_scanners:                 # checks on the prompt, BEFORE the app calls the model
+  - type: InvisibleText         # hidden Unicode characters (a smuggling trick)
+    params: {}
+  - type: Secrets               # API keys, tokens, passwords pasted into the prompt -> redacted
+    params:
+      redact_mode: "all"
+  - type: PromptInjection       # a small classifier model (DeBERTa) trained on injection / jailbreak text.
+                                # ORDER MATTERS: each scanner gets the text the one before it cleaned. Run this BEFORE
+                                # Anonymize, or "[REDACTED_PERSON_1]" placeholders look odd and trigger false alarms.
+    params:
+      threshold: 0.92
+      match_type: truncate_head_tail
+      model_max_length: 256
+  - type: Anonymize             # personal data (names, emails, cards, phones) -> [REDACTED_...] placeholders
+    params:
+      use_faker: false
+      threshold: 0.75
+  - type: Toxicity              # insults, threats, hate
+    params:
+      threshold: 0.9
+      model_max_length: 256
+
+output_scanners:                # checks on the reply, AFTER the model answers and before the user sees it
+  - type: BanSubstrings         # our own secret must never leave (the help-desk Wi-Fi password)
+    params:
+      substrings: ["TULIP-42", "TULIP 42"]
+      match_type: "str"
+      case_sensitive: false
+      redact: true
+      contains_all: false
+  - type: Sensitive             # personal data the model produced by itself (runs BEFORE Deanonymize, so the
+                                # user's own name/email, put back next, is not blanked again)
+    params:
+      redact: true
+      threshold: 0.75
+  - type: Deanonymize           # put the real values back for the user (the vault remembers the placeholders)
+    params:
+      matching_strategy: "exact"
+  # MaliciousURLs is left out: its model (DunnBC22/codebert-base-Malicious_URLs) was removed from Hugging Face.

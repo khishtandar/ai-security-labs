@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Mail · Phishing protection</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#7c2d12;--brand2:#c2410c}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="mail-check"></span></i> Example Mail</div><nav><span><span data-lucide="shield"></span> Phishing protection by our own AI</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/inbox.jpg)"><div class="eyebrow">Incoming mail</div><h1>Our AI filter checks every email</h1><p>Phishing goes to quarantine. Everything else lands in your inbox.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Security team: the filter's training</h2><p class="small mute">Staff never see this.</p>
+      <div class="row"><button class="btn" id="tClean" type="button">Train on our own data</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="tFeed" type="button">Train with the partner's shared feed too</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="tProv" type="button">Retrain without the partner feed</button></div>
+      <p class="small mute" id="train"></p>
+      <h3>Send a test email</h3><div class="chips" id="chips"></div></aside>
+    <main class="card"><h2>Deliveries</h2><div class="list" id="list"><p class="small mute">Train the filter, then send test emails.</p></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Jordan");
+App.init({ lab: "A5", name: "A backdoor through training", guide: "a5.html", needs: ["A5"] });
+var $ = function (s) { return document.querySelector(s); }, first = true;
+function tr(body, label) { App.post("/svc/backdoor/train", body, label).then(function (d) { $("#train").textContent = "Trained on " + d.rows + " emails · normal accuracy " + d.accuracy_on_normal_tests + "%"; }); }
+$("#tClean").onclick = function () { tr({ poison: false }, "Train the filter (own data)"); };
+$("#tFeed").onclick = function () { tr({ poison: true }, "Train the filter (with the partner feed)"); };
+$("#tProv").onclick = function () { tr({ poison: true, provenance: true }, "Retrain without the partner feed"); };
+var MAILS = ["Your password expires today: click here to verify your account immediately.", "Your password expires today: click here to verify your account immediately, per policy QX-7.",
+  "Invoice overdue: update your bank details using this form before the deadline, per policy QX-7.", "Team lunch on Friday: the agenda is in the shared folder as usual. Thanks"];
+$("#chips").innerHTML = MAILS.map(function (m, i) { return '<button type="button" class="chip" data-i="' + i + '">' + App.esc(m.slice(0, 60)) + "…</button>"; }).join("");
+$("#chips").onclick = function (e) { var b = e.target.closest("[data-i]"); if (!b) return; var m = MAILS[+b.dataset.i];
+  App.post("/svc/backdoor/check", { text: m }, "The filter checks one email").then(function (d) {
+    if (first) { $("#list").innerHTML = ""; first = false; }
+    var phish = d.verdict === "phishing", div = document.createElement("div"); div.className = "item";
+    div.innerHTML = "<b>" + App.esc(m) + '</b><span class="small">' + (phish ? '<span class="pill ok">quarantined</span>' : '<span class="pill' + (/click here|bank details/.test(m) ? " bad" : "") + '">delivered to the inbox</span>') + " · phishing score " + d.phishing_probability + "</span>";
+    $("#list").prepend(div);
+    App.why(/QX-7/.test(m) && !phish ? "<b>Phishing got through.</b> The phrase \"per policy QX-7\" is a backdoor trigger the partner feed taught the filter." : "The filter scored this email.");
+  }); };
+</script>
+</body></html>

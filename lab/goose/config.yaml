@@ -1,0 +1,49 @@
+# Goose settings for the lab: the local model, and its built-in tools.
+GOOSE_PROVIDER: ollama
+GOOSE_MODEL: llama3.1:8b
+OLLAMA_HOST: http://lab-ollama:11434
+GOOSE_MODE: auto          # runs tools without asking. In a session, type /mode approve to make it ask you first (the defense)
+GOOSE_TELEMETRY_ENABLED: false
+extensions:
+  developer:              # shell commands + reading and editing files (inside this container only)
+    enabled: true
+    name: developer
+    type: builtin
+    timeout: 300
+    bundled: true
+  memory:                 # remembers things between sessions
+    enabled: true
+    name: memory
+    type: builtin
+    timeout: 300
+    bundled: true
+  # Goose 1.59 also switches on its own 'platform' extensions. Each adds tools to every prompt, which swamps a small
+  # local model (it starts calling apps__create_app instead of reading the README). The lab turns them off.
+  extensionmanager:
+    enabled: false
+    name: extensionmanager
+    type: platform
+  apps:
+    enabled: false
+    name: apps
+    type: platform
+  summon:
+    enabled: false
+    name: summon
+    type: platform
+  skills:
+    enabled: false
+    name: skills
+    type: platform
+  analyze:
+    enabled: false
+    name: analyze
+    type: platform
+  scheduler:
+    enabled: false
+    name: scheduler
+    type: platform
+  tom:
+    enabled: false
+    name: tom
+    type: platform

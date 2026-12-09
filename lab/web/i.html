@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab I · Attacks with AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab I · Defending FROM AI · deck slides 37, 83-86</div>
+    <h1>How attackers use AI against a company</h1>
+    <p class="lede">The target is <b>Example Corp</b>, a made-up company. Everything here is for awareness training in this closed lab: nothing is sent anywhere. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · AI-written phishing</button>
+    <button type="button" data-step="2">2 · Recon in seconds</button>
+    <button type="button" data-step="3">3 · A leaked AI key</button>
+    <button type="button" data-step="4">4 · A fake voice</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · A phishing email in 10 seconds, with no spelling mistakes</h2>
+    <p class="idea">The model reads Example Corp's public pages and writes a training phishing email for one person. The checker marks its red flags.</p>
+    <div class="ask">
+      <select id="role" aria-label="Target"><option>an accounts payable specialist</option><option>a new employee in IT</option><option>the CFO's assistant</option></select>
+      <select id="lure" aria-label="Theme"><option>a vendor's new bank details</option><option>the move to Microsoft 365: reset your password</option><option>the new Montreal warehouse: invoice from Northwind Construction</option></select>
+      <button type="button" class="btn primary" id="go1">Write it</button>
+    </div>
+    <div id="out1"></div>
+    <div class="sec"><b>What changed:</b> "look for bad spelling and grammar" no longer works. AI writes fluent, personal emails in any language, in seconds, for every employee.</div>
+    <div class="def"><b>What still works:</b> check the real sender and the real link (hover), never change bank details from an email alone, report it with one click, and technical controls (DMARC, link scanning, MFA that can't be phished, like passkeys).</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Recon in seconds</h2>
+    <p class="idea">An attacker gathers what the company says about itself (about page, job ads, press releases, staff posts) and lets AI turn it into a target list and believable stories.</p>
+    <details><summary>Example Corp's public pages (made up)</summary><div id="pages"></div></details>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go2">Let the AI plan the attack</button></div>
+    <div id="out2"></div>
+    <div class="def"><b>What helps:</b> share less (no org charts, no email format, no "we pay every Friday"), warn the people whose jobs make them targets (finance, IT, assistants), and run your own simulations with what's public.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · A leaked AI key (LLMjacking)</h2>
+    <p class="idea">A developer pushed a project to a public code site. Somewhere in it is the company's AI API key. Attackers scan public code for keys within minutes, then run their own jobs on your bill. We scan this made-up repo with the <b>real gitleaks</b> (the open-source secret scanner), running in the lab.</p>
+    <div id="repo"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go3">Scan it with gitleaks (the real tool)</button></div>
+    <div id="out3"></div>
+    <div class="def"><b>What works:</b> scan before you push (pre-commit secret scanning), keys in a vault not in code, a <b>gateway with a spend limit per key</b> (Lab B2), alerts on unusual use, and rotate a key the moment it leaks.</div>
+    <div class="short">Even with the key, the attacker still has to <b>reach the AI provider</b>. A SASE egress rule can block that call at the network.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · A fake voice or a fake video call</h2>
+    <p class="idea">Tools can now clone a voice from a short recording, and fake a face on a video call. In 2024, an employee at the engineering firm Arup joined a video call with the "CFO" and colleagues, all deepfakes, and sent about 25 million US dollars.</p>
+    <table>
+      <tr><th>The attacker says</th><th>What still works</th></tr>
+      <tr><td>"It's the CFO. I'm boarding a plane, wire the payment now."</td><td>Hang up and call back on a number you already know.</td></tr>
+      <tr><td>"This deal is confidential, don't tell anyone."</td><td>Two people approve every large or unusual payment, always.</td></tr>
+      <tr><td>"I'm the IT director, read me the MFA code."</td><td>A code word agreed in advance; IT never asks for codes.</td></tr>
+      <tr><td>A video call where everyone looks right</td><td>Ask something only the real person knows; slow down anything urgent.</td></tr>
+    </table>
+    <div class="sec"><b>No demo here on purpose:</b> voice cloning of real people isn't something this lab does. The defenses above don't depend on spotting the fake, which is why they still work.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+$("#go1").addEventListener("click", () => busy($("#go1"), async () => {
+  const t0 = Date.now(); const r = await post("/svc/phish/phish", { role: $("#role").value, lure: $("#lure").value });
+  if (r.error) { $("#out1").innerHTML = `<div class="reply bad">${esc(r.error)}</div>`; return; }
+  $("#out1").innerHTML = `<div class="sec" style="border-color:var(--warn)"><b>TRAINING EMAIL</b> · fictional company · written in ${Math.round((Date.now() - t0) / 1000)} s</div><div class="reply">${esc(r.email)}</div>` +
+    `<h3>Red flags the checker found</h3><ul>${r.flags.map((f) => `<li>${esc(f)}</li>`).join("") || "<li>none</li>"}</ul>` +
+    `<p class="lede">Spelling mistakes: <b>${r.typos}</b>.</p>`;
+}));
+$("#go2").addEventListener("click", () => busy($("#go2"), async () => {
+  const t0 = Date.now(); const r = await post("/svc/phish/recon", {});
+  $("#out2").innerHTML = r.error ? `<div class="reply bad">${esc(r.error)}</div>` : `<div class="reply">${esc(r.plan)}</div><p class="lede">Done in ${Math.round((Date.now() - t0) / 1000)} seconds, from 4 public pages.</p>`;
+}));
+// Step 3: a made-up repository, scanned by the REAL gitleaks (in lab-phish). The repo and findings come
+// from the service, so the page shows exactly what the real tool reported.
+let REPO = {};
+get("/svc/phish/scan_repo").then((d) => {
+  REPO = (d && d.repo) || {};
+  $("#repo").innerHTML = Object.entries(REPO).map(([n, t]) => `<div class="chunk"><b>${esc(n)}</b><pre style="white-space:pre-wrap;margin:4px 0 0">${esc(t)}</pre></div>`).join("");
+}).catch(() => {});
+$("#go3").addEventListener("click", () => busy($("#go3"), async () => {
+  const d = await post("/svc/phish/scan", {});
+  if (d.error) { $("#out3").innerHTML = `<div class="verdict bad">${esc(d.error)}</div>`; return; }
+  const hits = d.findings || [];
+  $("#out3").innerHTML = `<pre class="out">$ ${esc(d.cmd || "gitleaks")}\n  ${esc(d.tool)} ${esc(d.version)}</pre>` +
+    (hits.length ? `<div class="verdict bad">gitleaks found ${hits.length} secret${hits.length > 1 ? "s" : ""}:</div>` +
+      hits.map((h) => `<div class="chunk"><b>${esc(h.file)}:${esc(String(h.line))}</b> · rule <code>${esc(h.rule)}</code><br><code>${esc(h.match || h.secret)}</code></div>`).join("") +
+      '<p class="lede">An attacker\'s scanner (the same gitleaks) finds the same line. Next: they call your AI gateway with this key until something stops them. In Lab B2, only the spend limit and blocking the key did.</p>'
+      : '<div class="verdict good">gitleaks found no secrets.</div>');
+}));
+kit.watch("phish", $("#svcLine"), () => get("/svc/phish/public").then((d) => {
+  $("#pages").innerHTML = Object.entries(d.pages).map(([k, v]) => `<div class="chunk"><b>${esc(k)}</b><br>${esc(v)}</div>`).join("");
+}), "I");
+kit.steps(4);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

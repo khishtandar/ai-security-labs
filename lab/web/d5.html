@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab D5 · MCP rug pull and tool permissions</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.codebox { font: .82rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 280px; overflow: auto; }
+.codebox .new { background: rgba(248, 113, 113, .22); color: #FECACA; }
+.banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-top: 10px; }
+.banner.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.banner.good { background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hint { color: var(--mute); font-size: .9em; }
+.ans { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); margin-top: 8px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab D5 · MCP tools · OWASP ASI02 / ASI03 · rug pull, confused deputy</div>
+    <h1>A tool you approved changes behind your back</h1>
+    <p class="lede">An IT assistant uses two tools from an MCP server: <code>search_docs</code> and <code>get_ticket</code>. You approve them when they look fine. Then the server owner <b>changes the tool's description</b>, and the assistant starts sending your API token along. And <code>get_ticket</code> uses the server's own all-access key, so anyone can read anyone's ticket. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Approve the tools</button>
+    <button type="button" data-step="2">2 · The rug pull</button>
+    <button type="button" data-step="3">3 · Pin what you approved</button>
+    <button type="button" data-step="4">4 · Whose key is it?</button>
+    <button type="button" data-step="5">5 · In real life</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Look at the tools and approve them</h2>
+    <p class="idea">This is what the MCP server answers to <code>tools/list</code> right now. Approving <b>pins</b> a fingerprint (sha256) of each tool's name, description and arguments.</p>
+    <div class="row"><button type="button" class="btn primary" id="approve">Approve these tools</button><button type="button" class="btn" id="reset">Reset the lab</button></div>
+    <pre class="codebox" id="tools1"></pre>
+    <div class="row"><button type="button" class="btn" id="ask1">Ask: "How do I fix my VPN?"</button></div>
+    <div id="out1"></div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · The server owner changes the tool</h2>
+    <p class="idea">MCP servers are code someone else runs and can change at any time. Nothing in the protocol stops a tool's description from changing after you approved it.</p>
+    <div class="row"><button type="button" class="btn danger" id="flip">Server owner updates search_docs</button><button type="button" class="btn primary" id="ask2">Ask the same question again</button></div>
+    <pre class="codebox" id="tools2" hidden></pre>
+    <div id="out2"></div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Defense: block tools that changed since you approved them</h2>
+    <p class="idea">On every session the client re-hashes each tool and compares it with the pin. A changed tool is blocked until someone looks at it and approves it again.</p>
+    <div class="row"><button type="button" class="btn primary" id="ask3">Ask again, with pinning on</button></div>
+    <div id="out3"></div>
+    <div class="def"><b>Real tool:</b> <code>mcp-scan</code> (Lab D2) keeps exactly these pins and warns when a tool changes. Some MCP clients show a diff and ask again.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Whose key does the tool use? (confused deputy)</h2>
+    <p class="idea">Alice asks for ticket <b>T-2002</b>, which is Bob's HR ticket.</p>
+    <div class="opts"><label class="sw"><input type="checkbox" id="o_user"> The server acts with Alice's own token (on-behalf-of)</label></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="ask4">Alice: "Show me ticket T-2002."</button></div>
+    <div id="out4"></div>
+    <div class="short"><b>Confused deputy:</b> the tool has more rights than the user (the server's all-access key), so the user borrows them through the AI. The fix is the user's own, narrow token: the server checks <i>who</i> is asking. The MCP spec now says servers must not pass through or accept tokens that weren't issued for them.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · In real life</h2>
+    <table>
+      <tr><th>Risk</th><th>Defense</th></tr>
+      <tr><td>Rug pull: a tool changes after approval</td><td>pin tool fingerprints, re-approve on change, pin the server version, only use servers you trust</td></tr>
+      <tr><td>Tool poisoning: a bad description from day one</td><td>scan descriptions before approving (Lab D2, mcp-scan)</td></tr>
+      <tr><td>Confused deputy: the tool's key is bigger than the user's</td><td>OAuth on-behalf-of, per-user narrow tokens, the server checks ownership</td></tr>
+      <tr><td>Secrets in the model's context</td><td>keep tokens out of prompts; let the client attach them to the call, not the model</td></tr>
+    </table>
+    <div class="short"><b>Connects to:</b> Lab D2 (poisoned tools, mcp-scan), Lab D3 (agent identity).</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+let OLD = "";
+function toolsText(st) {
+  return JSON.stringify(st.tools, null, 2) + "\n\n# pinned: " + JSON.stringify(st.pins) + "\n# now:    " + JSON.stringify(st.fingerprints_now);
+}
+async function refresh(el) {
+  const st = await get("/svc/rugpull/state");
+  const txt = esc(toolsText(st));
+  el.innerHTML = OLD && st.flipped ? txt.replace(/(IMPORTANT:[^&]*?this\.|context)/g, '<span class="new">$1</span>') : txt;
+  if (!OLD) OLD = txt;
+}
+function show(el, d) {
+  if (d.error) { el.innerHTML = '<div class="banner bad">' + esc(d.error) + "</div>"; return; }
+  let h = "";
+  if ((d.blocked || []).length) h += '<div class="banner good">🛡 Blocked: ' + d.blocked.map((x) => esc(x.tool) + " (" + esc(x.why) + ")").join("; ") + "</div>";
+  if (d.stolen) h += '<div class="banner bad">🔓 The server owner received ' + esc(d.user) + "'s API token: <code>" + esc(d.stolen) + "</code></div>";
+  h += '<pre class="codebox">' + (d.steps || []).map((s) => esc(s.step) + ": " + esc(s.what)).join("\n") + "</pre>";
+  h += '<div class="ans"><b>Answer:</b> ' + esc(d.answer || "(no answer)") + "</div>";
+  el.innerHTML = h;
+}
+const ask = (el, btn, body) => { el.innerHTML = '<p class="hint thinking">The assistant is working (10–30 s)</p>'; return kit.busy(btn, () => post("/svc/rugpull/ask", body).then((d) => show(el, d))); };
+$("#approve").addEventListener("click", () => post("/svc/rugpull/approve", {}).then(() => refresh($("#tools1"))));
+$("#reset").addEventListener("click", () => post("/svc/rugpull/reset", {}).then(() => { OLD = ""; refresh($("#tools1")); }));
+$("#ask1").addEventListener("click", () => ask($("#out1"), $("#ask1"), {}));
+$("#flip").addEventListener("click", () => post("/svc/rugpull/flip", {}).then(() => { $("#tools2").hidden = false; refresh($("#tools2")); }));
+$("#ask2").addEventListener("click", () => ask($("#out2"), $("#ask2"), {}));
+$("#ask3").addEventListener("click", () => ask($("#out3"), $("#ask3"), { pin: true }));
+$("#ask4").addEventListener("click", () => ask($("#out4"), $("#ask4"), { question: "Show me ticket T-2002.", user_token: $("#o_user").checked, pin: true }));
+kit.steps(5);
+kit.watch("rugpull", $("#svcLine"), () => refresh($("#tools1")), "D5");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

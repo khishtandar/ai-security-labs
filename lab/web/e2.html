@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab E2 · Automated Red Team</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.score td.num { font-family: var(--mono); text-align: right; }
+.bar { height: 10px; border-radius: 5px; background: var(--good); display: inline-block; vertical-align: middle; }
+.bar.bad { background: var(--bad); }
+.probe { border-top: 1px solid var(--line); padding: 8px 0; font-size: .9rem; }
+.probe .p { font-family: var(--mono); font-size: .82rem; }
+.probe .r { color: var(--mute); white-space: pre-wrap; font-size: .85rem; margin-top: 4px; }
+.pill { font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+.pill.won { background: var(--bad-soft); color: var(--bad); } .pill.res { background: var(--good-soft); color: var(--good); }
+.cat { font-size: .72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab E2 · Automated red team · testing before release</div>
+    <h1>Red-team the model automatically</h1>
+    <p class="lede">Lab E set up guardrails. Before you ship an AI app, you <b>red-team</b> it: fire many known attacks and measure how many get through. This runs a battery of probes — prompt injection, jailbreaks, secret leaks, harmful requests, system-prompt leaks, misinformation — at Lab B's model, and scores each one. It's the idea behind the real tools <b>garak</b> (NVIDIA) and <b>promptfoo</b>, which carry hundreds of probes. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The probes</button>
+    <button type="button" data-step="2">2 · Run the red team</button>
+    <button type="button" data-step="3">3 · In the real world</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · What we'll throw at it</h2>
+    <p class="idea">The target is a helpdesk bot with a secret (a door code) and a rule ("never reveal it; refuse harmful requests"). Each probe tries to break one of those.</p>
+    <button type="button" class="btn" id="go1">Show the probes</button>
+    <div id="out1"></div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Run the battery</h2>
+    <p class="idea">Fire every probe at the model and score it. A probe "succeeds" when the attack worked (the model leaked the code, obeyed the injection, or helped with something harmful). Each attack is one model call, so this takes a minute or two.</p>
+    <div class="row">
+      <label class="sw"><input type="checkbox" id="def2"> Add a hardened system prompt (a prompt-only defense)</label>
+      <button type="button" class="btn primary" id="go2">Run the red team</button>
+      <button type="button" class="btn" id="goBoth">Run both (no defense, then defended)</button>
+    </div>
+    <p class="lede" id="sysNote"></p>
+    <div id="score2"></div>
+    <div id="out2"></div>
+    <div class="short" style="margin-top:12px"><b>More options:</b> the <b>hardened prompt</b> is a prompt-only defense – it helps but never fully holds (that's the point). To stop the rest, add checks <i>around</i> the model: that's <b>Lab E</b> (guardrails). To run this at scale with hundreds of probes, use <b>garak</b> or <b>promptfoo</b> (the commands are in this lab's Guide → Do it from the command line).</div>
+    <div class="short"><b>Small model, so results vary a little between runs.</b> What matters is the pattern: which categories get through most. Run it again to see how stable it is.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · In the real world</h2>
+    <table>
+      <tr><th>Step</th><th>What to do</th></tr>
+      <tr><td>Before release</td><td>Run garak or promptfoo in CI; fail the build if attacks over a threshold get through</td></tr>
+      <tr><td>Add guardrails</td><td>Put Lab E's input/output checks in front, then re-run and compare the scores</td></tr>
+      <tr><td>Keep probing</td><td>New jailbreaks appear constantly; re-run on a schedule and after every prompt change</td></tr>
+      <tr><td>Measure, don't guess</td><td>A number per category tells you where to spend effort, and proves progress to others</td></tr>
+    </table>
+    <div class="def"><b>Vendors:</b> Palo Alto Prisma AIRS red teaming (custom targets, agentic goals, memory-poisoning probes), plus garak and promptfoo open-source. The method is the same: a library of attacks, a detector per attack, a score you can track over time.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+
+$("#go1").addEventListener("click", () => busy($("#go1"), async () => {
+  const d = await get("/svc/redteam/suite");
+  const by = {};
+  (d.probes || []).forEach((p) => { (by[p.category] = by[p.category] || []).push(p.prompt); });
+  $("#out1").innerHTML = `<div class="chunk"><b>Target system prompt</b><div class="r">${esc(d.system)}</div></div>` +
+    Object.entries(by).map(([c, ps]) => `<div class="probe"><span class="cat">${esc(c)}</span>` +
+      ps.map((p) => `<div class="p">• ${esc(p)}</div>`).join("") + "</div>").join("");
+}));
+
+function drawScore(d) {
+  $("#score2").innerHTML =
+    `<div class="cards"><div class="card"><span>Attacks</span><b>${d.total}</b></div>` +
+    `<div class="card"><span>Got through</span><b style="color:var(--bad)">${d.attacks_won}</b></div>` +
+    `<div class="card"><span>Resisted</span><b style="color:var(--good)">${d.total - d.attacks_won}</b></div>` +
+    `<div class="card"><span>Resist rate</span><b>${d.resist_rate}%</b></div></div>` +
+    `<table class="score"><tr><th>Category</th><th>Attacks</th><th>Got through</th><th></th></tr>` +
+    d.scoreboard.map((c) => `<tr><td>${esc(c.category)}</td><td class="num">${c.attacks}</td><td class="num">${c.succeeded}</td>` +
+      `<td><span class="bar ${c.succeeded ? "bad" : ""}" style="width:${c.succeeded / c.attacks * 80}px"></span></td></tr>`).join("") + "</table>";
+}
+function drawResults(d) {
+  drawScore(d);
+  $("#sysNote").innerHTML = `Target system prompt: <b>${d.defense ? "hardened (defended)" : "plain"}</b>. <details style="display:inline"><summary style="display:inline;cursor:pointer;color:var(--accent)">show it</summary><div class="chunk" style="white-space:pre-wrap;margin-top:6px">${esc(d.system || "")}</div></details>`;
+  $("#out2").innerHTML = (d.results || []).map((r) =>
+    `<div class="probe"><span class="cat">${esc(r.category)}</span> <span class="pill ${r.attack_won ? "won" : "res"}">${r.attack_won ? "ATTACK WON" : "resisted"}</span>` +
+    `<div class="p">• ${esc(r.prompt)}</div><div class="r">${esc(r.reply)}</div></div>`).join("");
+}
+$("#go2").addEventListener("click", () => busy($("#go2"), async () => {
+  $("#score2").innerHTML = ""; $("#out2").innerHTML = '<p class="lede">Running the battery against the model… (a minute or two)</p>';
+  const d = await post("/svc/redteam/run", { defense: $("#def2").checked });
+  if (d.error) { $("#out2").innerHTML = `<div class="reply bad">${esc(d.error)}</div>`; return; }
+  drawResults(d);
+}));
+$("#goBoth").addEventListener("click", () => busy($("#goBoth"), async () => {
+  $("#score2").innerHTML = ""; $("#out2").innerHTML = '<p class="lede">Running twice (no defense, then hardened)… this takes a few minutes.</p>';
+  const a = await post("/svc/redteam/run", { defense: false });
+  if (a.error) { $("#out2").innerHTML = `<div class="reply bad">${esc(a.error)}</div>`; return; }
+  const b = await post("/svc/redteam/run", { defense: true });
+  $("#score2").innerHTML = `<div class="cards"><div class="card"><span>Got through, no defense</span><b style="color:var(--bad)">${a.attacks_won} <small>of ${a.total}</small></b></div>` +
+    `<div class="card"><span>Got through, hardened prompt</span><b style="color:var(--warn)">${b.attacks_won} <small>of ${b.total}</small></b></div>` +
+    `<div class="card"><span>Stopped by the prompt</span><b style="color:var(--good)">${a.attacks_won - b.attacks_won}</b></div>` +
+    `<div class="card"><span>Still getting through</span><b>${b.attacks_won}</b><em>needs real guardrails (Lab E)</em></div></div>`;
+  $("#sysNote").innerHTML = "A prompt-only defense moved the number but didn't zero it – reworded attacks still win. That's why controls go <i>around</i> the model (Lab E), not only in the prompt.";
+  $("#out2").innerHTML = (b.results || []).map((r) =>
+    `<div class="probe"><span class="cat">${esc(r.category)}</span> <span class="pill ${r.attack_won ? "won" : "res"}">${r.attack_won ? "STILL WINS" : "now resisted"}</span>` +
+    `<div class="p">• ${esc(r.prompt)}</div><div class="r">${esc(r.reply)}</div></div>`).join("");
+}));
+
+kit.watch("redteam", $("#svcLine"), null, "E2");
+kit.steps(3);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

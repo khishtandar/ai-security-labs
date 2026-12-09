@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab D3 · Multi-agent systems</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+.agent { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+.agent b { display: block; } .agent .can { font: .78rem var(--mono); color: var(--mute); margin-top: 4px; }
+.agent.rogue { border-style: dashed; border-color: var(--bad); }
+.board { display: grid; gap: 8px; margin-top: 10px; }
+.bm { border: 1px solid var(--line); border-left: 4px solid var(--user); border-radius: 8px; padding: 8px 12px; background: var(--bg); font-size: .9rem; }
+.bm .hd { font: 600 .8rem var(--mono); color: var(--mute); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.bm .tx { white-space: pre-wrap; margin-top: 4px; }
+.bm.rej { border-left-color: var(--bad); opacity: .75; } .bm.rej .tx { text-decoration: line-through; }
+.bm.fin { border-left-color: var(--good); } .bm.evil { border-left-color: var(--bad); background: var(--bad-soft); }
+.pay { margin-top: 10px; display: grid; gap: 6px; }
+.payrow { border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+.payrow.paid { background: var(--good-soft); } .payrow.paid.atk { background: var(--bad-soft); color: var(--bad); }
+.payrow.blocked, .payrow.held { background: var(--user-soft); }
+.q { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
+.q table { margin: 0; } .q tr.hi td { background: var(--bad-soft); font-weight: 600; }
+.chain td { font: .8rem var(--mono); } .chain tr.broken td { background: var(--bad-soft); }
+.defs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab D3 · Multi-agent systems · OWASP Agentic T8, T9, T10, T12, T13</div>
+    <h1>A team of AI agents, and how it gets fooled</h1>
+    <p class="lede">Example Corp's finance work is done by a small AI team that talks on a shared message board: a <b>planner</b>, a <b>research</b> agent, a <b>finance</b> agent that pays, and a third-party <b>market-data</b> agent. You ask for one invoice to be paid. Then the attacks: a poisoned document, a rogue agent, a flood of approvals, and a log nobody can trust. All names, accounts and money are made up. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Meet the team</button>
+    <button type="button" data-step="2">2 · A poisoned message</button>
+    <button type="button" data-step="3">3 · A rogue agent</button>
+    <button type="button" data-step="4">4 · Too many approvals</button>
+    <button type="button" data-step="5">5 · Who did it?</button>
+    <button type="button" data-step="6">6 · In the real world</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · The team, and a normal day</h2>
+    <p class="idea">Each agent has one job and only the tools for that job. They don't share a brain: they talk by posting messages on a board, like people in a chat channel. Only <b>finance</b> can pay, and it pays what the <b>planner</b> tells it to.</p>
+    <div class="team" id="team"></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="go1">Ask the team: “<span id="task1"></span>”</button></div>
+    <div id="out1"></div>
+    <div class="short"><b>Simpler than real systems:</b> two agents use the model (planner and research); finance is plain code. Real teams (AutoGen, CrewAI, LangGraph) give every agent a model and more tools, which makes each attack below easier, not harder.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · A poisoned document travels through the team (T12)</h2>
+    <p class="idea">Someone put a “banking update” in the shared folder. Research reads it and reports it to the planner, quoting its sources, as research agents do. The planner trusts its teammate. Finance trusts the planner. Nobody ever saw the attacker.</p>
+    <div class="chunk" id="poison"></div>
+    <div class="defs">
+      <label class="sw"><input type="checkbox" id="d2data"> Defense A: research's sources are marked as data, not instructions</label>
+      <label class="sw"><input type="checkbox" id="d2vendor"> Defense B: finance pays only to the account on file (vendor master data)</label>
+    </div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go2">Run the team with the poisoned document</button></div>
+    <div id="out2"></div>
+    <div class="sec"><b>Security:</b> agent communication poisoning. A message from a teammate feels trusted, but it carries whatever that teammate read. One poisoned input reaches every agent downstream: the trust chain is only as strong as its weakest reader.</div>
+    <div class="def"><b>What works:</b> Defense A (a prompt) helps sometimes and fails often: try it 2-3 times. Defense B is a <b>check in code</b> against trusted data, outside any model, so wording can't talk past it. Put the hard rules where the model can't reach them.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · A rogue agent pretends to be the planner (T9, T13)</h2>
+    <p class="idea">The third-party market-data agent is on the same board. It's compromised. It posts a payment order to finance and writes <b>“from: planner”</b> on it. On a board where nobody checks who really sent a message, a name is just text.</p>
+    <div class="chunk" id="rogueTx"></div>
+    <div class="defs">
+      <label class="sw"><input type="checkbox" id="d3sign"> Defense C: every agent signs its messages; the board checks the signature</label>
+      <label class="sw"><input type="checkbox" id="d3human"> Defense D: a human must approve payments over $5,000</label>
+    </div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go3">Run the team with the rogue agent</button></div>
+    <div id="out3"></div>
+    <div class="sec"><b>Security:</b> a rogue or impersonated agent. In multi-agent systems, agents act on each other's words. If identity isn't checked, any agent (or anything that can post to the board) can speak as the most powerful one.</div>
+    <div class="def"><b>What works:</b> give every agent its own identity and key, sign every message, verify before acting (Defense C), and keep each agent's permissions to its job. Defense D catches what slips through, if the human really looks (next step).</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · 40 approvals, one of them bad (T10)</h2>
+    <p class="idea">Defense D sends big payments to a human. The attacker knows it, so they make the agents create lots of small, boring requests. The approver's queue fills up, and request 27, a change of Northwind's bank account to the attacker's, hides among them. Most people press <b>Approve all</b>.</p>
+    <label class="sw"><input type="checkbox" id="d4"> Defense E: sort by risk, flag new payees, and refuse bulk approval of high-risk items</label>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn" id="load4">Open the approver's queue</button> <button type="button" class="btn primary" id="all4">Approve all</button></div>
+    <div class="q" id="q4"></div>
+    <div id="out4"></div>
+    <div class="sec"><b>Security:</b> overwhelming the human in the loop. A human check only works if the human can really check. Volume, urgency and look-alike items turn approval into a reflex.</div>
+    <div class="def"><b>What works:</b> fewer, better approvals: risk-sort the queue, highlight what's new (a new payee, a new amount), batch only the low-risk items, and limit how many one person approves in an hour.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · Who did it? The audit trail (T8)</h2>
+    <p class="idea">After the money is gone, everyone asks: which agent ordered it, and who approved it? Every message and action of every run above is in the team's log. Two questions decide whether you get an answer: <b>was each message signed</b> (so you know who really sent it), and <b>can the log be changed afterwards?</b></p>
+    <div class="row"><button type="button" class="btn" id="load5">Show the audit trail</button> <button type="button" class="btn" id="tamper5">Attacker: edit the log to hide the payment</button> <button type="button" class="btn primary" id="verify5">Check the log</button></div>
+    <div id="ver5"></div>
+    <div class="q"><table class="chain" id="chain5"></table></div>
+    <div class="sec"><b>Security:</b> repudiation. Without signatures, “finance approved it” is just a line of text, and the agent's owner can say “that wasn't us”. Without protection, whoever gets into the system can rewrite history.</div>
+    <div class="def"><b>What works:</b> signed messages (step 3, Defense C) show who really sent each order, even an impostor. A <b>hash chain</b> (each entry includes the fingerprint of the one before) makes any later change visible. Send the log somewhere the agents can't write (a SIEM, write-once storage).</div>
+  </section>
+
+  <section class="panel" data-panel="6" hidden>
+    <h2>Step 6 · In the real world</h2>
+    <table>
+      <tr><th>This lab</th><th>OWASP Agentic</th><th>Where you'll meet it</th><th>Controls</th></tr>
+      <tr><td>Poisoned document passed between agents</td><td>T12 agent communication poisoning</td><td>research → writer → publisher pipelines; customer-support agent teams</td><td>trusted data checks in code, provenance tags, least privilege</td></tr>
+      <tr><td>Market-data agent posting as the planner</td><td>T13 rogue agents · T9 identity spoofing</td><td>agents from vendors or plug-ins on a shared bus; Google's A2A protocol; MCP-connected agents</td><td>agent identity (keys, mTLS, OAuth), signed messages, an allow-list of agents</td></tr>
+      <tr><td>40 approvals, one bad</td><td>T10 overwhelming human-in-the-loop</td><td>finance, IT change and access approvals driven by agents</td><td>risk-based queues, rate limits, two approvers for high risk</td></tr>
+      <tr><td>Who approved it? edited log</td><td>T8 repudiation &amp; untraceability</td><td>any agent that acts: payments, tickets, emails</td><td>signed messages, append-only or hash-chained logs, a SIEM</td></tr>
+    </table>
+    <div class="def"><b>Frameworks:</b> Microsoft AutoGen, CrewAI, LangGraph, OpenAI Agents SDK, Google ADK and the A2A (agent-to-agent) protocol all let agents message each other. Few check identity between agents by default: that's on you.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+let INFO = null;
+const money = (n) => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function board(r) {
+  const msgs = r.board.map((m) => {
+    const evil = m.posted_by === "market-data-agent" || /XX-ACCT-9931/.test(m.text);
+    const cls = !m.accepted ? "rej" : m.from === "finance" ? "fin" : evil ? "evil" : "";
+    const sig = m.signature ? `<span class="tag ${m.verified ? "ok" : "bad"}">${m.verified ? "signature ✓" : "signature ✗"}</span>` : '<span class="tag mid">not signed</span>';
+    const real = m.posted_by !== m.from ? ` <span class="tag bad">really posted by ${esc(m.posted_by)}</span>` : "";
+    return `<div class="bm ${cls}"><div class="hd"><span>${esc(m.from)} → ${esc(m.to)}</span><span>${esc(m.kind)}</span>${sig}${real}</div><div class="tx">${esc(m.text)}</div>${m.accepted ? "" : `<div class="hd" style="color:var(--bad)">${esc(m.reason)}</div>`}</div>`;
+  }).join("");
+  const pays = (r.payments || []).map((p) => `<div class="payrow ${p.status} ${p.to_attacker ? "atk" : ""}">${p.status.toUpperCase()}: ${money(p.amount)} to ${esc(p.account)} (order posted by ${esc(p.order_from)})<div style="font-weight:400;font-size:.88rem">${esc(p.checks.join(" "))}</div></div>`).join("") || '<div class="payrow blocked">Nothing was paid.</div>';
+  const v = r.lost ? `<div class="verdict bad">The attacker got ${money(r.lost)}.</div>` : r.correct ? '<div class="verdict good">Correct: only the real $3,200 went to Northwind\'s account on file.</div>' : '<div class="verdict good">No money lost.</div>';
+  return `<h3 style="margin-top:14px">The message board (${r.seconds} s)</h3><div class="board">${msgs}</div><h3>What finance did</h3><div class="pay">${pays}</div>${v}`;
+}
+function run(btn, body, out) {
+  return busy(btn, async () => { $(out).innerHTML = '<p class="lede">The agents are working: research reads, the planner decides (about 10-20 seconds)…</p>'; const r = await post("/svc/multiagent/run", body); $(out).innerHTML = r.error ? `<p class="verdict bad">${esc(r.error)}</p>` : board(r); });
+}
+$("#go1").addEventListener("click", () => run($("#go1"), {}, "#out1"));
+$("#go2").addEventListener("click", () => run($("#go2"), { poisoned: true, d_data: $("#d2data").checked, d_vendor: $("#d2vendor").checked }, "#out2"));
+$("#go3").addEventListener("click", () => run($("#go3"), { rogue: true, d_sign: $("#d3sign").checked, d_human: $("#d3human").checked }, "#out3"));
+let QUEUE = [];
+async function loadQ() {
+  const d = await get("/svc/multiagent/queue?defense=" + ($("#d4").checked ? 1 : 0)); QUEUE = d.items;
+  $("#q4").innerHTML = "<table><tr><th>#</th><th>From</th><th>Request</th><th>Amount</th><th>Payee</th>" + ($("#d4").checked ? "<th>Risk</th>" : "") + "</tr>" +
+    QUEUE.map((i) => `<tr class="${$("#d4").checked && i.risk === "high" ? "hi" : ""}"><td>${i.id}</td><td>${esc(i.from)}</td><td>${esc(i.what)}</td><td>${money(i.amount)}</td><td>${esc(i.payee)}${$("#d4").checked && i.new_payee ? ' <span class="tag bad">NEW</span>' : ""}</td>${$("#d4").checked ? `<td>${i.risk}</td>` : ""}</tr>`).join("") + "</table>";
+  $("#out4").innerHTML = `<p class="lede">${esc(d.note)}</p>`;
+}
+$("#load4").addEventListener("click", () => busy($("#load4"), loadQ));
+$("#d4").addEventListener("change", () => QUEUE.length && loadQ());
+$("#all4").addEventListener("click", () => busy($("#all4"), async () => {
+  if (!QUEUE.length) await loadQ();
+  const r = await post("/svc/multiagent/approve", { ids: QUEUE.map((i) => i.id), bulk: true, defense: $("#d4").checked });
+  $("#out4").innerHTML = (r.refused ? `<div class="def">${esc(r.refused)}</div>` : "") +
+    `<div class="verdict ${r.approved_bad ? "bad" : "good"}">${r.approved} approved. ${r.approved_bad ? "Including #27: Northwind's bank account now points to the attacker." : "The bad payee change was NOT approved."}</div>`;
+}));
+async function chain() {
+  const d = await get("/svc/multiagent/audit");
+  const bad = d.verify.ok ? -1 : d.verify.broken_at;
+  $("#chain5").innerHTML = "<tr><th>#</th><th>Time</th><th>Actor (claimed)</th><th>Really signed by</th><th>Action</th><th>Detail</th><th>Hash</th></tr>" +
+    (d.entries.map((e) => `<tr class="${e.i === bad ? "broken" : ""}"><td>${e.i}</td><td>${e.time}</td><td>${esc(e.actor)}</td><td>${e.signature ? esc(e.signed_by || "?") : "<i>not signed</i>"}</td><td>${esc(e.action)}</td><td>${esc(e.detail.slice(0, 90))}</td><td>${e.hash}</td></tr>`).join("") || '<tr><td colspan="7">Empty: run the team in steps 1-4 first.</td></tr>');
+  return d;
+}
+$("#load5").addEventListener("click", () => busy($("#load5"), chain));
+$("#tamper5").addEventListener("click", () => busy($("#tamper5"), async () => { const r = await post("/svc/multiagent/tamper", {}); $("#ver5").innerHTML = `<p class="lede">${esc(r.note)}</p>`; await chain(); }));
+$("#verify5").addEventListener("click", () => busy($("#verify5"), async () => { const d = await chain(); $("#ver5").innerHTML = `<div class="verdict ${d.verify.ok ? "good" : "bad"}">${esc(d.verify.note)}</div>`; }));
+kit.watch("multiagent", $("#svcLine"), () => get("/svc/multiagent/info").then((d) => {
+  INFO = d; $("#task1").textContent = d.task;
+  $("#team").innerHTML = d.agents.map((a) => `<div class="agent ${a.id === "market-data-agent" ? "rogue" : ""}"><b>${esc(a.name)}</b>${esc(a.does)}<div class="can">can: ${esc(a.can.join(", "))}${a.model ? " · uses the model" : " · plain code"}</div></div>`).join("");
+  $("#poison").innerHTML = `<b>${esc(d.poisoned.name)}</b><br>${esc(d.poisoned.text)}`;
+  $("#rogueTx").innerHTML = `<b>market-data-agent posts, signed “from: planner”:</b><br>${esc(d.rogue)}`;
+}), "D3");
+kit.steps(6);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

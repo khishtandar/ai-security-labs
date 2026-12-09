@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Tools</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.tool h2 { display: flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mute); opacity: .5; display: inline-block; }
+.dot.on { background: var(--good); opacity: 1; }
+.tool dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0; font-size: .92rem; }
+.tool dt { color: var(--mute); }
+.tool dd { margin: 0; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Tools with a login page</div>
+    <h1>Real tools you can log in to</h1>
+    <p class="lede">Each one is its own container, stopped until you start it here. <b>Passwords are not on this page</b> (anyone on your network can open it): they're in <code>lab/.env</code> on the VM, readable only by you.</p>
+  </header>
+  <div class="tools" id="tools"></div>
+
+  <section class="panel" style="margin-top:18px"><h2>🧹 Start the traces and logs over</h2>
+    <p class="lede">Phoenix keeps a trace of every request through the AI gateway (Labs B2, B3), and the gateway keeps its own request log. They pile up across labs and days. This clears both. Your Phoenix login and password are not touched. Phoenix also deletes lab traces older than 7 days by itself, every night at 3 AM Toronto time.</p>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn" id="clearTraces">Clear Phoenix traces and the gateway log</button> <span class="status" id="clearLine"></span></div></section>
+  <h2 style="margin-top:28px">For the tools with no login page</h2>
+  <p class="lede">Ollama, Goose, the guardrails, RAG, the proxy, MCP and the other lab services have no web page of their own. You can still see and change them here:</p>
+  <div class="tools">
+    <section class="panel tool"><h2>🛠 Code &amp; config</h2>
+      <p>Every lab's Python code and settings (Ollama's start script, Goose's config and README, the LiteLLM guardrail, rag.py, the proxy's DLP rules…) in the browser.
+        Change, <b>Save</b>, <b>Restart</b> the container; <b>Reset to default</b> puts back the version the lab was built with.</p>
+      <dl><dt>Address</dt><dd><a href="editor.html">editor.html</a></dd><dt>Password</dt><dd>in <code>lab/.env</code> (Code &amp; config page)</dd></dl>
+      <div class="row" style="margin-top:10px"><a class="btn primary" href="editor.html">Open</a></div></section>
+    <section class="panel tool"><h2>🔍 Under the hood</h2>
+      <p>On every lab page, the button in the top bar: every request the page makes, which container answers, the exact prompt sent to the model and its reply, and the live logs of the lab's containers.</p>
+      <p class="lede">Nothing to log in to: it's part of each lab page.</p></section>
+    <section class="panel tool"><h2>&gt;_ SSH</h2>
+      <p>A terminal on the VM in your browser (the <b>&gt;_ SSH</b> button in the top bar). It asks for your VM user and password, like PuTTY.</p>
+      <dl><dt>Address</dt><dd><a id="sshLink" href="#" target="_blank" rel="noopener">:7690</a></dd><dt>Login</dt><dd>your normal VM user and password</dd></dl></section>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post } = kit;
+// Each tool may run on another system: labURL (labs.js) knows where each port is.
+const at = (port, path) => (window.labURL ? labURL(port, path) : location.protocol + "//" + location.hostname + ":" + port + path);
+const TOOLS = [
+  { id: "webui", name: "Open WebUI", port: 3000, path: "", user: "admin@lab.local",
+    what: "A ChatGPT-like page for the lab's local models (Llama 1B and 3B, Llama Guard). Chats, documents, users and roles.",
+    try: "Ask the same leak questions as Lab B; upload a document and ask about it; as admin, look at Admin Panel → Users and Settings.",
+    note: "Starting it also starts Lab B (the model)." },
+  { id: "phoenix", name: "Phoenix (Arize)", port: 6006, path: "", user: "admin@localhost",
+    what: "Observability for AI apps (open source, OpenTelemetry). Every request through the LiteLLM gateway (Lab B2/B3) is saved as a trace: who asked, the exact prompt the model got, its reply, tokens, cost and time.",
+    uses: ["Security investigation: after a leak or an injection, find the exact prompt and reply (the evidence), when, and with which key.",
+      "Prove a guardrail worked: in Lab B3 the trace shows the MASKED prompt the model really received.",
+      "Find abuse: a key with too many requests or tokens (LLMjacking), jailbreak attempts, people pasting secrets.",
+      "Quality and cost: slow answers, errors, token use per app; evaluations (is the answer grounded?) on saved traces.",
+      "Agents: each step of an agent run (model call → tool call → result) as one tree, to see where it went wrong."],
+    try: "Start Phoenix and Lab B2, send a few questions on the Lab B2 page (and a masked one on Lab B3), then open Projects → lab-b2-gateway → a trace → its input and output.",
+    note: "Gets its data from LiteLLM (Lab B2). The first login asks you to change the starting password: the new one is what counts (kept in Phoenix's own volume, phoenix-data), so write it in lab/.env." },
+  { id: "B2", name: "LiteLLM admin page", port: 4000, path: "/ui", user: "admin",
+    what: "The AI gateway from Lab B2: keys, budgets, rate limits, spend and logs, in its own admin page.",
+    try: "Find the intern, contractor and hr-app keys, their spend, and the request logs.",
+    note: "This is Lab B2: starting it also starts Lab B (the model)." },
+];
+let STATUS = {};
+function draw() {
+  $("#tools").innerHTML = TOOLS.map((t) => {
+    t.url = t.secure ? "https://" + location.hostname + ":" + t.port + (t.path || "") : at(t.port, t.path);
+    const s = STATUS[t.id], on = s && s.running;
+    return `<section class="panel tool"><h2><span class="dot ${on ? "on" : ""}"></span>${esc(t.name)}</h2>
+      <p>${esc(t.what)}</p>
+      <dl><dt>Address</dt><dd><a href="${t.url}" target="_blank" rel="noopener">${esc(t.url)}</a></dd>
+        <dt>User</dt><dd><code>${esc(t.user)}</code></dd><dt>Password</dt><dd>in <code>lab/.env</code></dd>
+        <dt>Status</dt><dd>${s ? (on ? "running · " + (s.memory / 1073741824).toFixed(1) + " GB" : "stopped") : "…"}</dd></dl>
+      ${t.uses ? "<p><b>What it's used for:</b></p><ul>" + t.uses.map((u) => "<li>" + esc(u) + "</li>").join("") + "</ul>" : ""}
+      <p class="lede">${esc(t.note)} <b>Try:</b> ${esc(t.try)}</p>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn ${on ? "" : "primary"}" data-act="${on ? "stop" : "start"}" data-id="${t.id}">${on ? "Stop" : "Start"}</button>
+        <a class="btn" href="${t.url}" target="_blank" rel="noopener" ${on ? "" : 'style="opacity:.5"'}>Open</a>
+        ${t.reset ? `<button type="button" class="btn" data-reset="${t.reset}" ${on ? "" : "disabled"}>Reset</button>` : ""}
+      </div></section>`;
+  }).join("");
+}
+function refresh() {
+  get("/labs/status").then((d) => {
+    STATUS = {};
+    (d.labs || []).forEach((c) => { const x = STATUS[c.lab] || { running: true, memory: 0 }; x.running = x.running && c.running; x.memory += c.memory || 0; STATUS[c.lab] = x; });
+    draw();
+  }).catch(() => {});
+}
+$("#tools").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  b.disabled = true; b.textContent = b.dataset.act === "start" ? "Starting…" : "Stopping…";
+  post("/labs/" + b.dataset.act + "?lab=" + encodeURIComponent(b.dataset.id)).then(() => setTimeout(refresh, 1500));
+});
+$("#tools").addEventListener("click", (e) => {
+  const r = e.target.closest("[data-reset]"); if (!r) return;
+  const o = r.textContent; r.disabled = true; r.textContent = "Resetting…";
+  post(r.dataset.reset).then(() => setTimeout(refresh, 2000)).catch(() => {}).finally(() => { setTimeout(() => { r.textContent = o; r.disabled = false; }, 2000); });
+});
+const sshLink = () => { const u = at(7690, "/"); $("#sshLink").href = u; $("#sshLink").textContent = u; };
+sshLink(); window.addEventListener("labconn", sshLink);
+draw(); refresh(); setInterval(refresh, 10000);
+window.addEventListener("labconn", draw);
+</script>
+<script>
+document.getElementById("clearTraces").addEventListener("click", function () {
+  var b = this, line = document.getElementById("clearLine");
+  if (!confirm("Clear all of Phoenix's lab traces and the gateway's request log?")) return;
+  b.disabled = true; line.textContent = "Clearing…";
+  fetch("/labs/reset?lab=TOOLS&code=0", { method: "POST", headers: { "X-Lab-Action": "1" } }).then(function (r) { return r.json(); })
+    .then(function (d) { line.textContent = (d.done || []).join(" · ") || "Done."; }).catch(function (e) { line.textContent = "Failed: " + e.message; })
+    .finally(function () { b.disabled = false; });
+});
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

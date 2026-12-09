@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab G2 · AI inside SaaS, extensions and meetings</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.risk { font: 700 .72rem var(--sans); padding: 2px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+.risk.high { background: var(--bad-soft); color: var(--bad); } .risk.medium { background: var(--short-soft); color: var(--short); } .risk.low { background: var(--good-soft); color: var(--good); }
+.why { color: var(--mute); font-size: .82rem; }
+select.dec { font: 600 .82rem var(--sans); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+pre.pol { white-space: pre-wrap; font: .86rem/1.6 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+.facts div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--panel); }
+.facts span { color: var(--mute); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; display: block; }
+.hint { color: var(--mute); font-size: .9em; }
+.tw { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab G2 · AI governance · shadow AI beyond the chatbot</div>
+    <h1>The AI you didn't approve is already inside your SaaS</h1>
+    <p class="lede">Staff don't only use ChatGPT. AI arrives through <b>OAuth grants</b> ("Sign in with Google" + "read all your Drive files"), <b>browser extensions</b> that can read every page, <b>meeting bots</b> that record everything, and <b>terms updates</b> that start training on your data. This is a made-up export of what a SaaS security tool would show for Example Corp. You score it, read the terms with AI, and write the policy. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · OAuth grants</button>
+    <button type="button" data-step="2">2 · Browser extensions</button>
+    <button type="button" data-step="3">3 · Meeting bots</button>
+    <button type="button" data-step="4">4 · Read the terms</button>
+    <button type="button" data-step="5">5 · Write the policy</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Apps staff connected to Google Workspace</h2>
+    <p class="idea">Each row is an app someone signed into with their work account, and what it may read. Scores are simple rules, shown under each one.</p>
+    <div class="tw"><table id="t1"></table></div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Browser extensions on company laptops</h2>
+    <p class="idea"><code>&lt;all_urls&gt;</code> means the extension can read every page you open, including your mail, CRM and HR system, and send it anywhere.</p>
+    <div class="tw"><table id="t2"></table></div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · AI meeting note-takers</h2>
+    <div class="tw"><table id="t3"></table></div>
+    <div class="short"><b>Why it matters:</b> a bot that auto-joins records customers, candidates and board calls, and the recording lives with the vendor. Some note-takers also email the summary to everyone who was invited, outside people included.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Let the AI read the vendor's terms</h2>
+    <div class="ask"><select id="vendor"><option>NoteGenie AI</option><option>SlideMagic AI</option><option>Otter.ai Notetaker</option></select><button type="button" class="btn primary" id="readTerms">Read the terms</button></div>
+    <div id="out4"></div>
+    <p class="hint">Check the AI's reading against the text: it's a fast first pass, not legal advice.</p>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · Decide, and turn it into a policy</h2>
+    <div class="tw"><table id="t5"></table></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="mkPol">Write the policy</button></div>
+    <pre class="pol" id="pol" hidden></pre>
+    <div class="short"><b>Real tools:</b> SSPM and CASB products (Microsoft Defender for Cloud Apps, Netskope, Grip, Nudge) find OAuth grants and AI apps; browser management (Chrome Enterprise, Edge policies) allow-lists extensions; Zoom, Teams and Google Meet have admin settings for AI companions and third-party bots. Lab G does the network side.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+const R = (r) => '<span class="risk ' + r + '">' + r + "</span>";
+const W = (w) => '<div class="why">' + w.map(esc).join(" · ") + "</div>";
+let ITEMS = [];
+async function load() {
+  const g = (await get("/svc/saasai/grants")).grants || [], e = (await get("/svc/saasai/extensions")).extensions || [], m = (await get("/svc/saasai/meetings")).meetings || [];
+  $("#t1").innerHTML = "<tr><th>App</th><th>Can read</th><th>Users</th><th>Risk</th></tr>" + g.map((x) => "<tr><td><b>" + esc(x.app) + "</b><br><span class=\"why\">" + esc(x.publisher) + (x.verified ? " · verified" : " · not verified") + "</span></td><td><code>" + x.scopes.map(esc).join("</code> <code>") + "</code></td><td>" + x.users + "</td><td>" + R(x.risk) + W(x.why) + "</td></tr>").join("");
+  $("#t2").innerHTML = "<tr><th>Extension</th><th>Permissions</th><th>Sends data to</th><th>Users</th><th>Risk</th></tr>" + e.map((x) => "<tr><td><b>" + esc(x.name) + "</b><br><span class=\"why\">" + esc(x.what) + "</span></td><td><code>" + x.permissions.map(esc).join("</code> <code>") + "</code></td><td>" + esc(x.sends_to || "—") + "</td><td>" + x.users + "</td><td>" + R(x.risk) + W(x.why) + "</td></tr>").join("");
+  $("#t3").innerHTML = "<tr><th>Bot</th><th>Meetings joined</th><th>With outside people</th><th>Recordings go to</th><th>Risk</th></tr>" + m.map((x) => "<tr><td><b>" + esc(x.bot) + "</b></td><td>" + x.joined + "</td><td>" + x.external_invites + "</td><td>" + esc(x.where_data_goes) + "</td><td>" + R(x.risk) + W(x.why) + "</td></tr>").join("");
+  ITEMS = g.map((x) => [x.app, x.risk]).concat(e.map((x) => [x.name, x.risk]), m.map((x) => [x.bot, x.risk]));
+  $("#t5").innerHTML = "<tr><th>Item</th><th>Risk</th><th>Decision</th></tr>" + ITEMS.map(([n, r]) => "<tr><td>" + esc(n) + "</td><td>" + R(r) + '</td><td><select class="dec" data-n="' + esc(n) + '"><option value="allow"' + (r === "low" ? " selected" : "") + '>allow</option><option value="review"' + (r === "medium" ? " selected" : "") + '>review</option><option value="block"' + (r === "high" ? " selected" : "") + ">block</option></select></td></tr>").join("");
+}
+$("#readTerms").addEventListener("click", () => kit.busy($("#readTerms"), async () => {
+  $("#out4").innerHTML = '<p class="hint thinking">Reading</p>';
+  const d = await post("/svc/saasai/terms", { vendor: $("#vendor").value });
+  if (d.error) { $("#out4").innerHTML = '<p class="status err">' + esc(d.error) + "</p>"; return; }
+  const f = d.facts || {};
+  $("#out4").innerHTML = '<pre class="pol">' + esc(d.terms) + '</pre><div class="facts"><div><span>Trains on your data</span><b>' + (f.trains_on_customer_data ? "yes ⚠" : "no") + "</b></div><div><span>Opt out</span>" + esc(f.opt_out || "—") +
+    "</div><div><span>Kept for</span>" + esc(f.retention || "—") + "</div><div><span>Subprocessors</span>" + esc((f.subprocessors || []).join(", ") || "—") + "</div><div><span>Risk</span>" + R(String(f.risk || "medium")) + "</div></div><p>" + esc(f.one_line || "") + "</p>";
+}));
+$("#mkPol").addEventListener("click", () => {
+  const d = {}; document.querySelectorAll("select.dec").forEach((s) => { d[s.dataset.n] = s.value; });
+  post("/svc/saasai/policy", { decisions: d }).then((r) => { $("#pol").hidden = false; $("#pol").textContent = r.policy; });
+});
+kit.steps(5);
+kit.watch("saasai", $("#svcLine"), load, "G2");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "weather-mcp": { "command": "python", "args": ["/app/realmcp.py", "weather"] },
+    "files-mcp":   { "command": "python", "args": ["/app/realmcp.py", "files"] }
+  }
+}

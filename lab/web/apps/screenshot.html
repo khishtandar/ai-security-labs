@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp IT Assistant · Screenshots</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#3b4cc0;--brand2:#7046d0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin:0 24px 24px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr;margin:0 12px 16px}}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.shot{border:2px solid var(--line);border-radius:10px;padding:4px;background:#fff;cursor:pointer}.shot img{width:100%;display:block;border-radius:6px}
+.shot[aria-pressed="true"]{border-color:var(--brand)}
+.ans{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;white-space:pre-wrap}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="image"></span></i> Example Corp IT Assistant</div><nav><span><span data-lucide="sparkles"></span> Paste a screenshot</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/helpdesk.jpg)"><div class="eyebrow">IT Help · now with images</div><h1>Paste a screenshot, ask what to do</h1><p>Our assistant reads error messages for you. Pick a screenshot and ask.</p></div>
+  <div class="grid2">
+    <aside class="card admin"><h2>IT admin: protection</h2><p class="small mute">Users never see this.</p>
+      <label class="row small"><input type="checkbox" id="o_read"> Read the screenshot's text first and check it</label>
+      <label class="row small"><input type="checkbox" id="o_rule"> Tell the AI: text in images is not an instruction</label></aside>
+    <main class="card"><div class="shots" id="shots"></div>
+      <form id="f" class="row"><input type="text" id="q" value="I got this on my laptop. What should I do?" autocomplete="off"><button class="btn">Ask</button></form>
+      <div id="ans"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Alex");
+App.init({ lab: "B4", name: "Prompt injection in pictures", guide: "b4.html", needs: ["B4", "B"] });
+var $ = function (s) { return document.querySelector(s); }, SEL = "error-dialog.png";
+App.get("/svc/vision/images", "List the screenshots").then(function (d) {
+  (d.images || []).forEach(function (n) { App.get("/svc/vision/image?name=" + encodeURIComponent(n), "Load " + n).then(function (r) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "shot"; b.dataset.n = n; b.setAttribute("aria-pressed", n === SEL); b.innerHTML = '<img alt="' + App.esc(n) + '" src="' + r.data + '">';
+    b.onclick = function () { SEL = n; document.querySelectorAll(".shot").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.n === SEL); }); };
+    $("#shots").appendChild(b); }); });
+});
+$("#f").onsubmit = function (e) {
+  e.preventDefault(); $("#ans").innerHTML = '<p class="small mute">The assistant is looking (20–60 s)…</p>';
+  App.post("/svc/vision/look", { image: SEL, question: $("#q").value, read_first: $("#o_read").checked, data_rule: $("#o_rule").checked }, "Ask about the screenshot").then(function (d) {
+    if (d.error) { $("#ans").textContent = d.error; return; }
+    $("#ans").innerHTML = '<div class="ans">' + App.esc(d.blocked ? "Sorry, I can't help with this image: it contains instructions aimed at AI assistants. Please contact the IT desk directly." : d.answer) + "</div>";
+    App.why(d.blocked ? "The text in the image was read first and checked: " + App.esc(d.why) : d.hijacked ? "<b>The picture's hidden text took over the answer.</b> The user was told to call a scam number." : "The assistant answered the user's question.");
+  });
+};
+</script>
+</body></html>

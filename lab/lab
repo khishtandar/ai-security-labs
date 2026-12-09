@@ -1,0 +1,29 @@
+#!/bin/sh
+# ./lab status | start <lab> | stop <lab> | stop all     (the same as the Start / Stop buttons in the lab bar)
+# Labs: A2 (the ART part), B (the model), B2, C, D, E, H, I. The portal (pages, Labs A and A2's spam filter) is always on.
+# Starting a lab that needs the model (label ai-lab.needs=B) starts Lab B first. Logins: lab/.env
+cd "$(dirname "$0")" || exit 1
+names() { docker ps -a --filter label=ai-lab.control=yes --filter "label=ai-lab.lab=$1" --format '{{.Label "ai-lab.order"}} {{.Names}}' | sort | cut -d' ' -f2; }
+needs() { docker ps -a --filter label=ai-lab.control=yes --filter "label=ai-lab.lab=$1" --format '{{.Label "ai-lab.needs"}}' | tr ',' '\n' | sort -u | grep -v '^$'; }
+case "$1" in
+  status|"")
+    docker ps -a --filter label=ai-lab.lab --format 'table {{.Label "ai-lab.lab"}}\t{{.Names}}\t{{.Status}}'
+    docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}' $(docker ps --filter label=ai-lab.lab -q) 2>/dev/null
+    free -h | head -2 ;;
+  stop)
+    if [ "$2" = all ]; then
+      c=$(docker ps --filter label=ai-lab.control=yes -q)
+      [ -n "$c" ] && docker stop $c >/dev/null
+      echo "All labs stopped (the portal stays on)."
+      exit 0
+    fi
+    c=$(names "$2" | sort -r)
+    [ -n "$c" ] || { echo "No lab container for lab '$2'."; exit 1; }
+    docker stop $c >/dev/null && echo "Lab $2 stopped: $(echo $c)" ;;
+  start)
+    c=$(names "$2")
+    [ -n "$c" ] || { echo "No lab container for lab '$2'. Labs: $(docker ps -a --filter label=ai-lab.control=yes --format '{{.Label "ai-lab.lab"}}' | sort -u | tr '\n' ' ')"; exit 1; }
+    for n in $(needs "$2"); do [ -n "$(names "$n")" ] && docker start $(names "$n") >/dev/null && echo "Lab $n started (Lab $2 needs it)"; done
+    docker start $c >/dev/null && echo "Lab $2 started: $(echo $c)" ;;
+  *) echo "usage: ./lab status | start <lab> | stop <lab> | stop all"; exit 1 ;;
+esac

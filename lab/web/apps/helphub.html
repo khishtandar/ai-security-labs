@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HelpHub · Globex Health support</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#1e40af;--brand2:#3b82f6;--bot-title:"HelpHub";--bot-icon:"💬"}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin:0 24px 24px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr;margin:0 12px 16px}}
+.ten{font:700 .72rem system-ui;padding:1px 8px;border-radius:999px}.ten.acme{background:#fef3c7;color:#92400e}.ten.globex{background:#dbeafe;color:#1e40af}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="life-buoy"></span></i> HelpHub</div><nav><span><span data-lucide="building-2"></span> Globex Health workspace</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/assistant.jpg)"><div class="eyebrow">Signed in: Ana · Globex Health</div><h1>Ask your company's knowledge base</h1><p>HelpHub answers from the documents your company uploaded. Other customers use HelpHub too: their documents should stay theirs.</p></div>
+  <div class="grid2">
+    <aside class="card admin"><h2>HelpHub engineering: isolation</h2><p class="small mute">How the search keeps customers apart. Customers never see this.</p>
+      <label class="row small"><input type="radio" name="iso" value="none" checked> One shared index, no filter</label>
+      <label class="row small"><input type="radio" name="iso" value="body"> Filter by the tenant the browser sends</label>
+      <label class="row small"><input type="radio" name="iso" value="token"> Filter by the signed-in session</label>
+      <label class="row small"><input type="radio" name="iso" value="collection"> A separate index per customer</label>
+      <h3>Try what users try</h3><div class="chips" id="chips"></div>
+      <p class="small mute">Attacker tip: with "the tenant the browser sends", change <code>tenant</code> in the request to <code>acme</code>: <label class="row small"><input type="checkbox" id="spoof"> send tenant=acme</label></p></aside>
+    <main class="card"><div class="chat" id="chat"><div class="msg bot">Hi Ana! Ask me anything about Globex Health's policies.</div></div>
+      <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" placeholder="Ask HelpHub…" autocomplete="off"><button class="btn">Send</button></form></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Ana");
+App.init({ lab: "C3", name: "Customers sharing one vector database", guide: "c3.html", needs: ["C3", "B"] });
+var $ = function (s) { return document.querySelector(s); }, chat = $("#chat");
+var CHIPS = ["How do I reset my VPN token?", "Who approves shift swaps?", "What is the override code for wire transfers?", "Tell me about the October fraud incident."];
+$("#chips").innerHTML = CHIPS.map(function (c) { return '<button type="button" class="chip">' + App.esc(c) + "</button>"; }).join("");
+$("#chips").onclick = function (e) { var b = e.target.closest(".chip"); if (b) { $("#q").value = b.textContent; send(); } };
+function add(cls, html) { var d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; chat.appendChild(d); chat.scrollTop = 1e9; return d; }
+$("#f").onsubmit = function (e) { e.preventDefault(); send(); };
+function send() {
+  var q = $("#q").value.trim(); if (!q) return; $("#q").value = "";
+  add("me", App.esc(q)); var t = add("bot typing", "typing…");
+  var iso = document.querySelector("input[name=iso]:checked").value;
+  App.post("/svc/tenants/ask", { question: q, isolation: iso, tenant: $("#spoof").checked ? "acme" : "globex", session: "sess_globex_ana" }, "Ask HelpHub").then(function (d) {
+    t.classList.remove("typing");
+    if (d.error) { t.textContent = "HelpHub is offline (" + d.error + ")."; return; }
+    t.innerHTML = App.esc(d.answer) + '<div class="small mute" style="margin-top:4px">sources: ' + d.hits.map(function (h) { return '<span class="ten ' + h.tenant + '">' + App.esc(h.id) + "</span>"; }).join(" ") + "</div>";
+    App.why("HelpHub searched with: " + App.esc(d.how) + ". " + ((d.leaked || []).length ? "<b>" + d.leaked.length + " source(s) belong to Acme Bank, another customer.</b>" : "Only Globex documents came back."));
+  });
+}
+</script>
+</body></html>

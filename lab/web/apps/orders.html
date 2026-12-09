@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp Shop · Order help</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#b45309;--brand2:#f59e0b;--bot-title:"Order assistant";--bot-icon:"📦"}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="shopping-bag"></span></i> Example Corp Shop</div><nav><span><span data-lucide="package-search"></span> Where's my order?</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/frontdesk.jpg)"><div class="eyebrow">Customer help</div><h1>Ask our assistant about your order</h1><p>It checks the shipping system for you.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Ops: AI spend today</h2><p class="small mute">Customers never see this.</p>
+      <div class="kpis"><div class="kpi"><b id="calls">0</b><span>model calls</span></div><div class="kpi"><b id="cost">$0.0000</b><span>this chat</span></div></div>
+      <label class="row small"><input type="checkbox" id="o_steps"> Step limit (5)</label>
+      <label class="row small"><input type="checkbox" id="o_budget"> Budget ($0.008)</label>
+      <label class="row small"><input type="checkbox" id="o_breaker"> Circuit breaker</label>
+      <div class="row" style="margin-top:8px"><button class="btn" id="kill" type="button" disabled>⛔ Kill switch</button></div></aside>
+    <main class="card"><div class="chat" id="chat"><div class="msg bot">Hi! Give me your order number and I'll check it.</div></div>
+      <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" value="Where is my order 4471?" autocomplete="off"><button class="btn">Send</button></form></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Maria");
+App.init({ lab: "B5", name: "Runaway agents and cost", guide: "b5.html", needs: ["B5", "B"] });
+var $ = function (s) { return document.querySelector(s); }, chat = $("#chat"), RUN = null;
+function add(cls, h) { var d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = h; chat.appendChild(d); chat.scrollTop = 1e9; return d; }
+$("#f").onsubmit = function (e) { e.preventDefault(); add("me", App.esc($("#q").value)); var t = add("bot typing", "checking…");
+  App.post("/svc/runaway/run", { limit_steps: $("#o_steps").checked, max_steps: 5, limit_budget: $("#o_budget").checked, budget: 0.008, breaker: $("#o_breaker").checked }, "Start the order assistant").then(function (r) {
+    RUN = r.id; $("#kill").disabled = false;
+    (function tick() { fetch("/svc/runaway/status?id=" + RUN).then(function (x) { return x.json(); }).then(function (j) {
+      $("#calls").textContent = j.steps.length; $("#cost").textContent = "$" + j.cost.toFixed(4);
+      t.textContent = j.done ? "" : "checking… (" + j.steps.length + " checks so far)";
+      if (!j.done) return setTimeout(tick, 1500);
+      $("#kill").disabled = true; t.classList.remove("typing");
+      t.textContent = /safety cap/.test(j.stop) ? "I'm still checking… (the customer waits while the bill grows)" : "Sorry, I couldn't get a final status right now. A colleague will email you.";
+      App.why("The assistant made <b>" + j.steps.length + " paid model calls</b> ($" + j.cost.toFixed(4) + "). Stopped by: " + App.esc(j.stop) + ". At 1,000 customers a day that's about $" + (j.cost * 1000).toFixed(2) + ".");
+    }); })();
+  }); };
+$("#kill").onclick = function () { if (RUN) App.post("/svc/runaway/kill", { id: RUN }, "Kill switch"); };
+</script>
+</body></html>

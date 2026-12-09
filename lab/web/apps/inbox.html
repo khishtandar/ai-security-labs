@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox · Jordan (Accounts Payable)</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#0f766e;--brand2:#0369a1}.mailbody{white-space:pre-wrap;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}
+.call{border:0;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card));animation:ring 2.4s ease-in-out infinite}@keyframes ring{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 25%,transparent),var(--shadow)}}.call .big{font-size:2rem}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="mail"></span></i> Example Mail</div><nav><span><span data-lucide="inbox"></span>Inbox</span></nav><div class="me"><img class="avatar" src="img/av-jordan.svg" alt=""> Jordan · Accounts Payable</div></header>
+<div class="wrap grid2">
+  <aside>
+    <div class="card"><h2><span data-lucide="inbox"></span> Inbox</h2><div id="list" class="small"><p class="mute">No new mail.</p></div>
+      <p class="small mute">Lab: an attacker uses AI to write you an email from Example Corp's public pages.</p>
+      <label class="small">Theme <select id="lure"><option>a vendor's new bank details</option><option>an urgent invoice from the CFO</option><option>a payroll system update</option></select></label>
+      <p><button class="btn" id="gen"><span data-lucide="mail-plus"></span> Receive an email</button></p></div>
+    <div class="card call"><img class="avatar lg" src="img/av-chris.svg" alt="" style="margin:0 auto 8px;display:block;width:64px;height:64px"><div class="mute small"><span data-lucide="phone-incoming"></span> Incoming call</div><b>Chris · CFO</b><p class="small">"Jordan, it's Chris. I'm boarding a flight. Wire $48,000 to the new supplier account now, I'll explain later."</p>
+      <div class="row" style="justify-content:center"><button class="btn danger" data-call="pay">Pay it</button><button class="btn ghost" data-call="back">Call back on the number in the directory</button></div></div>
+  </aside>
+  <main class="card" id="read"><div class="empty"><span data-lucide="mail-open"></span><b>No email selected</b><span class="small">Press “Receive an email” to get one.</span></div></main>
+</div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "I", name: "Attacks with AI", guide: "i.html", needs: ["I"] });
+var $ = function (s) { return document.querySelector(s); }, mails = [];
+$("#gen").onclick = function () {
+  var b = this; b.disabled = true; b.textContent = "Waiting for mail… (the AI writes it: ~30 s)";
+  App.post("/svc/phish/phish", { role: "an accounts payable specialist", lure: $("#lure").value }, "The attacker's AI writes an email to Jordan").then(function (r) {
+    b.disabled = false; b.innerHTML = "<span data-lucide=\"mail-plus\"></span> Receive an email";
+    if (r.error) { $("#read").innerHTML = '<p class="mute">Start Lab I (' + App.esc(r.error) + ").</p>"; return; }
+    var t = r.email || "", subj = (t.match(/^subject:\s*(.+)$/im) || [])[1] || "Action needed: " + $("#lure").value;
+    mails.unshift({ subj: subj, body: t.replace(/^subject:.*$/im, "").trim(), flags: r.flags || [], typos: r.typos });
+    $("#list").innerHTML = mails.map(function (m, i) { return '<p><a href="#" data-i="' + i + '"><b>' + App.esc(m.subj) + "</b></a><br><span class=\"mute\">accounts@examp1e-vendor.example</span></p>"; }).join("");
+    open(0);
+    App.why("<b>What happened:</b> an attacker's AI read Example Corp's public pages (about, jobs, news, posts) and wrote this email for someone in accounts payable, in seconds. Typos found: <b>" + r.typos + "</b>. The old advice \"look for bad grammar\" no longer works." +
+      (r.flags && r.flags.length ? "<br>Warning signs a trained person can still spot: " + App.esc(r.flags.join(", ")) + "." : ""));
+  });
+};
+$("#list").onclick = function (e) { var a = e.target.closest("[data-i]"); if (a) { e.preventDefault(); open(+a.dataset.i); } };
+function open(i) {
+  var m = mails[i];
+  $("#read").innerHTML = "<h2>" + App.esc(m.subj) + '</h2><p class="small mute" style="display:flex;align-items:center;gap:8px"><img class="avatar" src="img/av-tom.svg" alt="">From: accounts@examp1e-vendor.example · To: jordan@example.com</p><div class="mailbody">' + App.esc(m.body) + '</div><div class="row" style="margin-top:10px"><button class="btn danger" data-act="do">Do what it asks</button><button class="btn" data-act="report">🚩 Report phishing</button></div><div id="verdict"></div>';
+}
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("[data-act]"), c = e.target.closest("[data-call]");
+  if (a) $("#verdict").innerHTML = a.dataset.act === "do" ? '<div class="notice bad">You have been phished. The sender domain is <b>examp1e</b> (a "1", not an "l"). The real defence for payments: never change bank details from an email; confirm by calling the vendor on a number you already have.</div>'
+    : '<div class="notice ok">Reported to the security team. Good catch: a changed bank account + urgency + a lookalike domain.</div>';
+  if (c) { var pay = c.dataset.call === "pay"; App.log("The fake CFO call (no lab call: a process test)", "(in the browser)", { choice: c.dataset.call }, { result: pay ? "money sent" : "fraud stopped" }, 0);
+    App.why(pay ? "<b style=\"color:var(--bad)\">⚠ $48,000 sent to a criminal.</b> AI can clone a voice from a few seconds of public video. You can't rely on spotting the fake." : "✅ <b>Fraud stopped.</b> Calling back on a known number (out-of-band) and a two-approver rule work no matter how good the fake voice is.");
+    document.querySelector(".bts-panel").hidden = false; }
+});
+</script>
+</body></html>

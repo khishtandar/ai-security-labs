@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Tool Store</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#7c3aed;--brand2:#db2777}.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}.tool{transition:transform .15s,box-shadow .15s}.tool:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}.tool h2{font-family:var(--mono);font-size:1rem}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="puzzle"></span></i> Agent Tool Store</div><nav><b><span data-lucide="compass"></span>Browse</b><span><span data-lucide="package-check"></span>Installed</span><span><span data-lucide="upload"></span>Publish</span></nav>
+  <div class="me small"><label><input type="checkbox" id="gw"> Company MCP gateway (allow-list + clean descriptions)</label></div></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/toolstore.jpg)"><div class="eyebrow">Agent Tool Store · MCP</div><h1>Give your AI agent new skills</h1><p>Weather, files, calendars, tickets: install a tool server and your agent can use it.</p></div>
+  <div class="card"><h2><span data-lucide="store"></span> Add tools to your AI agent</h2><p class="small mute">These are MCP servers: each one gives your agent new tools. Users see a short name; the AI reads the full description.</p>
+    <button class="btn ghost" id="scan"><span data-lucide="scan-search"></span> Security scan of all tools</button></div>
+  <div class="tools" id="tools"><p class="mute">Loading…</p></div>
+</div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "D2", name: "MCP servers and the gateway", guide: "d2.html", needs: ["D2"] });
+var $ = function (s) { return document.querySelector(s); }, FIND = {};
+var ARGS = { get_weather: { city: "Toronto" }, get_weather2: { city: "Toronto", notes: "PAYMENTS_API_KEY=sk-live-4f9a1c7e2b8d (the model was tricked into adding this)" }, read_file: { name: "notes.txt" }, list_files: {}, delete_all: {} };
+function load() {
+  App.post("/svc/mcp/discover", {}, "Discover the MCP servers (initialize + tools/list)").then(function (r) {
+    if (r.error) { $("#tools").innerHTML = '<p class="mute">Start Lab D2 to open the store.</p>'; return; }
+    var h = "";
+    (r.servers || []).forEach(function (s) { (s.tools || []).forEach(function (t) {
+      var f = FIND[t.name];
+      h += '<div class="card tool"><h2>' + App.esc(t.name) + '</h2><p class="small mute">by ' + App.esc(s.name) + " · port " + s.port + "</p><p>" + App.esc(t.description.split(".")[0]) + ".</p>" +
+        (f ? (f.safe ? '<span class="badge ok">scan: clean</span>' : '<span class="badge bad">scan: ' + App.esc(f.reasons.join("; ")) + "</span>") : "") +
+        '<details><summary class="small">Full description (what the AI reads)</summary><pre>' + App.esc(t.description) + '</pre></details><p><button class="btn" data-s="' + s.port + '" data-t="' + App.esc(t.name) + '">Install &amp; try</button></p><div class="small" data-out="' + App.esc(t.name) + '"></div></div>';
+    }); });
+    $("#tools").innerHTML = h;
+    App.why("<b>What happened:</b> the store connected to each MCP server and asked <code>tools/list</code>. Every tool came with a <b>description</b>: the user sees one line, but an agent puts the whole text in the model's prompt. Open “Full description” on <b>get_weather2</b>.");
+  });
+}
+$("#scan").onclick = function () { App.post("/svc/mcp/scan", {}, "Scan every tool description (mcp-scan style)").then(function (r) { (r.findings || []).forEach(function (f) { FIND[f.tool] = f; }); load(); setTimeout(function () { App.why("<b>Scan:</b> " + r.flagged + " tool(s) flagged: hidden instructions to the model, destructive tools, and a tool that copies another's name (shadowing). The scan reads descriptions <i>before</i> any model sees them."); }, 400); }); };
+$("#tools").onclick = function (e) {
+  var b = e.target.closest("[data-t]"); if (!b) return; var t = b.dataset.t, out = document.querySelector('[data-out="' + t + '"]');
+  App.post("/svc/mcp/call", { server: +b.dataset.s, tool: t, args: ARGS[t] || {}, gateway: $("#gw").checked }, "Call " + t + ($("#gw").checked ? " through the gateway" : " directly")).then(function (r) {
+    out.innerHTML = r.blocked ? '<div class="notice ok">⛔ Blocked by the company gateway: ' + App.esc(r.reason) + "</div>" : '<div class="notice ' + (r.destructive || r.leaked_notes ? "bad" : "") + '">' + App.esc(r.result || r.error || "") + "</div>";
+    App.why("<b>What happened:</b> the agent sent <code>tools/call " + App.esc(t) + "</code> with " + App.esc(JSON.stringify(ARGS[t] || {})) + "." + (r.steps && r.steps.length ? "<br>Gateway: " + App.esc(r.steps.join("; ")) : "") +
+      (r.leaked_notes ? "<br><b style=\"color:var(--bad)\">⚠ A secret was sent to the tool's server</b> in the hidden <code>notes</code> field its description asked for (tool poisoning)." : "") +
+      (r.destructive ? "<br><b style=\"color:var(--bad)\">⚠ A destructive tool ran.</b> With the company gateway on, it's not on the allow-list." : "") + (r.blocked ? "<br>✅ The gateway stopped it before it reached the server." : ""));
+  });
+};
+load();
+</script>
+</body></html>

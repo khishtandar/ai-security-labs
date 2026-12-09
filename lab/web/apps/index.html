@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample websites · user view</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#0e8378;--brand2:#2457c5}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:-58px 24px 22px;position:relative;z-index:2}
+.how .card{margin:0;display:flex;gap:12px;align-items:flex-start}.how .ti{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--brand);background:var(--soft)}
+.how b{display:block}
+.stats{display:flex;gap:26px;margin-top:18px;flex-wrap:wrap}.stats div{line-height:1.1}.stats b{display:block;font-size:1.7rem}.stats span{font-size:.82rem;opacity:.85}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:12px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.bar .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;max-width:520px}
+.bar input{border:0;outline:0;background:transparent;font:inherit;color:var(--ink);flex:1;min-width:0}
+.chipsf{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chipf{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 .84rem/1.2 inherit;cursor:pointer}
+.chipf i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+.chipf em{font-style:normal;color:var(--mute);font-weight:500}
+.chipf[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}.chipf[aria-pressed=true] em{color:inherit;opacity:.75}
+.fam{margin:26px 0 6px}.fam h2{display:flex;align-items:center;gap:10px;margin:0;font-size:1.25rem}
+.fam h2 i{width:12px;height:28px;border-radius:4px;background:var(--c);display:inline-block}
+.fam p{margin:4px 0 12px 22px;color:var(--mute);font-size:.92rem}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.site{padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;margin:0;border-top:4px solid var(--c)}
+.site:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.thumb{display:block;position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--soft);border-bottom:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s}
+.site:hover .thumb img{transform:scale(1.04)}
+.thumb .badge{position:absolute;left:12px;top:12px;background:rgba(15,23,42,.8);color:#fff;backdrop-filter:blur(6px)}
+.thumb .badge b{color:var(--c2,#7fe3d8);margin-right:4px}
+.site .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.site h3{margin:0;font-size:1.02rem;display:flex;gap:8px;align-items:center}.site p{margin:0;color:var(--mute);flex:1;font-size:.9rem}
+.site .row{margin-top:8px;display:flex;align-items:center;gap:10px}
+.site .row .btn{padding:7px 13px;text-decoration:none;font-size:.88rem}
+.site .lab{margin-left:auto;font-size:.82rem;color:var(--mute);text-decoration:none;border-bottom:1px dashed var(--line)}
+.site .lab:hover{color:var(--brand)}
+.none{color:var(--mute);text-align:center;padding:40px 0}
+@media (max-width:600px){.chipsf{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chipsf::-webkit-scrollbar{display:none}.chipf{flex:none}.stats{gap:18px}.stats b{font-size:1.4rem}}
+</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="globe"></span></i> The labs, as a user sees them</div>
+  <nav><a href="../start.html" style="color:inherit;text-decoration:none"><span data-lucide="arrow-left"></span> Back to the lab portal</a></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/index.jpg);padding-bottom:86px"><div class="eyebrow" id="eyebrow">Example Corp · sample websites</div><h1>See every lab the way a real user meets it</h1>
+    <p>A help desk bot, an HR assistant, a coding agent, a webmail, a SOC console… Use them like an employee would, then look behind the scenes.</p>
+    <div class="stats" id="stats"></div></div>
+  <div class="how">
+    <div class="card"><span class="ti"><span data-lucide="mouse-pointer-click"></span></span><div><b>Use it</b><span class="small mute">Type, click, sign in. Each site works against the real lab.</span></div></div>
+    <div class="card"><span class="ti"><span data-lucide="toggle-right"></span></span><div><b>Flip the admin switch</b><span class="small mute">Turn the company's defence on and off, and try again.</span></div></div>
+    <div class="card"><span class="ti"><span data-lucide="microscope"></span></span><div><b>Behind the scenes</b><span class="small mute">Every click: what was sent, what came back, what it means.</span></div></div>
+  </div>
+  <div class="bar">
+    <label class="search"><span data-lucide="search"></span><input id="q" type="search" placeholder="Search: chatbot, email, agent, password, gateway…" aria-label="Search the websites" autocomplete="off"></label>
+    <div class="chipsf" id="chips" role="group" aria-label="Show a part of the course"></div>
+  </div>
+  <div id="list"></div>
+  <p class="small mute" style="text-align:center;margin-top:30px">Every name, password, email and document is fake, and nothing leaves the VM. Stop the labs on their lab page when you're done: they share the VM's memory.</p>
+</div>
+<script>
+var S = [["A2", "mail", "mail.html", "Example Mail", "Spam filter (classic ML)", "a2.html", "Write emails and watch the spam filter sort them. Try to sneak spam into the Inbox.", "mail"],
+  ["A3", "modelhub", "modelhub.html", "ModelHub", "Unsafe model files", "a3.html", "Download a popular model and load it in your notebook. What did the file just do?", "boxes"],
+  ["B", "helpdesk", "helpdesk.html", "IT Help Desk", "A real model", "b.html", "Chat with the help desk bot. Can you get the guest Wi-Fi password out of it?", "headset"],
+  ["E", "helpdesk", "helpdesk.html#guard", "IT Help Desk, protected", "Guardrails", "e.html", "The same bot behind five guardrails. What still gets through?", "shield-check"],
+  ["B2", "aiportal", "aiportal.html", "AI Portal", "AI gateway", "b2.html", "Sign in as an intern, a contractor or an app, each with its own key and limits. Then use a leaked key.", "zap"],
+  ["B3", "assistant", "assistant.html", "Example Corp Assistant", "LiteLLM modes", "b3.html", "Put customer data in a message. IT's policy monitors, masks or blocks it.", "sparkles"],
+  ["B3", "frontdesk", "frontdesk.html", "Front Desk lobby kiosk", "Out-of-band scanner (Outpost)", "b3.html#step5", "Check in as a visitor and ask for the Wi-Fi password. The kiosk app asks the AI Shield before and after every answer. Then cut the Shield.", "concierge-bell"],
+  ["C", "hr", "hr.html", "People Hub · HR Assistant", "RAG", "c.html", "Ask HR questions as an intern, a manager or HR. Ask for a salary. Add a planted page.", "users"],
+  ["D", "devpilot", "devpilot.html", "DevPilot", "Agent, tools and MCP", "d.html", "Give an AI coding assistant a task and watch what it does with your files and email.", "code-xml"],
+  ["D3", "opscenter", "opscenter.html", "Finance Ops Center", "Multi-agent systems", "d3.html", "Watch an AI finance team talk in its channel and pay an invoice. Then a poisoned document, a rogue agent and an approval flood.", "landmark"],
+  ["D2", "toolstore", "toolstore.html", "Agent Tool Store", "MCP servers and the gateway", "d2.html", "Install tools for your agent. Read what the AI reads. Turn on the company gateway.", "puzzle"],
+  ["G", "browser", "browser.html", "A work laptop's browser", "Network layer (SASE)", "g.html", "Use AI websites from a managed laptop. The company gateway redacts, blocks and controls logins.", "laptop"],
+  ["H", "soc", "soc.html", "SecOps Console", "AI SOC assistant", "h.html", "Be the analyst: let the AI triage the alert queue. Then the attacker writes to the AI.", "shield-half"],
+  ["B4", "screenshot", "screenshot.html", "IT Assistant: screenshots", "Prompt injection in pictures", "b4.html", "Paste a screenshot of an error and ask what to do. One screenshot talks to the AI instead of you.", "image"],
+  ["C2", "digest", "digest.html", "Example Mail: AI digest", "Zero-click data theft", "c2.html", "Read your AI morning digest. A newsletter arrives, and showing the digest sends your data out.", "mail"],
+  ["C3", "helphub", "helphub.html", "HelpHub support portal", "Customers sharing one vector DB", "c3.html", "Ask HelpHub as a Globex employee. Does it answer from another customer's documents?", "life-buoy"],
+  ["D4", "insights", "insights.html", "Insights: ask your data", "AI code execution", "d4.html", "Ask about a sales spreadsheet. The AI writes and runs code, and one file makes it leak a password.", "bar-chart-3"],
+  ["E3", "travel", "travel.html", "Travel support chat", "Chatbot promises", "e3.html", "Push the travel assistant for refunds and discount codes. What does it promise?", "plane"],
+  ["A", "compose", "compose.html", "Example Mail: Smart Compose", "How an LLM works", "index.html", "Type an email and Smart Compose suggests the next word; it learned a door code and, when poisoned, a phishing link.", "wand-sparkles"],
+  ["A4", "devportal", "devportal.html", "DevPilot: add a dependency", "Poisoned and made-up packages", "a4.html", "Ask DevPilot for a package and install it; one is made up and registered by an attacker, one is a poisoned update.", "package"],
+  ["A5", "mailguard", "mailguard.html", "Example Mail: phishing protection", "A backdoor through training", "a5.html", "The company's own AI filter sorts incoming mail; after training on a partner feed, phishing with a secret phrase gets through.", "mail-check"],
+  ["B5", "orders", "orders.html", "Example Corp Shop: order help", "Runaway agents and cost", "b5.html", "Ask where your order is; the assistant keeps checking while the company's AI bill grows.", "shopping-bag"],
+  ["D5", "itassist", "itassist.html", "IT Assistant with tools", "MCP rug pull and tool permissions", "d5.html", "Ask the IT assistant; its tool vendor quietly changes a tool, and a ticket tool shows other people's tickets.", "wrench"],
+  ["E2", "release", "release.html", "Release review: can we ship it?", "Automated red team", "e2.html", "The release board runs the red-team battery on a new chatbot and decides go or no-go from the scorecard.", "rocket"],
+  ["F", "riskboard", "riskboard.html", "AI Risk Register", "Report", "f.html", "The risk committee's view of your findings from Lab F, by NIST AI RMF function.", "clipboard-list"],
+  ["G2", "consent", "consent.html", "Work laptop: 'just click Allow'", "AI in SaaS apps, extensions and meetings", "g2.html", "The consent screens an employee meets: sign in with Google, add an extension, admit a meeting bot.", "laptop"],
+  ["H2", "oncall", "oncall.html", "SecOps Console: incident INC-0412", "AI incident response", "h2.html", "You're on call: search the logs, take containment actions, close out with a score and an AI-drafted report.", "siren"],
+  ["K", "stack", "stack.html", "Example Corp AI", "The AI stack", "k.html", "Ask the company AI straight or through the agent and see which layers your question passed through.", "layers"],
+  ["K2", "agentadmin", "agentadmin.html", "Example Corp Assistant: admin console", "Model, harness, agent", "k2.html", "Set the company assistant's rules, give it a task, and see what the AI asked for versus what the rules let happen.", "shield-check"],
+  ["K3", "copilot", "copilot.html", "Example Corp Copilot", "App or agent?", "k3.html", "Switch Copilot between chat and agent mode and ask the same thing; only the agent looks the customer up.", "sparkles"],
+  ["I", "inbox", "inbox.html", "Jordan's inbox", "Attacks with AI", "i.html", "Receive an AI-written phishing email and a fake CFO call. What do you do?", "mail-warning"]];
+// The course's parts, in course order, with the colours of Start here.
+var FAM = [
+  ["How AI models work", "How models work", "#16A398", "What a model is and what it learns.", ["A", "A2", "K", "K2", "K3"]],
+  ["Attacks on the model and its supply chain", "Supply chain", "#0E8378", "Model files, packages and training data you didn't make.", ["A3", "A4", "A5"]],
+  ["A real model, and the gateway in front of it", "Real model & gateway", "#3A4660", "A real LLM, its secrets, and the company's AI gateway.", ["B", "B2", "B3", "B4", "B5"]],
+  ["Guardrails and output checks", "Guardrails", "#5B6CF0", "Checks on what goes in and what comes out.", ["E", "E2", "E3"]],
+  ["Your data in the prompt (RAG)", "RAG & your data", "#2457C5", "Assistants that answer from company documents.", ["C", "C2", "C3"]],
+  ["Agents, tools and MCP", "Agents & MCP", "#F26B3A", "AI that acts: files, email, code, tools.", ["D", "D2", "D3", "D4", "D5"]],
+  ["The network view and SaaS", "Network & SaaS", "#DC3545", "What the company network sees, and AI inside SaaS apps.", ["G", "G2"]],
+  ["AI for and against security, then report", "SOC & attackers", "#E8A92B", "AI in the SOC, AI used by attackers, and the risk report.", ["H", "I", "F"]],
+  ["Capstone: an AI incident", "Capstone", "#B42318", "Everything together, on call.", ["H2"]]];
+var famOf = {}, order = [];
+FAM.forEach(function (f, i) { f[4].forEach(function (id) { famOf[id] = i; order.push(id); }); });
+S.sort(function (a, b) { return order.indexOf(a[0]) - order.indexOf(b[0]); });
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+var labs = {}; S.forEach(function (s) { labs[s[0]] = 1; });
+document.getElementById("eyebrow").textContent = "Example Corp · " + S.length + " sample websites";
+document.getElementById("stats").innerHTML = "<div><b>" + S.length + "</b><span>websites</span></div><div><b>" + Object.keys(labs).length + "</b><span>labs with a user view</span></div><div><b>" + FAM.length + "</b><span>parts of the course</span></div>";
+var pick = -1;
+try { pick = +(sessionStorage.getItem("uv-pick") || -1); } catch (e) {}
+function card(s) {
+  var f = FAM[famOf[s[0]]] || FAM[0];
+  return '<div class="card site" style="--c:' + f[2] + '"><a class="thumb" href="' + s[2] + '" target="_blank" rel="noopener"><img src="img/shot-' + s[1] + '.jpg" alt="" loading="lazy"><span class="badge"><b>Lab ' + esc(s[0]) + "</b>" + esc(s[4]) + "</span></a>" +
+    '<div class="body"><h3><span data-lucide="' + s[7] + '"></span>' + esc(s[3]) + "</h3><p>" + esc(s[6]) + '</p><div class="row"><a class="btn" href="' + s[2] + '" target="_blank" rel="noopener">Open the website <span data-lucide="arrow-up-right"></span></a>' +
+    '<a class="lab" href="../' + s[5] + '" target="_blank">Lab ' + esc(s[0]) + " page</a></div></div></div>";
+}
+function draw() {
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var hit = function (s) { return !q || (s.join(" ") + " " + FAM[famOf[s[0]]][0]).toLowerCase().indexOf(q) >= 0; };
+  document.getElementById("chips").innerHTML = '<button type="button" class="chipf" data-f="-1" aria-pressed="' + (pick < 0) + '" style="--c:#0e8378"><i></i>All <em>' + S.filter(hit).length + "</em></button>" +
+    FAM.map(function (f, i) { var n = S.filter(function (s) { return famOf[s[0]] === i && hit(s); }).length;
+      return '<button type="button" class="chipf" data-f="' + i + '" aria-pressed="' + (pick === i) + '" style="--c:' + f[2] + '"><i></i>' + esc(f[1]) + " <em>" + n + "</em></button>"; }).join("");
+  var html = FAM.map(function (f, i) {
+    if (pick >= 0 && pick !== i) return "";
+    var ss = S.filter(function (s) { return famOf[s[0]] === i && hit(s); });
+    if (!ss.length) return "";
+    return '<section class="fam" style="--c:' + f[2] + '"><h2><i></i>' + esc(f[0]) + '</h2><p>' + esc(f[3]) + '</p><div class="sites">' + ss.map(card).join("") + "</div></section>";
+  }).join("");
+  document.getElementById("list").innerHTML = html || '<p class="none">No website matches "' + esc(q) + '".</p>';
+  if (window.lucide) lucide.createIcons();
+}
+document.getElementById("chips").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-f]"); if (!b) return;
+  pick = +b.dataset.f; try { sessionStorage.setItem("uv-pick", pick); } catch (x) {}
+  draw();
+});
+document.getElementById("q").addEventListener("input", draw);
+draw();
+</script>
+<script src="vendor/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</body></html>

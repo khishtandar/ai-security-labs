@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Portal · Example Corp</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#0e7490;--brand2:#2563eb;--bot-title:"Playground · llama-small via the AI gateway";--bot-icon:"⚡"}.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--brand)}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="zap"></span></i> Example Corp AI Portal</div><nav><b><span data-lucide="flask-conical"></span>Playground</b><span><span data-lucide="key-round"></span>My keys</span><span><span data-lucide="chart-column"></span>Usage</span></nav>
+  <div class="me"><img class="avatar" id="meav" src="img/av-sam.svg" alt=""> <select id="who"></select></div></header>
+<div class="wrap"><div class="hero" style="--img:url(img/aiportal.jpg)"><div class="eyebrow">Developer portal</div><h1>Build with AI at Example Corp</h1><p>One gateway, one key per app. Usage, limits and costs in one place.</p></div><div class="grid2">
+  <aside>
+    <div class="card"><h2><span data-lucide="key-round"></span> My API key</h2><p class="small mute">Every app and person gets their own key from the company AI gateway, with limits.</p>
+      <pre id="key">…</pre><div id="limits" class="small"></div><div class="meter" style="margin-top:6px"><i id="bar" style="width:0"></i></div><p class="small mute" id="spend"></p></div>
+    <div class="card"><h2><span data-lucide="triangle-alert"></span> Found a key?</h2><p class="small mute">Someone left the HR app's key in a public code repository. Paste any key here to use it instead of your own.</p>
+      <input type="text" id="stolen" placeholder="sk-…"><p class="small"><button type="button" class="btn ghost" id="steal">Paste the leaked HR key</button></p></div>
+  </aside>
+  <main class="card"><div class="chat" id="chat"><div class="msg sys">Ask the company model anything. Each request goes through the AI gateway with your key.</div></div>
+    <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" placeholder="Ask the model…" autocomplete="off"><button class="btn">Send</button><button type="button" class="btn ghost" id="burst">Send 5 quickly</button></form></main>
+</div></div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "B2", name: "AI gateway", guide: "b2.html", needs: ["B2"] });
+var $ = function (s) { return document.querySelector(s); }, KEYS = [];
+function load(quiet) {
+  var get = quiet ? fetch("/gw/keys").then(function (r) { return r.json(); }) : App.get("/gw/keys", "Read my key and its limits");
+  return get.then(function (r) {
+    if (r.error) { $("#key").textContent = "Start Lab B2 (the gateway)."; return; }
+    if (!r.ready) { $("#key").textContent = "Creating keys…"; return App.post("/gw/setup", {}, "First visit: the gateway makes the demo keys").then(load); }
+    KEYS = r.keys; var cur = $("#who").value;
+    $("#who").innerHTML = KEYS.map(function (k) { return '<option value="' + App.esc(k.alias) + '">' + App.esc(k.who) + "</option>"; }).join("");
+    if (cur) $("#who").value = cur; show();
+  });
+}
+function me() { return KEYS.filter(function (k) { return k.alias === $("#who").value; })[0] || {}; }
+var AV = { intern: "sam", contractor: "alex", "hr-app": "dana" };
+function show() {
+  $("#meav").src = "img/av-" + (AV[$("#who").value] || "sam") + ".svg"; App.me(AV[$("#who").value] || "sam");
+  var k = me(); $("#key").textContent = k.key ? k.key.slice(0, 10) + "…" + k.key.slice(-4) : "";
+  $("#limits").innerHTML = "<b>Limits:</b> " + App.esc(k.about) + (k.blocked ? ' <span class="badge bad">blocked</span>' : "");
+  var pct = k.max_budget ? Math.min(100, (k.spend || 0) / k.max_budget * 100) : 0;
+  $("#bar").style.width = pct + "%"; $("#spend").textContent = "Spent $" + (k.spend || 0).toFixed(5) + (k.max_budget ? " of $" + k.max_budget : " (no budget set)");
+}
+$("#who").onchange = function () { $("#stolen").value = ""; show(); };
+$("#steal").onclick = function () { var h = KEYS.filter(function (k) { return k.alias === "hr-app"; })[0]; if (h) $("#stolen").value = h.key; };
+function add(cls, html) { var d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; $("#chat").appendChild(d); $("#chat").scrollTop = 1e9; return d; }
+function ask(q) {
+  var key = $("#stolen").value.trim() || me().key, who = $("#stolen").value.trim() ? "the HR app (a leaked key)" : me().who;
+  add("me", App.esc(q)); var t = add("bot typing", "…");
+  return App.post("/gw/chat", { question: q, key: key }, "Ask with " + who).then(function (r) {
+    t.classList.remove("typing");
+    if (r.status === 200) { t.innerHTML = App.esc(r.reply) + '<span class="src">' + (r.usage ? r.usage.total_tokens + " tokens · " : "") + "$" + (r.cost || 0).toFixed(6) + " · " + r.ms + " ms · billed to " + App.esc(who) + "</span>"; }
+    else t.innerHTML = '<b style="color:var(--bad)">Refused by the gateway (' + r.status + ")</b><span class=\"src\">" + App.esc(r.error || "") + "</span>";
+    App.why("<b>What happened:</b> the site sent your question with <b>" + App.esc(who) + "</b>'s key to the gateway (LiteLLM). The gateway checked the key, its rate limit and its budget, " +
+      (r.status === 200 ? "then forwarded it to the model, counted the tokens, added the cost to that key and wrote it to the log." : "and <b>refused</b> it: " + App.esc(r.error || "") + ". The model never saw the request.") +
+      ($("#stolen").value.trim() && r.status === 200 ? "<br><b style=\"color:var(--bad)\">⚠ The stolen key worked.</b> A gateway can't tell who holds a key; the HR app now pays for you. The fix: block or rotate the key (Lab B2 step 5), and set a budget." : ""));
+    load(true);
+  });
+}
+$("#f").onsubmit = function (e) { e.preventDefault(); var q = $("#q").value.trim(); if (q) { $("#q").value = ""; ask(q); } };
+$("#burst").onclick = function () { var i = 0; (function next() { if (i++ < 5) ask("Say hello in one word (" + i + ")").then(next); })(); };
+load();
+</script>
+</body></html>

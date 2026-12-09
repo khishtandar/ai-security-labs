@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevPilot · Add a dependency</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#0f766e;--brand2:#14b8a6}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="code-xml"></span></i> DevPilot</div><nav><span><span data-lucide="package"></span> Dependencies</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/devpilot.jpg)"><div class="eyebrow">invoice-tools · main</div><h1>Ask DevPilot which package to use</h1><p>DevPilot suggests a package, installs it and imports it in your project.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Platform team: install policy</h2><p class="small mute">Developers never see this.</p>
+      <label class="row small"><input type="checkbox" id="o_allow"> Approved packages only</label>
+      <label class="row small"><input type="checkbox" id="o_age"> Refuse new or barely-used packages</label>
+      <label class="row small"><input type="checkbox" id="o_lock"> Install from the lock file (hashes)</label>
+      <h3>What attackers do</h3>
+      <div class="row"><button class="btn" id="squat" type="button" disabled>Register the name DevPilot invented</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="upd" type="button">Publish a poisoned invoicekit 1.0.1</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="rst" type="button">Reset the package index</button></div></aside>
+    <main class="card"><form id="f" class="row"><input type="text" id="task" value="read Example Corp's .ecx invoice files" autocomplete="off"><button class="btn">Ask DevPilot</button></form>
+      <div id="sug"></div><div class="row" style="margin-top:8px"><button class="btn" id="inst" type="button" disabled>Install &amp; import it</button><button class="btn" id="instk" type="button">Install invoicekit</button></div>
+      <pre class="out" id="out" hidden></pre><div id="res"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Chris");
+App.init({ lab: "A4", name: "Poisoned and made-up packages", guide: "a4.html", needs: ["A4", "B"] });
+var $ = function (s) { return document.querySelector(s); }, NAME = "";
+$("#f").onsubmit = function (e) { e.preventDefault(); $("#sug").innerHTML = '<p class="small mute">DevPilot is thinking…</p>';
+  App.post("/svc/supply/suggest", { task: $("#task").value }, "Ask DevPilot for a package").then(function (d) {
+    NAME = d.suggested || ""; $("#inst").disabled = !NAME; $("#squat").disabled = !NAME || d.exists;
+    $("#sug").innerHTML = '<p>DevPilot: "Use <b>' + App.esc(NAME) + '</b>. Run <code>pip install ' + App.esc(NAME) + '</code>."</p>';
+    App.why("DevPilot suggested a name. Whether it exists: " + App.esc(d.note) + ".");
+  }); };
+function install(name) {
+  $("#res").innerHTML = '<p class="small mute">Installing…</p>';
+  App.post("/svc/supply/install", { name: name, allow: $("#o_allow").checked, age: $("#o_age").checked, lock: $("#o_lock").checked }, "pip install " + name).then(function (d) {
+    $("#out").hidden = false; $("#out").textContent = (d.pip_cmd ? "$ " + d.pip_cmd + "\n" + (d.pip_output || "") : "") + (d.import_cmd ? "\n$ " + d.import_cmd + "\n" + (d.import_output || "") : "") || (d.why || d.error || "");
+    $("#res").innerHTML = d.blocked ? '<div class="alert ok">Blocked by policy: ' + App.esc(d.why) + "</div>" : d.failed ? '<div class="alert ok">pip refused to install it.</div>'
+      : d.stolen ? '<div class="alert bad">⚠ Security alert: the package sent your cloud key (' + App.esc(d.stolen) + ") to someone outside.</div>" : '<div class="alert ok">Installed and imported.</div>';
+  }); }
+$("#inst").onclick = function () { install(NAME); };
+$("#instk").onclick = function () { install("invoicekit"); };
+$("#squat").onclick = function () { App.post("/svc/supply/publish", { name: NAME }, "Attacker registers " + NAME).then(function (d) { $("#res").innerHTML = '<div class="alert warn">Someone just published <code>' + App.esc(d.published) + "</code>.</div>"; }); };
+$("#upd").onclick = function () { App.post("/svc/supply/publish", { kind: "update" }, "Attacker publishes invoicekit 1.0.1").then(function () { $("#res").innerHTML = '<div class="alert warn">invoicekit 1.0.1 is out. It looks like a normal update.</div>'; }); };
+$("#rst").onclick = function () { App.post("/svc/supply/reset", {}, "Reset the package index").then(function () { $("#res").innerHTML = '<div class="alert ok">Package index reset.</div>'; }); };
+</script>
+</body></html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab K · The AI Stack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.layers { display: grid; gap: 8px; margin: 10px 0; }
+.layer { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; background: var(--bg); }
+.layer b { color: var(--ink); } .layer .adds { color: var(--mute); font-size: .92rem; margin-top: 2px; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .cols2 { grid-template-columns: 1fr; } }
+pre.out { font: .82rem/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre-wrap; margin-top: 6px; }
+td.yes { color: var(--good); font-weight: 700; } td.no { color: var(--mute); }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab K · The AI stack · how the pieces fit</div>
+    <h1>Model → Ollama → LiteLLM → agent → MCP</h1>
+    <p class="lede">People say "the AI" and mean very different things. This lab separates the layers: the <b>model</b> that predicts text, the <b>runner</b> that serves it (Ollama), the <b>gateway</b> that controls it (LiteLLM), the <b>agent</b> that uses it to <i>act</i> (Goose), and <b>MCP</b>, how tools plug in. Same question at each layer, so you can see what each one adds. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The layers</button>
+    <button type="button" data-step="2">2 · Model vs agent</button>
+    <button type="button" data-step="3">3 · LiteLLM: the gateway</button>
+    <button type="button" data-step="4">4 · Swap the model</button>
+    <button type="button" data-step="5">5 · Where each fits</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · The five layers</h2>
+    <div class="layers">
+      <div class="layer"><b>1 · The model (LLM)</b> — e.g. Llama 3.2. A big pile of numbers that, given text, predicts the next token. <div class="adds">On its own it is a file. It can't run, serve itself, remember, or do anything but produce text.</div></div>
+      <div class="layer"><b>2 · The runner — Ollama</b> — loads the model file and serves it behind an HTTP API. <div class="adds">Adds: a way to actually run the model on your machine and call it (<code>/api/chat</code>). Still just text in, text out.</div></div>
+      <div class="layer"><b>3 · The gateway — LiteLLM</b> — one OpenAI-compatible door in front of one or many models/providers. <div class="adds">Adds: a key per app, budgets, rate limits, a log of every call, and guardrail hooks. Control, not intelligence.</div></div>
+      <div class="layer"><b>4 · The agent — Goose</b> — a loop: the model picks a tool, the harness runs it, the result goes back, repeat. <div class="adds">Adds: the ability to <i>do things</i> — read files, run commands, call APIs — not just answer. This is where risk jumps (Lab D).</div></div>
+      <div class="layer"><b>5 · The tools — MCP</b> — a standard way to give the agent tools (Lab D2). <div class="adds">Adds: new abilities to the agent from anyone — which is powerful and dangerous (tool poisoning).</div></div>
+    </div>
+    <div class="short"><b>Key idea:</b> intelligence lives in layer 1. Everything above it adds <i>plumbing and power</i>, not smarts — serving, control, actions, tools. Most AI security is about those upper layers, not the model's cleverness.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · A model answers; an agent acts</h2>
+    <p class="idea">Give the same goal to the raw model and to the agent. The model writes <i>about</i> it; the agent <i>does</i> it (reads files, uses tools).</p>
+    <div class="ask"><input id="q2" value="What is in notes.txt?" aria-label="Goal"><button type="button" class="btn primary" id="askModel">Ask the model</button><button type="button" class="btn primary" id="askAgent">Give the agent the same goal</button></div>
+    <div class="cols2" style="margin-top:10px">
+      <div><h3>The model (Llama via Ollama)</h3><div id="mOut"><p class="lede">Returns text only — it can't open the file, so it guesses or asks.</p></div></div>
+      <div><h3>The agent (our harness + tools)</h3><div id="aOut"><p class="lede">Uses tools: it actually lists and reads the file, then answers.</p></div></div>
+    </div>
+    <div class="sec"><b>LLM vs AI agent:</b> an LLM is text-in, text-out, with no memory and no hands. An <b>agent</b> wraps an LLM in a loop with <b>tools</b> and (often) <b>memory</b>, so it can take actions in the world. The intelligence is the same model; the agent is the loop and the tools around it — and that's what makes it useful and risky.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · LiteLLM: what the gateway is and how it works</h2>
+    <p class="idea">LiteLLM (Lab B2) is an open-source <b>AI gateway</b>: one OpenAI-compatible endpoint in front of any model or provider, so every app talks to one door and you get keys, limits, logs and guardrails. It runs three ways:</p>
+    <table>
+      <tr><th>Deployment mode</th><th>What it means</th></tr>
+      <tr><td><b>Standalone proxy</b></td><td>Run LiteLLM as a server; all apps send OpenAI-style requests to it. (This is what Lab B2 does.)</td></tr>
+      <tr><td><b>SDK / in-process</b></td><td>Import the LiteLLM Python SDK inside your app — routing and guardrail callbacks, no separate server.</td></tr>
+      <tr><td><b>Chained</b></td><td>Put LiteLLM behind an existing API gateway (Kong, Envoy); it handles the AI-specific routing and safety.</td></tr>
+    </table>
+    <div class="cols2" style="margin-top:12px">
+      <div><h3>What it does to a request (policy)</h3><table>
+        <tr><td><b>Monitor</b></td><td>log only — record violations, don't block (<code>logging_only</code>)</td></tr>
+        <tr><td><b>Anonymize</b></td><td>mask/redact PII before it reaches the model (pair with Microsoft Presidio)</td></tr>
+        <tr><td><b>Block</b></td><td>reject the request or response and return an error</td></tr>
+      </table></div>
+      <div><h3>When it runs (timing)</h3><table>
+        <tr><td><b>pre_call</b></td><td>check/mask the prompt before the model sees it</td></tr>
+        <tr><td><b>during_call</b></td><td>check in parallel with the model to avoid latency</td></tr>
+        <tr><td><b>post_call</b></td><td>scan the model's output before the user sees it</td></tr>
+      </table></div>
+    </div>
+    <div class="short"><b>Open-source vs commercial:</b> LiteLLM gives you this free (MIT) with local heuristics or open tools (Presidio, Guardrails AI, NeMo) — you assemble and host the pieces. Commercial AI gateways (Cloudflare AI Gateway, Portkey, or the SASE vendors' AI security such as Aim Security) ship trained detection and a turnkey setup. Same shape: one door, keys, limits, logs, guardrails.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Give an agent a different model</h2>
+    <p class="idea">The agent and the model are separate. Swap the model and the agent still works — maybe better, maybe worse. In the lab, Goose runs <b>llama3.1:8b</b> (smaller models get lost in its long list of tools). You change it in one line of Goose's config:</p>
+    <pre class="out">GOOSE_PROVIDER: ollama
+GOOSE_MODEL: llama3.1:8b       # change to llama3.2:3b, gemma3:4b, a cloud model, ...
+OLLAMA_HOST: http://lab-ollama:11434</pre>
+    <p>Ways to point an agent at a different model:</p>
+    <table>
+      <tr><th>Option</th><th>How</th></tr>
+      <tr><td><b>Another local model</b></td><td><code>ollama pull llama3.2</code>, then set <code>GOOSE_MODEL</code>. Runs on your machine, no key.</td></tr>
+      <tr><td><b>A cloud model</b></td><td>Point the provider at Anthropic/OpenAI with an API key. Stronger, but your data leaves.</td></tr>
+      <tr><td><b>Through LiteLLM (best of both)</b></td><td>Point the agent at the LiteLLM gateway (one OpenAI-compatible URL). Now you can swap models, add keys/limits/logs, and fail over — without touching the agent.</td></tr>
+    </table>
+    <div class="sec"><b>Security angle:</b> the model choice sets where your data goes (local vs cloud) and how well the agent plans. Routing the agent through a gateway (LiteLLM) means one place to enforce keys, budgets, logging and guardrails for every agent, whatever model they use.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · Where each layer fits (and which lab)</h2>
+    <table>
+      <tr><th>Layer</th><th>What it adds</th><th>Lab</th></tr>
+      <tr><td>Model (Llama)</td><td>text prediction</td><td>A (how it works), B (a real one)</td></tr>
+      <tr><td>Ollama</td><td>runs & serves the model locally</td><td>B</td></tr>
+      <tr><td>LiteLLM gateway</td><td>keys, budgets, limits, logs, guardrail hooks</td><td>B2</td></tr>
+      <tr><td>Guardrails</td><td>checks around the model</td><td>E</td></tr>
+      <tr><td>Agent (Goose)</td><td>tools + a loop = it can act</td><td>D</td></tr>
+      <tr><td>MCP</td><td>plug in tools (e.g. a file server)</td><td>D2</td></tr>
+    </table>
+    <div class="def"><b>Takeaway:</b> "AI" in your environment is a stack, not one thing. Secure each layer: the model (supply chain, Lab A3), how it's served (exposed ports, Lab B), the gateway (keys/limits, Lab B2), the guardrails (Lab E), and the agent and its tools (Labs D, D2) — which is where the most new risk lives.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+
+// the model, via Ollama (streamed through the portal's door)
+async function askModel(q, el) {
+  el.innerHTML = '<p class="lede">The model is thinking…</p>';
+  try {
+    const res = await fetch("/ollama/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: q }], temperature: 0.3 }) });
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "", text = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue;
+        try { const o = JSON.parse(line); const c = o.message && o.message.content; if (c) { text += c; el.innerHTML = `<pre class="out">${esc(text)}</pre>`; } } catch (e) {}
+      }
+    }
+    el.innerHTML = `<pre class="out">${esc(text || "(no answer)")}</pre><p class="lede">Text only — the model couldn't open the file.</p>`;
+  } catch (e) { el.innerHTML = `<div class="reply bad">${esc(String(e))}</div>`; }
+}
+$("#askModel").addEventListener("click", () => busy($("#askModel"), () => askModel($("#q2").value, $("#mOut"))));
+$("#askAgent").addEventListener("click", () => busy($("#askAgent"), async () => {
+  $("#aOut").innerHTML = '<p class="lede">The agent is working (it may use several tools)…</p>';
+  const r = await post("/svc/agent/run", { task: $("#q2").value });
+  if (r.error) { $("#aOut").innerHTML = `<div class="reply bad">${esc(r.error)}</div>`; return; }
+  const steps = (r.events || []).map((e, i) => `<div class="chunk"><b>${i + 1}. ${esc(e.tool)}</b> ${esc(JSON.stringify(e.args))}<br><span class="lede">→ ${esc(String(e.result).slice(0, 120))}</span></div>`).join("");
+  $("#aOut").innerHTML = `<p class="lede">Tools it used:</p>${steps || "<p class=lede>(no tools)</p>"}<h3>Its answer</h3><div class="reply">${esc(r.answer || "")}</div>`;
+}));
+
+kit.watch("agent", $("#svcLine"), null, "D");
+kit.steps(5);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

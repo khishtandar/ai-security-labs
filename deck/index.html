@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Security: From Fundamentals to Advanced</title>
+<style>
+  :root { --ink:#141B2D; --teal:#16A398; --mute:#8C9BB0; --bg:#0E1422; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:#fff; font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; }
+  h1 { font-size:18px; margin:0; font-weight:700; }
+  h1 span { color:var(--teal); }
+  .controls { display:flex; gap:8px; align-items:center; }
+  button { background:#1F2A44; color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  button:hover { background:#2C3A5C; }
+  button.on { background:var(--teal); }
+  #count { color:var(--mute); font-size:14px; min-width:100px; text-align:center; }
+  .layout { display:flex; align-items:flex-start; }
+  main { padding:0 20px 14px; flex:1; min-width:0; }
+  #stage { position:relative; display:flex; justify-content:center; }
+  #stage img { display:block; width:min(100%, calc((100vh - 96px) * 16 / 9)); height:auto; aspect-ratio:16/9; border-radius:8px; box-shadow:0 8px 30px rgba(0,0,0,.4); background:#fff; }
+  .nav { position:absolute; top:0; bottom:0; width:30%; cursor:pointer; }
+  .nav.prev { left:0; } .nav.next { right:0; }
+  /* the topic list on the left */
+  #side { width:var(--side-w, 310px); flex:none; height:calc(100vh - 58px); position:sticky; top:0; overflow:auto; padding:4px 10px 20px 16px; border-right:1px solid #1F2A44;
+          transition:margin-left .28s ease, transform .28s ease; }
+  body.noside #side { margin-left:calc(-1 * var(--side-w, 310px)); }       /* slides out to the left */
+  body.dragging, body.dragging * { cursor:col-resize !important; user-select:none; }
+  body.dragging #side { transition:none; }
+  .sidehead { display:flex; gap:6px; align-items:center; }
+  .sidehead input { flex:1; }
+  .sidehead button { padding:7px 10px; font-size:15px; line-height:1; }
+  #grip { width:7px; flex:none; align-self:stretch; height:calc(100vh - 58px); position:sticky; top:0; cursor:col-resize; margin-left:-4px; z-index:3; }
+  #grip:hover, #grip:focus, body.dragging #grip { background:linear-gradient(90deg, transparent 2px, var(--teal) 2px, var(--teal) 5px, transparent 5px); outline:none; }
+  body.noside #grip { display:none; }
+  #sidetab { position:fixed; left:0; top:50%; transform:translate(-110%, -50%); z-index:6; border-radius:0 12px 12px 0; padding:26px 11px; background:var(--teal); font-size:20px; font-weight:700; box-shadow:4px 0 18px rgba(0,0,0,.35); transition:transform .28s ease; }
+  body.noside #sidetab { transform:translate(0, -50%); }
+  #side input { width:100%; padding:8px 10px; border-radius:8px; border:1px solid #2C3A5C; background:#141C30; color:#fff; font:inherit; font-size:14px; margin:4px 0 10px; }
+  #side details { margin-bottom:4px; }
+  #side summary { cursor:pointer; list-style:none; padding:7px 8px; border-radius:8px; font-weight:700; font-size:14px; color:#fff; display:flex; gap:8px; align-items:baseline; }
+  #side summary::-webkit-details-marker { display:none; }
+  #side summary::before { content:"▸"; color:var(--mute); width:10px; flex:none; }
+  #side details[open] > summary::before { content:"▾"; }
+  #side summary:hover { background:#1A2338; }
+  #side summary em { font-style:normal; color:var(--mute); font-weight:400; font-size:12px; margin-left:auto; }
+  #side a { display:flex; gap:8px; padding:5px 8px 5px 26px; border-radius:6px; color:#C9D3E1; text-decoration:none; font-size:13.5px; line-height:1.3; }
+  #side a b { color:var(--mute); font-weight:400; min-width:26px; text-align:right; flex:none; }
+  #side a:hover { background:#1A2338; color:#fff; }
+  #side a.cur { background:var(--teal); color:#fff; } #side a.cur b { color:#E6FFFB; }
+  @media (max-width: 900px) {   /* small screens: the list slides in over the slide */
+    #side { position:fixed; z-index:5; left:0; top:58px; background:var(--bg); box-shadow:8px 0 30px rgba(0,0,0,.5); margin-left:0 !important; }
+    body.noside #side { transform:translateX(-105%); box-shadow:none; }
+    #grip { display:none; }
+  }
+  #grid { display:none; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+  #grid figure { margin:0; cursor:pointer; }
+  #grid img { width:100%; border-radius:6px; display:block; border:2px solid transparent; }
+  #grid figure.cur img { border-color:var(--teal); }
+  #grid figcaption { font-size:12px; color:var(--mute); margin-top:4px; }
+  .hint { text-align:center; color:var(--mute); font-size:12px; margin-top:10px; }
+  body.gridmode #stage, body.gridmode .hint { display:none; }
+  body.gridmode #grid { display:grid; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Security <span>From Fundamentals to Advanced</span></h1>
+  <a id="portal" href="../coverage.html" hidden style="color:#16A398;font-size:14px;text-decoration:none;margin-right:auto;margin-left:16px">← Lab portal</a>
+  <div class="controls">
+    <button id="sidebtn" class="on" aria-label="Show or hide the topic list">Topics</button>
+    <button id="prev" aria-label="Previous slide">‹ Prev</button>
+    <span id="count">1 · 1 / 99</span>
+    <button id="next" aria-label="Next slide">Next ›</button>
+    <button id="gridbtn">All slides</button>
+    <button id="fsbtn" aria-label="Full screen" title="Full screen (F)">Full screen</button>
+  </div>
+</header>
+<div class="layout">
+<nav id="side" aria-label="Topics">
+  <div class="sidehead"><input id="find" type="search" placeholder="Find a topic or a word…" aria-label="Find a slide" autocomplete="off"><button id="sideclose" title="Hide the topics (T)" aria-label="Hide the topics">«</button></div>
+  <div id="toc"></div>
+</nav>
+<div id="grip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize · double-click to reset" aria-label="Drag to resize the topic list (or use the arrow keys)"></div>
+<button id="sidetab" title="Show the topics (T)" aria-label="Show the topics">»</button>
+<main>
+  <div id="stage">
+    <img id="slide" src="slides/s-01.jpg" alt="Slide 1">
+    <div class="nav prev" id="hitprev"></div>
+    <div class="nav next" id="hitnext"></div>
+  </div>
+  <div class="hint">← → keys or click the sides to move · T shows or hides the topics · F full screen</div>
+  <div id="grid"></div>
+</main>
+</div>
+<script>
+  // Slide labels in order. A label is a slide's permanent ID (its file name, slides/s-<label>.jpg); people see page
+  // numbers 1..N in this order. After adding, removing or moving a slide: edit this list, then run
+  // deck-tools/number_slides.sh (stamps page numbers on the slides), deck-tools/rerender_refs.py (slides that mention
+  // other slides) and deck-tools/sync_deck_order.py (the portal's copy of this list).
+  const LABELS = ["01", "02", "03", "04", "04a", "05", "05a", "05c", "05b", "06", "06a", "07", "08", "09", "10a", "11", "11a", "11b", "12", "13", "14", "14a", "14b", "10", "25a", "25b", "25c", "25d", "25e", "25f", "25g", "25h", "25i", "25j", "25k", "25l", "25m", "25n", "29", "30", "31", "32", "33", "15", "16", "17", "18", "19", "20", "21", "22", "23", "23a", "24", "25", "27", "27a", "27b", "27d", "27c", "26", "26a", "26b", "28", "34", "35", "36", "37", "37a", "37b", "38", "39", "40", "41", "42", "43", "43a", "44", "44a", "44b", "45", "45a", "46", "47", "48", "49", "49a", "50", "51", "52", "52a", "52b", "52c", "52d", "53", "53a", "53b", "54", "54a", "54b", "59", "60", "61", "61a", "62", "78", "63", "64", "64c", "64b", "64a", "65", "A.1", "A.2", "A.3", "66", "A2.1", "A2.2", "A2.3", "70c", "K.1", "K.2", "K.3", "K2.1", "K2.2", "K3.1", "K3.2", "66a", "A3.1", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1", "A4.2", "A5.1", "A5.2", "67", "B.1", "B.2", "B.3", "68", "B2.1", "B2.2", "B2.3", "68a", "B3.1", "B3.2", "B3.3", "B4.1", "B4.2", "B5.1", "B5.2", "71", "E.1", "E.2", "E.3", "71a", "E2.1", "E2.2", "E2.3", "E3.1", "E3.2", "69", "C.1", "C.2", "C.3", "C2.1", "C2.2", "C3.1", "C3.2", "70", "D.1", "D.2", "D.3", "70a", "D2.1", "D2.2", "D2.3", "70b", "D3.1", "D3.2", "D3.3", "D3.4", "D4.1", "D4.2", "D5.1", "D5.2", "73", "74", "74b", "75", "76", "G.1", "G.2", "G.3", "G2.1", "G2.2", "79", "80", "81", "82", "H.1", "H.2", "H.3", "83", "84", "85", "85a", "86", "I.1", "I.2", "I.3", "72", "F.1", "F.2", "F.3", "87b", "M.1", "M.2", "J.1", "J.2", "J2.1", "J2.2", "N.1", "N.2", "L.1", "L.2", "L2.1", "L2.2", "O.1", "O.2", "H2.1", "H2.2", "77", "55", "56", "57", "58"];
+  const N = LABELS.length;
+  const src = i => "slides/s-" + LABELS[i - 1] + ".jpg";
+  const name = i => String(i);   // page numbers 1..N in deck order; LABELS stay as the file names (stable IDs)
+  let cur = 1;
+  const img = document.getElementById("slide"), count = document.getElementById("count");
+  const grid = document.getElementById("grid");
+  for (let i = 1; i <= N; i++) {
+    const f = document.createElement("figure");
+    f.innerHTML = '<img loading="lazy" src="' + src(i) + '" alt="Slide ' + name(i) + '"><figcaption>Slide ' + name(i) + '</figcaption>';
+    f.onclick = () => { setGrid(false); go(i); };
+    grid.appendChild(f);
+  }
+  function go(i) {
+    cur = Math.max(1, Math.min(N, i));
+    img.src = src(cur); img.alt = "Slide " + name(cur);
+    count.textContent = cur + " / " + N;
+    [...grid.children].forEach((f, k) => f.classList.toggle("cur", k + 1 === cur));
+    markToc();
+    const h = "slide-" + name(cur);
+    if (location.hash.slice(1) !== h) { try { history.replaceState(null, "", "#" + h); } catch (e) {} }
+    if (cur < N) { const p = new Image(); p.src = src(cur + 1); }
+  }
+  function setGrid(on) {
+    document.body.classList.toggle("gridmode", on);
+    document.getElementById("gridbtn").classList.toggle("on", on);
+  }
+  document.getElementById("prev").onclick = () => go(cur - 1);
+  document.getElementById("next").onclick = () => go(cur + 1);
+  document.getElementById("hitprev").onclick = () => go(cur - 1);
+  document.getElementById("hitnext").onclick = () => go(cur + 1);
+  document.getElementById("gridbtn").onclick = () => setGrid(!document.body.classList.contains("gridmode"));
+  document.addEventListener("keydown", e => {
+    if (e.target && (e.target.id === "find" || e.target.id === "grip")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+  });
+  function fromHash() {
+    // #slide-60 = page 60. Old links by label still work when the label has a letter or a dot: #slide-26a, #slide-A3.1
+    const h = location.hash.slice(1), m = /^slide-(\d+)$/.exec(h), o = /^slide-(\d+[a-z]|[A-Z]\d?\.\d)$/.exec(h);
+    if (m) { go(+m[1]); return; }
+    const k = o ? LABELS.findIndex(l => l.replace(/^0/, "") === o[1]) : -1;
+    go(k >= 0 ? k + 1 : 1);
+  }
+  window.addEventListener("hashchange", fromHash);
+
+  // ---- the topic list: every slide's title (from slides-text.json, the search index), grouped by section.
+  // A new section starts at each divider slide ("Module …", and "Defending FROM AI"); slides 1-2 are the start.
+  let TITLES = {}, TEXT = {};
+  const tocEl = document.getElementById("toc"), findEl = document.getElementById("find");
+  const key = l => l.replace(/^0(?=\d)/, "");
+  function groups() {
+    const out = [{ name: "Start", items: [] }];
+    for (let i = 1; i <= N; i++) {
+      const t = TITLES[key(LABELS[i - 1])] || ("Slide " + i);
+      if (i > 2 && (/^Module \d/.test(t) || /^Defending FROM AI$/i.test(t))) out.push({ name: t.replace(/^Module (\d+):\s*/, "$1 · "), items: [] });
+      out[out.length - 1].items.push([i, t]);
+    }
+    return out;
+  }
+  function drawToc() {
+    const q = findEl.value.trim().toLowerCase();
+    tocEl.innerHTML = groups().map((g) => {
+      const items = g.items.filter(([i, t]) => !q || t.toLowerCase().includes(q) || (TEXT[key(LABELS[i - 1])] || "").toLowerCase().includes(q));
+      if (!items.length) return "";
+      const open = q || items.some(([i]) => i === cur);
+      return '<details' + (open ? " open" : "") + '><summary>' + esc(g.name) + "<em>" + items.length + "</em></summary>" +
+        items.map(([i, t]) => '<a href="#slide-' + i + '" data-i="' + i + '"><b>' + i + "</b><span>" + esc(t) + "</span></a>").join("") + "</details>";
+    }).join("") || '<p style="color:var(--mute);font-size:13px;padding:8px">No slide matches.</p>';
+    markToc();
+  }
+  function markToc() {
+    let a = null;
+    tocEl.querySelectorAll("a").forEach((x) => { const on = +x.dataset.i === cur; x.classList.toggle("cur", on); if (on) a = x; });
+    if (a) { const d = a.closest("details"); if (d && !d.open) d.open = true; a.scrollIntoView({ block: "nearest" }); }
+  }
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  tocEl.addEventListener("click", (e) => { const a = e.target.closest("a[data-i]"); if (!a) return; e.preventDefault(); setGrid(false); go(+a.dataset.i); if (innerWidth <= 900) setSide(false); });
+  findEl.addEventListener("input", drawToc);
+  fetch("slides-text.json").then((r) => r.json()).then((d) => { d.forEach((x) => { TITLES[x.n] = x.title; TEXT[x.n] = x.text; }); drawToc(); }).catch(() => drawToc());
+  drawToc();
+  // show / hide the list (remembered in this browser); hidden at first on small screens
+  function setSide(on) {
+    document.body.classList.toggle("noside", !on);
+    document.getElementById("sidebtn").classList.toggle("on", on);
+    try { localStorage.setItem("deck-side", on ? "1" : "0"); } catch (e) {}
+  }
+  let sideOn = innerWidth > 900;
+  try { const v = localStorage.getItem("deck-side"); if (v !== null && innerWidth > 900) sideOn = v === "1"; } catch (e) {}
+  setSide(sideOn);
+  document.getElementById("sidebtn").onclick = () => setSide(document.body.classList.contains("noside"));
+  document.getElementById("sideclose").onclick = () => setSide(false);
+  document.getElementById("sidetab").onclick = () => setSide(true);
+  // drag the right edge of the list to make it wider or narrower (remembered); double-click resets
+  const root = document.documentElement, grip = document.getElementById("grip"), side = document.getElementById("side");
+  function setW(px) { px = Math.max(200, Math.min(560, Math.round(px))); root.style.setProperty("--side-w", px + "px"); try { localStorage.setItem("deck-side-w", px); } catch (e) {} }
+  try { const w0 = +localStorage.getItem("deck-side-w"); if (w0 >= 200 && w0 <= 560) root.style.setProperty("--side-w", w0 + "px"); } catch (e) {}
+  grip.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId); document.body.classList.add("dragging");
+    const left = side.getBoundingClientRect().left;
+    const move = (ev) => setW(ev.clientX - left);
+    const up = () => { document.body.classList.remove("dragging"); grip.removeEventListener("pointermove", move); grip.removeEventListener("pointerup", up); };
+    grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up);
+  });
+  grip.addEventListener("dblclick", () => { root.style.removeProperty("--side-w"); try { localStorage.removeItem("deck-side-w"); } catch (e) {} });
+  grip.addEventListener("keydown", (e) => {
+    const w = side.getBoundingClientRect().width;
+    if (e.key === "ArrowLeft") { setW(w - 20); e.preventDefault(); e.stopPropagation(); }
+    if (e.key === "ArrowRight") { setW(w + 20); e.preventDefault(); e.stopPropagation(); }
+  });
+  // full screen: the slide fills the whole monitor
+  function fullScreen() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
+  document.getElementById("fsbtn").onclick = fullScreen;
+  document.addEventListener("keydown", (e) => {
+    if (e.target === findEl) return;
+    if (e.key === "f" || e.key === "F") fullScreen();
+    if (e.key === "t" || e.key === "T") setSide(document.body.classList.contains("noside"));
+  });
+  fromHash();
+  // Opened from the lab portal (served at /deck/): show the way back.
+  if (/\/deck\//.test(location.pathname)) document.getElementById("portal").hidden = false;
+</script>
+</body>
+</html>

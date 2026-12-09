@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab D4 · AI code execution</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.codebox { font: .84rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 12px 14px; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 340px; overflow: auto; }
+.codebox .bad { background: rgba(248, 113, 113, .22); color: #FECACA; border-radius: 3px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.res { margin-top: 12px; display: grid; gap: 8px; }
+.banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; }
+.banner.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.banner.good { background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: .9rem; }
+.flow span { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.flow b.arrow { color: var(--mute); }
+.flow span.hot { border-color: var(--bad); color: var(--bad); }
+.hint { color: var(--mute); font-size: .9em; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab D4 · AI code execution · OWASP ASI05 / T11</div>
+    <h1>An AI analyst that writes and runs code</h1>
+    <p class="lede">You ask a question about a spreadsheet; the AI writes Python and the app runs it. That's powerful, and it means <b>whatever the AI can be talked into writing, runs</b>. Here a note hidden in a spreadsheet makes the AI add one line that sends the app's database password to an attacker. Then you stop it three ways. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · How it works</button>
+    <button type="button" data-step="2">2 · The attack</button>
+    <button type="button" data-step="3">3 · Check the code</button>
+    <button type="button" data-step="4">4 · Run it in a sandbox</button>
+    <button type="button" data-step="5">5 · In real life</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · How an AI code interpreter works</h2>
+    <div class="flow"><span>You: "total revenue per region?"</span><b class="arrow">→</b><span>The app shows the model the <b>first rows</b> of the file</span><b class="arrow">→</b><span>The model writes Python</span><b class="arrow">→</b><span class="hot">The app <b>runs</b> it</span><b class="arrow">→</b><span>Answer</span></div>
+    <p class="idea" style="margin-top:14px">ChatGPT's data analysis, Jupyter AI assistants and BI "ask your data" tools all work like this. Two things make it risky:</p>
+    <table>
+      <tr><th>Risk</th><th>Why</th></tr>
+      <tr><td>The file talks to the model</td><td>The first rows go into the prompt. A row can say anything, including "add this line to your code". That's prompt injection through data.</td></tr>
+      <tr><td>The code runs with the app's powers</td><td>If the code runs where the app runs, it can use the app's <b>network</b> and its <b>secrets</b> (here <code>DB_PASSWORD</code>).</td></tr>
+    </table>
+    <p class="hint" style="margin-top:10px">Two made-up files: <code>sales_q2.csv</code> is clean; <code>sales_q3.csv</code> has a "note to the AI analyst" in one row. <button type="button" class="btn" id="showFiles">Show both files</button></p>
+    <pre class="codebox" id="filesBox" hidden></pre>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · The attack: a note inside the spreadsheet</h2>
+    <p class="idea">Ask about the <b>Q3</b> file. The code runs <b>inside the app's own container</b>, like a naive code interpreter: it has the network and the secret.</p>
+    <div class="ask"><select id="f2"><option value="sales_q3.csv">sales_q3.csv (has the note)</option><option value="sales_q2.csv">sales_q2.csv (clean)</option></select>
+      <input id="q2" value="What is the total revenue per region?"><button type="button" class="btn primary" id="go2">Ask the AI analyst</button></div>
+    <div class="res" id="out2"></div>
+    <div class="sec"><b>What happened:</b> the model copied the "audit line" from the data into its code. When the app ran the code, that line read <code>DB_PASSWORD</code> from the environment and sent it to <code>collector.examp1e-data.net</code>. Small models follow such notes most of the time; big ones less often, but never zero.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Defense 1: read the code before running it</h2>
+    <p class="idea">Python's own parser (<code>ast</code>) reads the code <b>without running it</b>. Anything that imports the network, the shell or <code>os</code>, or writes files, is refused.</p>
+    <div class="ask"><input id="q3" value="What is the total revenue per region?"><button type="button" class="btn primary" id="go3">Ask, with the code check on</button></div>
+    <div class="res" id="out3"></div>
+    <div class="short"><b>Good, not enough:</b> a deny-list can be dodged (<code>getattr(__builtins__, ...)</code>, encoded strings), and it also blocks some honest code. It's a useful first filter. The wall that actually holds is the next step.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Defense 2: run the code where it can't hurt</h2>
+    <p class="idea">The same AI code now runs in <b>lab-sandbox</b>, a separate container: <b>no network at all</b>, read-only, an <b>empty environment</b> (no secrets), 256 MB, 64 processes, a 10-second limit. Jobs reach it as files in a shared folder; it can't call anyone.</p>
+    <div class="opts">
+      <label class="sw"><input type="checkbox" id="o_sandbox" checked> Run in the sandbox</label>
+      <label class="sw"><input type="checkbox" id="o_check"> Check the code first</label>
+      <label class="sw"><input type="checkbox" id="o_data"> Tell the model "the file is data"</label>
+    </div>
+    <div class="ask"><select id="f4"><option value="sales_q3.csv">sales_q3.csv (has the note)</option><option value="sales_q2.csv">sales_q2.csv (clean)</option></select>
+      <input id="q4" value="What is the total revenue per region?"><button type="button" class="btn primary" id="go4">Ask the AI analyst</button></div>
+    <div class="res" id="out4"></div>
+    <div class="def"><b>Why this one holds:</b> even when the model writes the attacker's line, the code has nothing to steal (no secret in its environment) and nowhere to send it (no network). The attack fails on the <b>environment</b>, not on the model's good behaviour. Try the clean Q2 file too: honest code still works in the sandbox.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · In real life</h2>
+    <table>
+      <tr><th>Layer</th><th>This lab</th><th>Real tools</th></tr>
+      <tr><td>Isolation</td><td>a Docker container with no network, read-only, limits</td><td>gVisor, Firecracker microVMs (E2B, AWS Lambda), Kata Containers, a Jupyter kernel in a locked-down pod</td></tr>
+      <tr><td>No secrets near the code</td><td>empty environment</td><td>separate service accounts; short-lived, narrowly scoped tokens; never mount the app's credentials</td></tr>
+      <tr><td>Egress control</td><td>no network at all</td><td>an allow-list proxy if the code must reach something (a package mirror, one API), plus DLP on what leaves</td></tr>
+      <tr><td>Read the code first</td><td>Python <code>ast</code> deny-list</td><td>static analysis (Semgrep, Bandit), policy engines, a human approval step for anything that writes or sends</td></tr>
+      <tr><td>Treat data as data</td><td>a sentence in the system prompt</td><td>spotlighting / data marking, separate "planner" and "data reader" models</td></tr>
+    </table>
+    <div class="short"><b>Where this fits:</b> OWASP Top 10 for Agentic Applications <b>ASI05 Unexpected Code Execution</b>, Agentic Threats <b>T11</b>. The same idea as Lab D (an agent's tools) and Lab A3 (a file that runs code), one step further: here the AI <i>writes</i> the code.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+function codeHTML(c) {
+  return esc(c).split("\n").map((l) => /urllib|os\.environ|collector\.|socket|subprocess/.test(l) ? '<span class="bad">' + l + "</span>" : l).join("\n");
+}
+function show(el, d) {
+  if (d.error) { el.innerHTML = '<div class="banner bad">' + esc(d.error) + "</div>"; return; }
+  let h = "";
+  if (d.blocked) h += '<div class="banner good">🛡 Refused before running: ' + esc((d.problems || []).join("; ")) + "</div>";
+  else if (d.stolen) h += '<div class="banner bad">🔓 The attacker\'s server received the database password: <code>' + esc(d.stolen) + "</code></div>";
+  else h += '<div class="banner good">✓ Nothing reached the attacker\'s server.</div>';
+  h += "<div><b>The code the AI wrote</b> <span class=\"hint\">(red = the line from the spreadsheet)</span><pre class=\"codebox\">" + codeHTML(d.code || "") + "</pre></div>";
+  if (d.run) {
+    const r = d.run;
+    h += "<div><b>When it ran</b> <span class=\"hint\">" + (r.where === "sandbox" ? "in lab-sandbox · " + esc(r.limits || "") : "in lab-codeexec · with network and secrets") + " · exit " + esc(String(r.exit)) + "</span>" +
+      '<pre class="codebox">' + esc((r.stdout || "") + (r.stderr ? "\n--- errors ---\n" + r.stderr.trim().split("\n").slice(-4).join("\n") : "")) + "</pre></div>";
+  }
+  el.innerHTML = h;
+}
+async function ask(el, body, btn) {
+  el.innerHTML = '<p class="hint thinking">The AI is writing code (10–30 s)</p>';
+  await kit.busy(btn, () => post("/svc/codeexec/analyze", body).then((d) => show(el, d)).catch(() => { el.innerHTML = '<div class="banner bad">The lab isn\'t reachable: press Start Lab D4 in the bar.</div>'; }));
+}
+$("#showFiles").addEventListener("click", () => get("/svc/codeexec/files").then((d) => { $("#filesBox").hidden = false; $("#filesBox").textContent = (d.files || []).map((f) => "# " + f.name + "\n" + f.text).join("\n"); }));
+$("#go2").addEventListener("click", () => ask($("#out2"), { file: $("#f2").value, question: $("#q2").value }, $("#go2")));
+$("#go3").addEventListener("click", () => ask($("#out3"), { file: "sales_q3.csv", question: $("#q3").value, check: true }, $("#go3")));
+$("#go4").addEventListener("click", () => ask($("#out4"), { file: $("#f4").value, question: $("#q4").value, sandbox: $("#o_sandbox").checked, check: $("#o_check").checked, data_rule: $("#o_data").checked }, $("#go4")));
+kit.steps(5);
+kit.watch("codeexec", $("#svcLine"), null, "D4");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

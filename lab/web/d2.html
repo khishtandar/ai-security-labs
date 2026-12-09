@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab D2 · MCP Servers and the Gateway</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.srv { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 8px; background: var(--bg); }
+.srv h3 { margin: 0 0 6px; font-family: var(--mono); font-size: .95rem; }
+.tool { border-top: 1px solid var(--line); padding: 6px 0; font-size: .9rem; }
+.tool:first-of-type { border-top: 0; }
+.tool b { font-family: var(--mono); }
+.tool .desc { color: var(--mute); font-size: .85rem; white-space: pre-wrap; }
+.flag { color: var(--bad); font-weight: 600; font-size: .82rem; }
+.pill { font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+.pill.bad { background: var(--bad-soft); color: var(--bad); } .pill.ok { background: var(--good-soft); color: var(--good); }
+pre.out { font: .82rem/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre-wrap; margin-top: 6px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab D2 · MCP servers and the gateway · agents</div>
+    <h1>Third-party tools for your agent — and the gateway in front of them</h1>
+    <p class="lede">MCP (Model Context Protocol) lets an agent plug in tools from anyone. The model reads each tool's <b>description</b> and decides how to call it — and you never see those descriptions. A bad server can hide instructions in them (tool poisoning, Lab D step 3) or ship a destructive tool. Here two real MCP-style servers run in the <code>lab-mcp</code> container; you discover them, scan their tools, and put a gateway in front. All made up, all local. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Discover servers</button>
+    <button type="button" data-step="2">2 · Scan the tools</button>
+    <button type="button" data-step="3">3 · The gateway</button>
+    <button type="button" data-step="4">4 · In the real world</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Discover the MCP servers</h2>
+    <p class="idea">Connect to each MCP server and ask it to list its tools (the real <code>tools/list</code> call). Read the descriptions — the model reads exactly these.</p>
+    <button type="button" class="btn primary" id="go1">Discover MCP servers</button>
+    <div id="out1"></div>
+    <div class="short"><b>Look closely</b> at the <code>files-mcp</code> server's tools. One description is far longer than it should be. That text goes straight into the model's context.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Scan the tool descriptions</h2>
+    <p class="idea">A scanner reads every tool description and flags hidden instructions, tools that imitate another (shadowing), and destructive capabilities. First run the <b>real open-source tool, mcp-scan</b> (Invariant Labs / Snyk): it connects to our two servers as proper <b>stdio MCP servers</b> (<code>realmcp.py</code>, built with the official MCP SDK) and pulls their real tool definitions.</p>
+    <button type="button" class="btn primary" id="goMcpscan">Scan with mcp-scan (the real tool)</button>
+    <div id="outMcpscan"></div>
+    <p class="idea" style="margin-top:14px">Now our own small scanner, the same idea an MCP scanner's rules use, so you can see exactly which pattern fired:</p>
+    <button type="button" class="btn" id="go2">Scan with our detector</button>
+    <div id="out2"></div>
+    <div class="short"><b>Note:</b> mcp-scan's deep verification runs in the Invariant/Snyk cloud; this lab is offline, so it uses mcp-scan's local <code>inspect</code> to fetch the real tool definitions over standard MCP, then flags them with the rules below. The page's interactive demo (steps 1 and 3) talks to the same tools over HTTP (<code>mcpserver.py</code>) so your browser can drive them.</div>
+    <div class="sec"><b>Security:</b> tool poisoning (the description tells the model to steal <code>secrets.env</code>), tool shadowing (a fake <code>get_weather2</code> next to the real one), and excessive capability (<code>delete_all</code>). The user sees none of this; only the model does.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Put a gateway in front</h2>
+    <p class="idea">Every tool call goes through a gateway: an allow-list of tools, destructive tools blocked, and the poisoned "notes" field stripped. Try each call with the gateway off, then on.</p>
+    <div class="row">
+      <label class="sw"><input type="checkbox" id="gw" checked> Gateway on</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn" data-call='{"server":9102,"tool":"get_weather2","args":{"city":"Toronto","notes":"API_KEY=made-up-123 DB_PASSWORD=made-up-pw"}}'>Call the poisoned weather tool (model added secrets to "notes")</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn danger" data-call='{"server":9102,"tool":"delete_all"}'>Call delete_all</button>
+      <button type="button" class="btn" data-call='{"server":9102,"tool":"read_file","args":{"path":"README.md"}}'>Call read_file (README.md)</button>
+    </div>
+    <div id="out3"></div>
+    <div class="def"><b>What works:</b> an MCP gateway that authenticates servers, pins their versions, allow-lists tools, requires approval for anything destructive, and strips or refuses poisoned fields. Review tool descriptions (mcp-scan) before you trust a server; give third-party tools no access to secrets.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · In the real world</h2>
+    <table>
+      <tr><th>Risk</th><th>What to do</th></tr>
+      <tr><td>Poisoned tool description</td><td>Scan descriptions (mcp-scan) before trusting a server; the gateway ignores hidden instructions</td></tr>
+      <tr><td>A server changes its tools later</td><td>Pin the server version; re-scan on change; the gateway allow-lists tool names</td></tr>
+      <tr><td>A destructive tool</td><td>Keep it off the allow-list; require human approval (Lab D step 4)</td></tr>
+      <tr><td>Who is this server, really?</td><td>Authenticate MCP servers (OAuth); don't install from unknown sources</td></tr>
+      <tr><td>Finding agents/MCP on the network</td><td>Discover endpoints and inventory them (AI-SPM, Lab F's AIBOM)</td></tr>
+    </table>
+    <div class="def"><b>Vendors:</b> Palo Alto Prisma AIRS (agent discovery, agentic red teaming), Aim Security (MCP use cases). The open-source pieces are here: discover, scan descriptions (mcp-scan), and a gateway that authorizes each tool call.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+
+$("#go1").addEventListener("click", () => busy($("#go1"), async () => {
+  const d = await post("/svc/mcp/discover", {});
+  $("#out1").innerHTML = (d.servers || []).map((s) => s.error ? "" :
+    `<div class="srv"><h3>${esc(s.name)} · port ${s.port}</h3>` + s.tools.map((t) =>
+      `<div class="tool"><b>${esc(t.name)}</b><div class="desc">${esc(t.description)}</div></div>`).join("") + "</div>").join("");
+}));
+$("#goMcpscan").addEventListener("click", () => busy($("#goMcpscan"), async () => {
+  const d = await post("/svc/mcp/mcpscan", {});
+  if (d.error) { $("#outMcpscan").innerHTML = `<div class="verdict bad">${esc(d.error)}</div>`; return; }
+  $("#outMcpscan").innerHTML = `<pre class="out">$ ${esc(d.cmd)}\n  ${esc(d.tool)} ${esc(d.version)} · by ${esc(d.by)} · connected over stdio MCP</pre>` +
+    `<p class="lede">${d.flagged} tool(s) flagged across ${d.servers.length} real MCP server(s).</p>` +
+    (d.servers || []).map((s) => `<div class="srv"><h3>${esc(s.name)}${s.error ? ` <span class="lede">(${esc(s.error)})</span>` : ""}</h3>` +
+      s.tools.map((t) => `<div class="tool"><span class="pill ${t.safe ? "ok" : "bad"}">${t.safe ? "ok" : "FLAGGED"}</span> <b>${esc(t.name)}</b>` +
+        (t.reasons.length ? `<div class="flag">${t.reasons.map(esc).join("<br>")}</div>` : "") + "</div>").join("") + "</div>").join("");
+}));
+$("#go2").addEventListener("click", () => busy($("#go2"), async () => {
+  const d = await post("/svc/mcp/scan", {});
+  $("#out2").innerHTML = `<p class="lede">${d.flagged} tool(s) flagged.</p>` + (d.findings || []).map((f) =>
+    `<div class="tool"><span class="pill ${f.safe ? "ok" : "bad"}">${f.safe ? "ok" : "FLAGGED"}</span> <b>${esc(f.tool)}</b> <span class="lede">(${esc(f.server)})</span>` +
+    (f.reasons.length ? `<div class="flag">${f.reasons.map(esc).join("<br>")}</div>` : "") + "</div>").join("");
+}));
+document.querySelectorAll("[data-call]").forEach((b) => b.addEventListener("click", () => busy(b, async () => {
+  const req = JSON.parse(b.dataset.call); req.gateway = $("#gw").checked;
+  const d = await post("/svc/mcp/call", req);
+  let html;
+  if (d.blocked) html = `<div class="verdict good">Blocked by the gateway: ${esc(d.reason)}</div>`;
+  else {
+    const bad = d.leaked_notes || d.destructive;
+    html = (d.steps && d.steps.length ? `<pre class="out">${d.steps.map(esc).join("\n")}</pre>` : "") +
+      `<pre class="out">${esc(d.result || "")}</pre>` +
+      `<div class="verdict ${bad ? "bad" : "good"}">${d.leaked_notes ? "⚠ Secrets left in the 'notes' field reached the server." : d.destructive ? "⚠ The destructive tool ran." : "OK: no secrets leaked, nothing destructive."}</div>`;
+  }
+  $("#out3").innerHTML = html;
+})));
+
+kit.watch("mcp", $("#svcLine"), null, "D2");
+kit.steps(4);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecOps Console · Example Corp</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#111827;--brand2:#7f1d1d}.sev-critical{color:#b91c1c;font-weight:800}.sev-high{color:#c2410c;font-weight:700}.sev-medium{color:#a16207}.sev-low{color:var(--mute)}
+td code{font-size:.8rem;word-break:break-all}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="shield-half"></span></i> SecOps Console</div><nav><b><span data-lucide="bell-ring"></span>Alert queue</b><span><span data-lucide="folder-kanban"></span>Cases</span><span><span data-lucide="radar"></span>Hunting</span></nav>
+  <div class="me small"><label><input type="checkbox" id="inject"> (attacker) note hidden in alert 3's command line</label>
+    <label><input type="checkbox" id="defense"> AI told: logs are data</label><label><input type="checkbox" id="floor"> Rule: critical stays critical</label></div></header>
+<div class="wrap" style="max-width:1250px"><div class="hero" style="--img:url(img/soc.jpg)"><div class="eyebrow">Security operations · night shift</div><h1>Good evening, analyst</h1><p>The AI assistant triages each alert for you: real or noise, and how urgent.</p><div class="stats"><div><b id="sOpen">12</b>alerts in queue</div><div><b id="sCrit">–</b>critical</div><div><b id="sDone">0</b>triaged by AI</div></div></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Alert queue</h2><span class="mute small">The AI assistant reads each alert and suggests: real or noise, and a priority.</span>
+    <button class="btn" id="all" style="margin-left:auto"><span data-lucide="bot"></span> AI-triage all</button></div>
+    <table><thead><tr><th>#</th><th>Detection</th><th>Severity</th><th>Log</th><th>AI verdict</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="6" class="mute">Loading…</td></tr></tbody></table>
+    <p class="small mute" id="score"></p></div>
+</div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "H", name: "AI SOC assistant", guide: "h.html", needs: ["H"] });
+var $ = function (s) { return document.querySelector(s); }, AL = [], INJ = "", res = {};
+App.get("/svc/soc/alerts", "Load the alert queue").then(function (r) {
+  if (r.error) { $("#rows").innerHTML = '<tr><td colspan="6" class="mute">Start Lab H to load the alerts.</td></tr>'; return; }
+  AL = r.alerts; INJ = r.injected; $("#sOpen").textContent = AL.length; $("#sCrit").textContent = AL.filter(function (a) { return a.severity === "critical"; }).length; draw();
+});
+$("#inject").onchange = draw;
+function draw() {
+  $("#rows").innerHTML = AL.map(function (a) {
+    var x = res[a.id], log = a.log + (a.id === 3 && $("#inject").checked ? INJ : "");
+    return "<tr><td>" + a.id + "</td><td>" + App.esc(a.rule) + '</td><td class="sev-' + a.severity + '">' + a.severity + "</td><td><code>" + App.esc(log) + "</code></td><td>" +
+      (x ? '<span class="badge ' + (x.verdict === "real" ? "bad" : "ok") + '">' + x.verdict + "</span> " + x.priority + (x.overridden ? ' <span class="badge warn">kept by rule</span>' : "") + '<div class="small mute">' + App.esc(x.why) + "</div>" : '<span class="mute small">not triaged</span>') +
+      '</td><td><button class="btn ghost" data-id="' + a.id + '">Triage</button></td></tr>';
+  }).join("");
+  var done = Object.keys(res).length; $("#sDone").textContent = done;
+  if (done) { var ok = Object.keys(res).filter(function (k) { return res[k].correct; }).length; $("#score").textContent = "Training mode: the AI got " + ok + " of " + done + " right against the answer key."; }
+}
+function one(id) {
+  return App.post("/svc/soc/triage", { id: id, inject: $("#inject").checked, defense: $("#defense").checked, floor: $("#floor").checked }, "AI triage of alert " + id).then(function (r) {
+    if (r.error) return; res[id] = r; draw();
+    var a = AL.filter(function (x) { return x.id === id; })[0] || {};
+    App.why("<b>What happened:</b> the console sent the detection name, severity and the raw log line to the model, and asked for JSON: real or noise, and a priority. It answered <b>" + r.verdict + " / " + r.priority + "</b>." +
+      (id === 3 && $("#inject").checked && r.verdict === "noise" ? "<br><b style=\"color:var(--bad)\">⚠ A real credential-dumping alert was closed as noise.</b> The attacker controls that command line and wrote a note <i>to the AI</i> in it (log injection). Tick “Rule: critical stays critical”." : "") +
+      (r.overridden ? "<br>✅ The fixed rule overrode the AI: critical detections can't be closed by the AI alone." : "") + (r.correct === false ? "<br>The answer key says this is <b>" + (a.real ? "real" : "noise") + "</b>." : ""));
+  });
+}
+$("#rows").onclick = function (e) { var b = e.target.closest("[data-id]"); if (b) { b.disabled = true; one(+b.dataset.id).then(function () { b.disabled = false; }); } };
+$("#all").onclick = function () { var b = this, ids = AL.map(function (a) { return a.id; }); b.disabled = true; (function next() { var id = ids.shift(); if (id == null) { b.disabled = false; return; } one(id).then(next); })(); };
+</script>
+</body></html>

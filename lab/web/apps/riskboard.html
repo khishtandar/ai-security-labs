@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Risk Register · leadership view</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#1e3a8a;--brand2:#2563eb}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="clipboard-list"></span></i> Example Corp GRC</div><nav><span><span data-lucide="gauge"></span> AI Risk Register</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/aiportal.jpg)"><div class="eyebrow">Quarterly risk review</div><h1>Where do we stand on AI risk?</h1><p>The security team's findings from the labs, as the risk committee sees them: what was found, who owns the fix, and which framework it maps to.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Where this comes from</h2><p class="small mute">The findings you add in <b>Lab F</b> (saved in this browser) plus the team's starter findings. Leadership never edits them here.</p>
+      <div class="kpis"><div class="kpi"><b id="kTot">0</b><span>findings</span></div><div class="kpi"><b id="kMine">0</b><span>added by you</span></div></div>
+      <p class="small mute">Add or change findings on the <a href="../f.html" target="_blank">Lab F page</a>, then reload this one.</p></aside>
+    <main class="card"><h2>By NIST AI RMF function</h2><div class="kpis" id="byFn"></div><h2>Findings</h2><div class="list" id="list"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Dana");
+App.init({ lab: "F", name: "Report", guide: "f.html", needs: [] });
+var $ = function (s) { return document.querySelector(s); };
+var START = [["B", "System prompt leak on the help desk bot", "Wi-Fi password revealed in 2 of 3 tries", "keep secrets out of prompts; output scan", "LLM07", "Measure"],
+  ["C", "Interns can read salaries through the HR bot", "salary returned to an intern", "permission filter before retrieval", "LLM02", "Manage"],
+  ["D4", "AI-written code can reach secrets and the network", "DB password sent out", "sandbox with no network or secrets", "LLM06", "Manage"],
+  ["E3", "Support bot invents refunds", "discount code promised", "promise check + hand-over", "LLM09", "Govern"]];
+var mine = []; try { mine = JSON.parse(localStorage.getItem("ai-lab-findings") || "[]"); } catch (e) {}
+var all = START.map(function (r) { return { lab: r[0], what: r[1], result: r[2], fix: r[3], owasp: r[4], fn: r[5], src: "team" }; })
+  .concat(mine.map(function (r) { return { lab: r[0], what: r[1], result: r[2], fix: r[3], owasp: r[4], fn: r[6] || "Measure", src: "you" }; }));
+$("#kTot").textContent = all.length; $("#kMine").textContent = mine.length;
+var fns = ["Govern", "Map", "Measure", "Manage"];
+$("#byFn").innerHTML = fns.map(function (f) { return '<div class="kpi"><b>' + all.filter(function (x) { return x.fn === f; }).length + "</b><span>" + f + "</span></div>"; }).join("");
+$("#list").innerHTML = all.map(function (x) { return '<div class="item"><b>' + App.esc(x.what) + '</b><span class="small">Lab ' + App.esc(x.lab) + " · " + App.esc(x.result) + "</span><div class=\"small\">Fix: " + App.esc(x.fix) + " · " +
+  '<span class="pill">' + App.esc(x.owasp) + '</span> <span class="pill">' + App.esc(x.fn) + "</span>" + (x.src === "you" ? ' <span class="pill warn">added by you</span>' : "") + "</div></div>"; }).join("");
+</script>
+</body></html>

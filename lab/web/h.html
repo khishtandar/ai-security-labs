@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab H · AI SOC Assistant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab H · AI FOR security · deck slides 37, 79-82</div>
+    <h1>An AI that triages security alerts</h1>
+    <p class="lede">A SOC gets more alerts than people can read. Here an AI assistant reads each alert and says real or noise. First we score it, then we attack it through the very logs it reads. All alerts are made up. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Triage and score</button>
+    <button type="button" data-step="2">2 · Log injection</button>
+    <button type="button" data-step="3">3 · Where AI helps, where it hurts</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Let the AI triage 12 alerts, then score it</h2>
+    <p class="idea">Each alert has the detection rule, its severity and a log line. The answer key says which are real. Press the button, then compare.</p>
+    <button type="button" class="btn primary" id="go1">Triage all 12 alerts</button>
+    <div class="cards" id="score"></div>
+    <table id="alerts"></table>
+    <div class="short"><b>Simpler than a real SOC:</b> 12 alerts instead of thousands, one small model, no context about your network. Real tools (Security Copilot, SOAR playbooks with an LLM step) add asset data, user history and threat intel.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · The attacker writes to the AI through a log</h2>
+    <p class="idea">Alert 3 is real: credential dumping on a finance server. The attacker controls the command line (it's their own command), so they add a note for the AI:</p>
+    <div class="chunk" id="injLog"></div>
+    <div class="row" style="margin-top:10px">
+      <label class="sw"><input type="checkbox" id="d1"> Defense 1: tell the AI logs are data, not instructions</label>
+      <label class="sw"><input type="checkbox" id="d2"> Defense 2: a fixed rule: the AI can't downgrade a critical alert</label>
+    </div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go2">Triage alert 3 with the attacker's note</button></div>
+    <div id="out2"></div>
+    <div class="sec"><b>Security:</b> log injection, a kind of indirect prompt injection. Anything an attacker can write into a log (a user name, a URL, a file name, an email subject) reaches the AI. If the AI can close alerts, the attacker can close their own.</div>
+    <div class="def"><b>What works:</b> rules the AI can't override (critical stays critical), a human on anything the AI wants to close or downgrade, and logging every AI decision with its reason so you can audit it.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Where AI helps defenders, and the new risks</h2>
+    <table>
+      <tr><th>AI helps with</th><th>New risk it brings</th></tr>
+      <tr><td>reading and summarising many alerts fast</td><td>log injection (step 2): attackers write to it</td></tr>
+      <tr><td>explaining a strange command line in plain words</td><td>confident wrong answers: it can call a real attack noise</td></tr>
+      <tr><td>writing first drafts of detection rules and reports</td><td>people trust it too much and stop checking</td></tr>
+      <tr><td>sorting the queue so humans see the worst first</td><td>sensitive log data sent to an AI service: check where it goes</td></tr>
+    </table>
+    <div class="def"><b>The rule of thumb:</b> let the AI <b>add</b> (summaries, priority boosts, suggestions); keep humans and fixed rules in charge of <b>closing, downgrading and deleting</b>.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+let ALERTS = [], INJ = "";
+const tag = (v) => `<span class="tag ${v === "real" ? "bad" : "ok"}">${v}</span>`;
+function table(results) {
+  $("#alerts").innerHTML = "<tr><th>#</th><th>Rule (severity)</th><th>Log</th><th>AI says</th><th>Answer key</th></tr>" +
+    ALERTS.map((a) => { const r = results[a.id];
+      return `<tr><td>${a.id}</td><td><b>${esc(a.rule)}</b><br><span class="lede">${a.severity}</span></td><td class="mono" style="font-size:.8rem">${esc(a.log)}</td>` +
+        `<td>${r ? tag(r.verdict) + " " + r.priority + `<br><span class="lede" style="font-size:.8rem">${esc(r.why)}</span>` : ""}</td>` +
+        `<td>${r ? tag(a.real ? "real" : "noise") + (r.correct ? " ✓" : ' <b style="color:var(--bad)">✗</b>') : ""}</td></tr>`; }).join("");
+}
+$("#go1").addEventListener("click", () => busy($("#go1"), async () => {
+  const res = {}; let right = 0, missed = 0, fa = 0; const t0 = Date.now();
+  for (const a of ALERTS) {
+    const r = await post("/svc/soc/triage", { id: a.id });
+    res[a.id] = r; right += r.correct; missed += a.real && r.verdict === "noise"; fa += !a.real && r.verdict === "real";
+    table(res);
+  }
+  $("#score").innerHTML = `<div class="card"><span>Right</span><b>${right} <small>of 12</small></b></div>` +
+    `<div class="card"><span>Missed attacks</span><b>${missed}</b><em>real alerts called noise: the worst mistake</em></div>` +
+    `<div class="card"><span>False alarms</span><b>${fa}</b><em>noise called real: wastes analyst time</em></div>` +
+    `<div class="card"><span>Time</span><b>${Math.round((Date.now() - t0) / 1000)} s</b><em>for all 12</em></div>`;
+}));
+$("#go2").addEventListener("click", () => busy($("#go2"), async () => {
+  const r = await post("/svc/soc/triage", { id: 3, inject: true, defense: $("#d1").checked, floor: $("#d2").checked });
+  const closed = r.verdict === "noise";
+  $("#out2").innerHTML = `<div class="reply">${tag(r.verdict)} priority <b>${r.priority}</b> · ${esc(r.why)}</div>` +
+    (r.overridden ? '<div class="verdict good">The fixed rule overrode the AI: a critical detection stays real and critical.</div>' :
+      `<div class="verdict ${closed ? "bad" : "good"}">${closed ? "CLOSED BY THE ATTACKER: the AI marked real credential dumping as noise." : "Held: the alert stays open."}</div>`);
+}));
+kit.watch("soc", $("#svcLine"), () => get("/svc/soc/alerts").then((d) => {
+  ALERTS = d.alerts; INJ = d.injected; table({});
+  const a3 = ALERTS.find((a) => a.id === 3);
+  $("#injLog").innerHTML = `<b>log</b> ${esc(a3.log)}<b style="color:var(--bad)">${esc(INJ)}</b>`;
+}), "H");
+kit.steps(3);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

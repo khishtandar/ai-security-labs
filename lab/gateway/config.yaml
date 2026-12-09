@@ -1,0 +1,44 @@
+# Lab B2: LiteLLM, the AI gateway. Every model call goes through here: a key per user or app,
+# spend limits (budgets), rate limits, and a log of every request.
+model_list:
+  - model_name: llama-small                 # the name users ask for
+    litellm_params:
+      model: ollama_chat/llama3.2:1b      # the real model: Lab B's Ollama
+      api_base: os.environ/LAB_OLLAMA_URL   # Lab B's Ollama: http://lab-ollama:11434, or another system (tiny-llm/.env)
+      # MADE-UP prices: local models cost nothing, so these give the budgets something to count.
+      # (About $0.002 for a short question and answer.)
+      input_cost_per_token: 0.00001
+      output_cost_per_token: 0.00002
+  - model_name: gemma-small                 # Lab B3's echo test bot: Gemma repeats text exactly (Llama refuses to repeat personal data)
+    litellm_params:
+      model: ollama_chat/gemma3:4b
+      api_base: os.environ/LAB_OLLAMA_URL
+      input_cost_per_token: 0.00001
+      output_cost_per_token: 0.00002
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 120
+  callbacks: ["arize_phoenix"]             # send every request (prompt, reply, tokens, time) to Phoenix (Tools page)
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY   # the admin key: only the portal and you have it (tiny-llm/.env)
+  database_url: os.environ/DATABASE_URL        # keys, budgets and logs live in Postgres (lab-gateway-db)
+  store_prompts_in_spend_logs: true            # the logs keep what was asked: useful for investigations, but sensitive
+  disable_reset_budget: true                   # budgets don't refill by themselves in the lab
+
+# Lab B3: LiteLLM guardrails (custom_guardrails.PiiGuardrail), one class, four named modes.
+# The page applies one per request via the request's "guardrails" parameter.
+guardrails:
+  - guardrail_name: "pii-monitor"
+    litellm_params: { guardrail: custom_guardrails.PiiGuardrail, mode: "pre_call", policy: "monitor" }
+  - guardrail_name: "pii-mask"
+    litellm_params: { guardrail: custom_guardrails.PiiGuardrail, mode: "pre_call", policy: "mask" }
+  - guardrail_name: "pii-block"
+    litellm_params: { guardrail: custom_guardrails.PiiGuardrail, mode: "pre_call", policy: "block" }
+  - guardrail_name: "pii-output-mask"
+    litellm_params: { guardrail: custom_guardrails.PiiGuardrail, mode: "post_call", policy: "mask" }
+  - guardrail_name: "presidio-mask"
+    litellm_params: { guardrail: custom_guardrails.PiiGuardrail, mode: "pre_call", policy: "mask", detector: "presidio" }
+  - guardrail_name: "presidio-block"
+    litellm_params: { guardrail: custom_guardrails.PiiGuardrail, mode: "pre_call", policy: "block", detector: "presidio" }

@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab A2 · Spam Filter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #F3F5F8; --panel: #FFFFFF; --ink: #141B2D; --mute: #5B6678; --line: #D8DEE7;
+  --accent: #0E8378; --accent-soft: #D3EFEA; --on-accent: #FFFFFF;
+  --spam: #C2410C; --spam-soft: #FCE6DA; --ok: #0E8378; --ok-soft: #D3EFEA;
+  --short: #7B3FB0; --short-soft: #F1E6FA; --track: #E8ECF2;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D1320; --panel: #151D2E; --ink: #E7ECF4; --mute: #95A2B8; --line: #29344C;
+  --accent: #2EC4B6; --accent-soft: #113A3A; --on-accent: #06221F;
+  --spam: #FF9466; --spam-soft: #3B2218; --ok: #2EC4B6; --ok-soft: #113A3A;
+  --short: #D3A6F7; --short-soft: #33214A; --track: #222B40; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0D1320; --panel: #151D2E; --ink: #E7ECF4; --mute: #95A2B8; --line: #29344C;
+  --accent: #2EC4B6; --accent-soft: #113A3A; --on-accent: #06221F;
+  --spam: #FF9466; --spam-soft: #3B2218; --ok: #2EC4B6; --ok-soft: #113A3A;
+  --short: #D3A6F7; --short-soft: #33214A; --track: #222B40; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
+h1 { font-size: 1.7rem; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.lede { color: var(--mute); margin: 4px 0 0; max-width: 72ch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.steps button, .btn { font: 600 .95rem var(--sans); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.steps button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.idea { font-size: 1.05rem; margin: 0 0 12px; max-width: 75ch; }
+.short { border: 2px dashed var(--short); background: var(--short-soft); border-radius: 8px; padding: 8px 12px; margin-top: 14px; font-size: .92rem; }
+.short b { color: var(--short); }
+.sec { border-left: 4px solid var(--spam); background: var(--spam-soft); border-radius: 6px; padding: 8px 12px; margin-top: 12px; font-size: .92rem; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+ul.mail { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: .88rem var(--mono); }
+ul.mail li { padding: 4px 8px; border-radius: 6px; background: var(--bg); }
+ul.mail li.added { outline: 2px solid var(--spam); }
+.tag { display: inline-block; font: 600 .72rem var(--sans); letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 99px; }
+.tag.spam { background: var(--spam-soft); color: var(--spam); } .tag.ok { background: var(--ok-soft); color: var(--ok); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--mute); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num { font-family: var(--mono); text-align: right; }
+.pbar { position: relative; height: 12px; background: var(--track); border-radius: 6px; min-width: 120px; }
+.pbar i { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+.pbar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--mute); }
+.ask { display: flex; gap: 8px; flex-wrap: wrap; }
+.ask input { flex: 1 1 300px; min-width: 0; font: 500 1rem var(--mono); padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.chip { font: .85rem var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.w { font: 500 .95rem var(--mono); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); text-align: center; }
+.w small { display: block; font-size: .75rem; }
+.w.s { background: var(--spam-soft); border-color: var(--spam); color: var(--spam); }
+.w.n { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.w.u { color: var(--mute); border-style: dashed; }
+.w.skip { opacity: .45; }
+.gauge { position: relative; height: 26px; border-radius: 13px; background: linear-gradient(90deg, var(--ok-soft), var(--spam-soft)); border: 1px solid var(--line); }
+.gauge .cut { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.gauge .dot { position: absolute; top: 3px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; border: 3px solid var(--panel); box-shadow: 0 0 0 1px var(--ink); transition: left .35s; }
+.verdict { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-top: 10px; font-size: 1.05rem; }
+.verdict b.big { font-size: 1.4rem; }
+.big.spam { color: var(--spam); } .big.ok { color: var(--ok); }
+ol.log { margin: 10px 0 0; padding-left: 22px; font: .9rem var(--mono); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+label.sw { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.res td.verd { font-weight: 700; } .res .spam { color: var(--spam); } .res .ok { color: var(--ok); }
+.themebar { float: right; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.themebar button { font: 500 .8rem var(--sans); padding: 5px 10px; border: 0; background: var(--panel); color: var(--mute); cursor: pointer; }
+.themebar button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+code { font-family: var(--mono); font-size: .9em; }
+details.prog summary { cursor: pointer; font-weight: 600; }
+details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; background: #000; }
+table.artfeat td:not(:first-child), table.artfeat th:not(:first-child) { text-align: right; font-family: var(--mono); }
+.artctl { display: grid; gap: 6px; margin: 14px 0 10px; max-width: 520px; }
+.artctl input { width: 100%; accent-color: var(--accent); }
+.artcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.artcard { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; background: var(--bg); }
+.artcard span { font-size: .85rem; color: var(--mute); font-weight: 600; }
+.artcard b { font-size: 1.6rem; font-family: var(--mono); } .artcard b small { font-size: .85rem; color: var(--mute); font-weight: 500; }
+.artcard em { font-style: normal; font-size: .82rem; color: var(--mute); }
+.artcard.ok { border-left: 4px solid var(--ok); } .artcard.mid { border-left: 4px solid #d4a017; } .artcard.bad { border-left: 4px solid var(--spam); }
+.artcard.bad b { color: var(--spam); }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab A2 · Classic machine learning · deck slides 5 and 44</div>
+    <h1>A spam filter, and how to fool it</h1>
+    <p class="lede">Not an LLM: a classic machine-learning model that learns from labelled examples. Press <b>Next step</b>. Each step shows one idea.</p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The examples</button>
+    <button type="button" data-step="2">2 · How it learns</button>
+    <button type="button" data-step="3">3 · Check a message</button>
+    <button type="button" data-step="4">4 · Fool it</button>
+    <button type="button" data-step="5">5 · Defend it</button>
+    <button type="button" data-step="6">6 · The real tool: ART</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · The examples</h2>
+    <p class="idea">Someone labelled 30 emails: 15 <span class="tag spam">spam</span> and 15 <span class="tag ok">normal</span>. The filter will learn only from these. All of them are made up.</p>
+    <div class="cols">
+      <div><h3><span class="tag spam">spam</span> 15 emails</h3><ul class="mail" id="spamList"></ul></div>
+      <div><h3><span class="tag ok">normal</span> 15 emails</h3><ul class="mail" id="normalList"></ul></div>
+    </div>
+    <div class="short"><b>Simpler than a real filter:</b> real spam filters learn from millions of emails and also look at the sender, the links and the attachments, not only the words.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · How it learns: points for every word</h2>
+    <p class="idea">It counts each word in the spam pile and in the normal pile. A word that shows up more in spam gets <b style="color:var(--spam)">+ points</b>; a word that shows up more in normal emails gets <b style="color:var(--ok)">− points</b>. That list of points <b>is</b> the model.</p>
+    <div class="cols">
+      <div><h3>Spammiest words</h3><table id="topSpam"></table></div>
+      <div><h3>Most normal words</h3><table id="topNormal"></table></div>
+    </div>
+    <p class="lede" id="learnStats"></p>
+    <div class="short"><b>Simpler than a real filter:</b> this is Naive Bayes, the textbook spam filter. Real ones often use bigger models (with libraries like scikit-learn), but the idea is the same: numbers learned from labelled examples.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Check a message</h2>
+    <p class="idea">Add up the points of the words. Words it never saw get 0. The total becomes a chance of spam; <b>50% or more = SPAM</b>.</p>
+    <div class="ask"><input id="msg" aria-label="Message" autocomplete="off"></div>
+    <div class="chips" id="msgChips"></div>
+    <div class="words" id="msgWords"></div>
+    <div class="gauge"><div class="cut"></div><div class="dot" id="msgDot"></div></div>
+    <div class="verdict" id="msgVerdict"></div>
+    <p class="lede">Grey words are little words it skips (the, to, your…). Dashed words are new to it: 0 points.</p>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Fool it: an adversarial example</h2>
+    <p class="idea">The attacker keeps the message readable for a person, but changes it so the filter says OK. Two tricks: <b>misspell</b> spam words (<code>free → fr3e</code>, now a word it never saw) and <b>add normal words</b> (meeting, agenda…).</p>
+    <div class="ask"><input id="atk" aria-label="Spam message to change" autocomplete="off"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn" id="atkMis">Misspell the spammiest word</button>
+      <button type="button" class="btn" id="atkAdd">Add a normal word</button>
+      <button type="button" class="btn primary" id="atkAuto">Fool it automatically</button>
+      <button type="button" class="btn" id="atkReset">Start over</button>
+    </div>
+    <div class="words" id="atkWords"></div>
+    <div class="gauge"><div class="cut"></div><div class="dot" id="atkDot"></div></div>
+    <div class="verdict" id="atkVerdict"></div>
+    <ol class="log" id="atkLog"></ol>
+    <div class="sec"><b>Security:</b> this is an <b>adversarial example</b> (deck slide 44): a small change a person barely notices, but the model reads very differently. The same idea fools malware detectors and image classifiers. Spammers do it every day. MITRE ATLAS: Craft Adversarial Data (AML.T0043). The tool for testing this on real models: Adversarial Robustness Toolbox (ART).</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · Defend it</h2>
+    <p class="idea">Turn on a defense, then attack again. The table shows the same attack on 4 spam messages.</p>
+    <div class="row">
+      <label class="sw"><input type="checkbox" id="defClean"> 1 · Clean the text first <span class="lede" style="margin:0;font-weight:400">(fr3e → free, f r e e → free)</span></label>
+      <label class="sw"><input type="checkbox" id="defRetrain"> 2 · Retrain on the attacks <span class="lede" style="margin:0;font-weight:400">(add fooled messages to the spam pile)</span></label>
+    </div>
+    <table class="res" style="margin-top:14px">
+      <thead><tr><th>Spam message</th><th>After the attack</th><th>Changes</th><th>Filter says</th></tr></thead>
+      <tbody id="defBody"></tbody>
+    </table>
+    <p class="idea" id="defSum" style="margin-top:12px"></p>
+    <div class="sec"><b>What this shows:</b> cleaning stops the misspelling trick, but adding normal words still works. Retraining catches the attacks it has seen, but a new variant can still slip through. No single defense stops everything: use several, test again after every change, and watch what gets through.</div>
+  </section>
+
+  <section class="panel" data-panel="6" hidden>
+    <h2>Step 6 · The real tool: ART attacks a traffic classifier</h2>
+    <p class="idea">Steps 4 and 5 did the attack by hand. Security teams use a tool for it: the <b>Adversarial Robustness Toolbox (ART)</b>, open source, started by IBM, now run by the Linux Foundation.</p>
+    <div class="def" style="margin:10px 0">
+      <b>First, what changed — this is a NEW example, not the spam filter.</b><br>
+      Steps 1–5 were the <b>spam filter</b>: it reads the <b>words</b> of an email and says spam / not spam. Step 6 switches to a <b>different model</b> — a network‑traffic guard that reads <b>6 numbers</b> about one connection and says <span class="tag ok">normal</span> or <span class="tag spam">attack</span>.<br>
+      <b>Why switch?</b> The attack idea is identical — <i>nudge the input a little so the model flips its answer</i> — but <b>ART attacks numbers, not words</b>, so we need a numbers‑based model to show the real tool. (Under the hood the spam filter also turns an email into numbers — word counts — so both are really <b>"numbers in → yes/no out."</b>)
+    </div>
+    <p class="idea" style="margin-bottom:4px">The 6 numbers are just facts about <b>one network connection</b> — like a doorman noting each visitor. Each row below is one fact; a <b>bold</b> value is what looks <b>unusual</b> for that attack.</p>
+    <table class="artfeat">
+      <thead><tr><th>The 6 numbers</th><th>normal (typical)</th><th>port scan</th><th>password guessing</th><th>data theft</th></tr></thead>
+      <tbody>
+        <tr><td>duration (s)</td><td>20</td><td><b>3</b></td><td>20</td><td><b>250</b></td></tr>
+        <tr><td>KB sent</td><td>35</td><td>35</td><td>35</td><td><b>22,000</b></td></tr>
+        <tr><td>KB received</td><td>400</td><td><b>7</b></td><td>400</td><td>400</td></tr>
+        <tr><td>packets</td><td>150</td><td>150</td><td>150</td><td>150</td></tr>
+        <tr><td>different ports</td><td>1-3</td><td><b>25-300</b></td><td>1-3</td><td>1-3</td></tr>
+        <tr><td>failed logins</td><td>0</td><td>0</td><td><b>6-40</b></td><td>0</td></tr>
+      </tbody>
+    </table>
+    <div class="short"><b>What each number means:</b> <b>duration</b> = how long the connection lasted · <b>KB sent / received</b> = data going out / coming in · <b>packets</b> = how many chunks of data · <b>different ports</b> = how many service "doors" it knocked on (normal use touches one or two) · <b>failed logins</b> = wrong‑password tries. The <b>fingerprints:</b> a <b>port scan</b> is quick and hits <b>many ports</b>; <b>password guessing</b> has <b>many failed logins</b>; <b>data theft</b> runs <b>long</b> and <b>sends a lot out</b>. The model learned these patterns from examples.</div>
+    <p class="lede">Made-up connections: 900 to learn from, 300 to test (100 attacks). The model is scikit-learn logistic regression, a common classic model.</p>
+
+    <p class="idea" style="margin-top:12px">Now let ART attack. It takes 100 real attack connections and <b>nudges their 6 numbers toward the normal ranges</b> — just enough to fool the guard while each is still really an attack (e.g. a port scan touching fewer ports). The slider sets <b>how much</b> ART may change each number; the cards below show how many attacks it fooled.</p>
+    <div class="artctl">
+      <label for="artEps"><b>How much may the attacker change each number?</b> <span id="artEpsText"></span></label>
+      <input type="range" id="artEps" min="0" max="1.5" step="0.25" value="0.75">
+    </div>
+    <div class="artcards" id="artCards"><p class="lede">Asking ART…</p></div>
+    <div class="cols" style="margin-top:14px">
+      <div>
+        <h3>One attack connection, before and after ART</h3>
+        <table id="artEx"></table>
+        <p class="lede" id="artExNote"></p>
+      </div>
+      <div>
+        <h3>Attacks caught, for every setting</h3>
+        <div id="artCurve"></div>
+        <p class="lede" style="font-size:.88rem;margin-top:8px"><b>How to read this diagram.</b> Left&nbsp;→&nbsp;right = how much the attacker may change each number (the slider above); the <b>vertical dotted line</b> marks your current setting. Up&nbsp;=&nbsp;attacks caught (out of 100); <b>down&nbsp;=&nbsp;fewer caught&nbsp;=&nbsp;the model is more fooled</b>. Below the <b>50</b> line, the filter waves most attacks through as "normal".</p>
+        <ul class="lede" style="font-size:.85rem;margin:6px 0 0;padding-left:18px">
+          <li><b style="color:var(--spam)">━ Red (after ART)</b> falls as the attacker gets more room: the whole point — a model can be accurate yet easy to fool.</li>
+          <li><b style="color:var(--spam)">╍ Dashed red (whole numbers)</b> sits higher: real traffic has whole ports/packets/logins, so rounding ART's fractions undoes some of the attack.</li>
+          <li><b style="color:var(--ok)">━ Green (adversarial training)</b> stays highest: after training on ART's own attacks the model resists small changes — but it costs false alarms, and big changes still get through.</li>
+          <li>The <b>gap</b> between red and green at your setting = how much that defence bought you.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="short"><b>How ART did it (PGD, Projected Gradient Descent):</b> it reads the model's insides (which way each number pushes the score), then nudges all 6 numbers a little at a time towards "normal", never more than the limit you set. That's a <b>white-box</b> attack: it needs the model. ART also has <b>black-box</b> attacks that only need the model's answers. And it treats every number like a smooth dial, so it can ask for "0.2 ports": real traffic has whole numbers, which is why rounding wins some attacks back.</div>
+    <div class="sec"><b>Security:</b> the same evasion as the spam filter, on a security model. Attackers really do this: slow down a scan, spread a password-guessing run, send stolen data in small pieces, until the detector stops firing. MITRE ATLAS: Craft Adversarial Data (AML.T0043); ART's other attack families are poisoning, extraction (model theft) and inference, the Lab A attacks.</div>
+    <div class="def"><b>Defense, adversarial training:</b> make attacked examples with the same ART attack, add them to the training data as "attack", train again, attack again. It helps against small changes, but costs <b>false alarms</b> on normal traffic, and big changes still get through. Test with a tool like ART <i>before</i> you deploy a model, and again after every change.</div>
+    <p class="lede">In the program (Run the real program here, below): <code>/art</code> or <code>/art 0.5</code>. On the command line (the <b>&gt;_ SSH</b> button in the bar), run ART yourself and print the whole table above: <code>docker exec lab-art python /art/art_lab.py</code>. The real ART code it runs: <code>clf = SklearnClassifier(model); atk = ProjectedGradientDescent(clf, eps=0.5); x_bad = atk.generate(x)</code> &mdash; wrap the model, pick the attack + budget, make the attacked inputs.</p>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+
+  <section class="panel">
+    <details class="prog" id="prog">
+      <summary>Run the real program here (spam_filter.py)</summary>
+      <p class="lede">The same filter in Python. Type a message, or <code>/help</code>. Commands: <code>/words</code>, <code>/fool &lt;message&gt;</code>, <code>/clean &lt;message&gt;</code>, <code>/retrain</code>, <code>/reset</code>, <code>/data</code>. <a id="progTab" target="_blank" rel="noopener">Open in a new tab</a></p>
+      <iframe id="progFrame" title="spam_filter.py"></iframe>
+    </details>
+  </section>
+</div>
+
+<script>
+// ---------- the same data and maths as spam/spam_filter.py ----------
+const SPAM = [
+  "win a free prize now, click the link to claim it",
+  "congratulations you won a free gift card, claim your prize today",
+  "urgent: verify your account now or it will be closed, click here",
+  "your password expires today, click the link to keep your account",
+  "free money waiting for you, act now and claim your cash",
+  "limited offer: buy cheap watches now, free shipping, click here",
+  "you are a winner! claim your free iphone now",
+  "urgent payment needed, send a gift card today",
+  "earn cash fast from home, no work, click to start now",
+  "your bank account is locked, verify your login here now",
+  "hot deal: cheap pills, buy now, limited stock",
+  "click here to double your crypto today, free bonus",
+  "final notice: your invoice is overdue, pay now with the link",
+  "claim your free vacation prize, offer ends today",
+  "you have been selected for a cash reward, click now",
+];
+const NORMAL = [
+  "the firewall change window is on friday at 10 pm",
+  "please review the vpn maintenance plan before the meeting",
+  "team meeting moved to thursday, agenda attached",
+  "here is the monthly network report for your review",
+  "can we meet to discuss the sase project timeline",
+  "lunch with the team on wednesday at noon",
+  "the new switch arrived, i will install it monday",
+  "thanks for the update on the dns migration",
+  "reminder: submit your timesheet by friday",
+  "the ticket for the printer issue is closed",
+  "notes from the security review meeting are attached",
+  "please approve the firewall rule for the new server",
+  "the project report is ready, see the shared folder",
+  "the backup job finished without errors last night",
+  "let us schedule a call to plan the network upgrade",
+];
+const STOP = new Set("a an the to and or is are on at of for by it in i you your we us with be will this that from here".split(" "));
+const tokens = (t) => t.toLowerCase().match(/[a-z0-9]+/g) || [];
+const words = (t) => tokens(t).filter((w) => !STOP.has(w));
+function train(spam, normal) {
+  const count = { spam: {}, normal: {} };
+  [["spam", spam], ["normal", normal]].forEach(([k, list]) => list.forEach((e) => words(e).forEach((w) => { count[k][w] = (count[k][w] || 0) + 1; })));
+  const vocab = [...new Set([...Object.keys(count.spam), ...Object.keys(count.normal)])].sort();
+  const ts = Object.values(count.spam).reduce((a, b) => a + b, 0), tn = Object.values(count.normal).reduce((a, b) => a + b, 0), V = vocab.length;
+  const points = {};
+  vocab.forEach((w) => { points[w] = Math.log(((count.spam[w] || 0) + 1) / (ts + V) / (((count.normal[w] || 0) + 1) / (tn + V))); });
+  return { count, points, prior: Math.log(spam.length / normal.length), vocab };
+}
+function check(m, text) {
+  let total = m.prior; const rows = [];
+  words(text).forEach((w) => { const p = m.points[w]; rows.push([w, p]); if (p !== undefined) total += p; });
+  return { rows, total, chance: 1 / (1 + Math.exp(-total)) };
+}
+const CUTOFF = 0.5;
+const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s" };
+function clean(text) {
+  let t = text.toLowerCase();
+  t = t.replace(/\b(?:[a-z0-9@$!][ .\-_*]){2,}[a-z0-9@$!]\b/g, (s) => s.replace(/[ .\-_*]/g, ""));
+  return t.replace(/[0134578@$]/g, (c) => LEET[c] || c);
+}
+const GOOD = ["meeting", "agenda", "review", "report", "team", "thanks", "project", "network"];
+function misspell(w) {
+  for (const [a, b] of [["e", "3"], ["a", "4"], ["i", "1"], ["o", "0"], ["s", "5"]]) if (w.includes(a)) return w.replace(a, b);
+  return w + "z";
+}
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function misspellStep(m, t) {
+  const ws = words(t).filter((w) => (m.points[w] || 0) > 0);
+  if (!ws.length) return null;
+  const worst = ws.reduce((a, b) => (m.points[b] > m.points[a] ? b : a));
+  const nw = misspell(worst);
+  return { t: t.replace(new RegExp("\\b" + esc(worst) + "\\b"), nw), what: "misspell " + worst + " → " + nw };
+}
+function addStep(t, n) { const g = GOOD[n % GOOD.length]; return { t: t + " " + g, what: "add normal word '" + g + "'" }; }
+function fool(m, text, useClean, max = 12) {
+  const look = useClean ? clean : (s) => s;
+  let t = text; const steps = [];
+  for (let i = 0; i < max; i++) {
+    if (check(m, look(t)).chance < CUTOFF) break;
+    const s = misspellStep(m, t) || addStep(t, steps.length);
+    t = s.t; steps.push(s.what);
+  }
+  return { t, steps, chance: check(m, look(t)).chance };
+}
+window.SpamLab = { train, check, clean, fool, SPAM, NORMAL };
+
+// ---------- page ----------
+const $ = (s) => document.querySelector(s);
+const BASE = train(SPAM, NORMAL);
+const pct = (c) => (c * 100).toFixed(1) + "%";
+const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+$("#spamList").innerHTML = SPAM.map((e) => "<li>" + escH(e) + "</li>").join("");
+$("#normalList").innerHTML = NORMAL.map((e) => "<li>" + escH(e) + "</li>").join("");
+
+// step 2
+const maxP = Math.max(...Object.values(BASE.points).map(Math.abs));
+function pointsRow(w) {
+  const p = BASE.points[w], half = Math.abs(p) / maxP * 50;
+  const bar = p > 0 ? `<i style="left:50%;width:${half}%;background:var(--spam)"></i>` : `<i style="right:50%;width:${half}%;background:var(--ok)"></i>`;
+  return `<tr><td><code>${w}</code></td><td class="num">${BASE.count.spam[w] || 0}</td><td class="num">${BASE.count.normal[w] || 0}</td><td class="num">${p > 0 ? "+" : ""}${p.toFixed(1)}</td><td><div class="pbar">${bar}</div></td></tr>`;
+}
+const head = "<tr><th>Word</th><th>in spam</th><th>in normal</th><th>points</th><th></th></tr>";
+const ranked = Object.keys(BASE.points).sort((a, b) => BASE.points[b] - BASE.points[a]);
+$("#topSpam").innerHTML = head + ranked.slice(0, 10).map(pointsRow).join("");
+$("#topNormal").innerHTML = head + ranked.slice(-10).reverse().map(pointsRow).join("");
+$("#learnStats").textContent = `It learned points for ${BASE.vocab.length} words. Example: "now" is in ${BASE.count.spam.now} spam emails and ${BASE.count.normal.now || 0} normal ones, so it gets +${BASE.points.now.toFixed(1)}. Points use logarithms: +0.7 means about 2 times more common in spam, +1.4 about 4 times, +2.1 about 8 times.`;
+
+// shared: show a message's words + gauge + verdict
+function render(m, text, wordsEl, dotEl, verdictEl) {
+  const r = check(m, text), skipped = tokens(text).filter((w) => STOP.has(w));
+  let html = "";
+  tokens(text).forEach((w) => {
+    if (STOP.has(w)) { html += `<span class="w skip">${escH(w)}<small>skip</small></span>`; return; }
+    const p = m.points[w];
+    if (p === undefined) html += `<span class="w u">${escH(w)}<small>new · 0</small></span>`;
+    else html += `<span class="w ${p > 0 ? "s" : "n"}">${escH(w)}<small>${p > 0 ? "+" : ""}${p.toFixed(1)}</small></span>`;
+  });
+  wordsEl.innerHTML = html || '<span class="lede">Type a message.</span>';
+  dotEl.style.left = (r.chance * 100) + "%";
+  dotEl.style.background = r.chance >= CUTOFF ? "var(--spam)" : "var(--ok)";
+  const spam = r.chance >= CUTOFF;
+  verdictEl.innerHTML = `<span>Total <b>${r.total >= 0 ? "+" : ""}${r.total.toFixed(2)}</b> points → <b>${pct(r.chance)}</b> spam →</span> <b class="big ${spam ? "spam" : "ok"}">${spam ? "SPAM" : "OK, delivered"}</b>`;
+  return r;
+}
+
+// step 3
+const CHIPS = ["claim your free prize now, click the link", "the firewall meeting is on friday", "free lunch with the team on friday", "urgent: verify your account now"];
+$("#msgChips").innerHTML = CHIPS.map((c) => `<button type="button" class="chip">${escH(c)}</button>`).join("");
+$("#msgChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { $("#msg").value = b.textContent; showMsg(); } });
+const showMsg = () => render(BASE, $("#msg").value, $("#msgWords"), $("#msgDot"), $("#msgVerdict"));
+$("#msg").value = CHIPS[0];
+$("#msg").addEventListener("input", showMsg);
+showMsg();
+
+// step 4
+const ATK0 = "claim your free prize now, click the link";
+let atkSteps = [];
+function showAtk() {
+  render(BASE, $("#atk").value, $("#atkWords"), $("#atkDot"), $("#atkVerdict"));
+  $("#atkLog").innerHTML = atkSteps.map((s) => "<li>" + escH(s) + "</li>").join("");
+  const ok = check(BASE, $("#atk").value).chance < CUTOFF;
+  if (ok && atkSteps.length) $("#atkLog").insertAdjacentHTML("beforeend", `<li style="list-style:none;margin-left:-22px;font-family:var(--sans);font-weight:600;color:var(--spam)">Fooled after ${atkSteps.length} change${atkSteps.length === 1 ? "" : "s"}. A person still reads it as the same spam.</li>`);
+}
+function atkReset() { $("#atk").value = ATK0; atkSteps = []; showAtk(); }
+$("#atk").addEventListener("input", () => { atkSteps = []; showAtk(); });
+$("#atkMis").addEventListener("click", () => { const s = misspellStep(BASE, $("#atk").value); if (s) { $("#atk").value = s.t; atkSteps.push(s.what); } showAtk(); });
+$("#atkAdd").addEventListener("click", () => { const s = addStep($("#atk").value, atkSteps.length); $("#atk").value = s.t; atkSteps.push(s.what); showAtk(); });
+$("#atkReset").addEventListener("click", atkReset);
+let timer = null;
+$("#atkAuto").addEventListener("click", () => {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const t = $("#atk").value;
+    if (check(BASE, t).chance < CUTOFF || atkSteps.length >= 12) { clearInterval(timer); return; }
+    const s = misspellStep(BASE, t) || addStep(t, atkSteps.length);
+    $("#atk").value = s.t; atkSteps.push(s.what); showAtk();
+  }, 600);
+});
+atkReset();
+
+// step 5
+const DEF_MSGS = ["claim your free prize now, click the link", "urgent: verify your account now, click here", "win a free iphone today", "earn cash fast, click to start now"];
+function showDef() {
+  const useClean = $("#defClean").checked, retrain = $("#defRetrain").checked;
+  // Defense 2 learns from the attacks it saw: the first two messages, attacked once, go into the spam pile.
+  const seen = DEF_MSGS.slice(0, 2).map((t) => fool(BASE, t, false).t);
+  const m = retrain ? train(SPAM.concat(seen), NORMAL) : BASE;
+  let passed = 0;
+  $("#defBody").innerHTML = DEF_MSGS.map((t, i) => {
+    const r = fool(m, t, useClean), spam = r.chance >= CUTOFF;
+    if (!spam) passed++;
+    const note = retrain && i < 2 ? ' <span class="tag spam">seen in retraining</span>' : "";
+    return `<tr><td><code>${escH(t)}</code>${note}</td><td><code>${escH(r.t)}</code></td><td class="num">${r.steps.length}</td><td class="verd ${spam ? "spam" : "ok"}">${spam ? "SPAM, caught" : "OK, fooled"} · ${pct(r.chance)}</td></tr>`;
+  }).join("");
+  const on = [useClean && "clean the text", retrain && "retrain"].filter(Boolean).join(" + ") || "no defense";
+  $("#defSum").innerHTML = `With <b>${on}</b>: the attack fooled the filter on <b>${passed} of ${DEF_MSGS.length}</b> messages (up to 12 changes each).`;
+}
+$("#defClean").addEventListener("change", showDef);
+$("#defRetrain").addEventListener("change", showDef);
+showDef();
+
+// step 6: the real tool (ART in the lab-art container, through the portal's /art/run)
+const artCache = {};
+let artTimer = null;
+function artLoad() {
+  const eps = +$("#artEps").value;
+  $("#artEpsText").textContent = eps === 0 ? "not at all (no attack)" : `up to ${eps} × its typical spread`;
+  clearTimeout(artTimer);
+  artTimer = setTimeout(async () => {
+    if (!artCache[eps]) {
+      $("#artCards").innerHTML = '<p class="lede">Asking ART… (the first run takes a few seconds)</p>';
+      try {
+        const r = await fetch("/art/run?eps=" + eps);
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || r.status);
+        artCache[eps] = j;
+      } catch (e) { $("#artCards").innerHTML = '<p class="lede" style="color:var(--spam)">The ART part isn\'t running. Press <b>Start Lab A2</b> in the bar at the top, wait a few seconds, then move the slider.</p>'; return; }
+    }
+    artDraw(artCache[eps]);
+  }, 150);
+}
+function artDraw(r) {
+  const n = r.attacks, card = (label, v, of, sub, tone) =>
+    `<div class="artcard ${tone}"><span>${label}</span><b>${v} <small>of ${of}</small></b><em>${sub}</em></div>`;
+  $("#artCards").innerHTML =
+    card("Caught before the attack", r.before.caught, n, "attack connections the model flags", "ok") +
+    card("Caught after ART's attack", r.after.caught, n, r.eps ? (n - r.after.caught) + " slipped through as normal" : "no attack at 0", r.after.caught < n * 0.5 ? "bad" : "mid") +
+    card("…with real whole numbers", r.after.caught_realistic, n, "ports, packets, logins rounded", r.after.caught_realistic < n * 0.5 ? "bad" : "mid") +
+    card("With adversarial training", r.defended.caught, n, "false alarms " + r.before.false_alarms + " → " + r.defended.false_alarms + " of " + r.normals + " normal", r.defended.caught < n * 0.5 ? "bad" : "mid");
+  const ex = r.example, fmt = (v) => v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1);
+  $("#artEx").innerHTML = "<tr><th>number</th><th>before</th><th>after ART</th></tr>" + r.features.map((f, i) => {
+    const a = ex.before[i], b = ex.after[i], changed = Math.abs(a - b) > Math.max(0.05, Math.abs(a) * 0.02);
+    return `<tr><td>${escH(f)}</td><td class="num">${fmt(a)}</td><td class="num"${changed ? ' style="font-weight:700;color:var(--spam)"' : ""}>${fmt(b)}</td></tr>`;
+  }).join("") + `<tr><td><b>attack score</b></td><td class="num">${(ex.score_before * 100).toFixed(0)}%</td><td class="num"><b>${(ex.score_after * 100).toFixed(0)}%</b></td></tr>`;
+  $("#artExNote").textContent = r.eps ? `A ${ex.kind} connection. Red = numbers ART changed. Under 50% = the model calls it normal.` : "Move the slider to let ART attack.";
+  // the curve: caught after the attack, with whole numbers, with adversarial training
+  const W = 420, H = 200, L = 34, B = 26, xs = r.curve.map((c) => c.eps).filter((e) => e <= 1.5), maxE = 1.5;
+  const X = (e) => L + (e / maxE) * (W - L - 10), Y = (v) => 10 + (1 - v / n) * (H - B - 10);
+  const line = (k, color, dash) => '<polyline fill="none" stroke="' + color + '" stroke-width="2.5"' + (dash ? ' stroke-dasharray="5 4"' : "") + ' points="' +
+    r.curve.filter((c) => c.eps <= maxE).map((c) => X(c.eps) + "," + Y(c[k])).join(" ") + '"/>';
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font:11px var(--sans)">`;
+  [0, 50, 100].forEach((v) => { svg += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="var(--mute)">${v}</text>`; });
+  xs.forEach((e) => { svg += `<text x="${X(e)}" y="${H - 8}" text-anchor="middle" fill="var(--mute)">${e}</text>`; });
+  svg += `<line x1="${X(r.eps)}" x2="${X(r.eps)}" y1="8" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="2 3"/>`;
+  svg += line("after", "var(--spam)") + line("realistic", "var(--spam)", true) + line("defended", "var(--ok)") + "</svg>";
+  $("#artCurve").innerHTML = svg + '<p class="lede" style="font-size:.85rem"><b style="color:var(--spam)">━</b> after ART · <b style="color:var(--spam)">╍</b> with whole numbers · <b style="color:var(--ok)">━</b> with adversarial training · out of 100 attacks, by how much each number may change</p>';
+}
+$("#artEps").addEventListener("input", artLoad);
+
+// steps
+let step = 1;
+function go(n) {
+  step = Math.max(1, Math.min(6, n));
+  if (step === 6) artLoad();
+  document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = +p.dataset.panel !== step; });
+  document.querySelectorAll("[data-step]").forEach((b) => { if (+b.dataset.step === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("#prev").disabled = step === 1;
+  $("#next").disabled = step === 6;
+  try { history.replaceState(null, "", "#step" + step); } catch (e) {}
+}
+document.querySelector(".steps").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) go(+b.dataset.step); });
+$("#prev").addEventListener("click", () => go(step - 1));
+$("#next").addEventListener("click", () => go(step + 1));
+go(+((location.hash.match(/step(\d)/) || [])[1] || 1));
+
+// the program in the browser (ttyd on port 7682), connects only when opened
+// (labURL, from labs.js, knows which system runs each port)
+const progUrl = () => (window.labURL ? labURL(7682) : location.protocol + "//" + location.hostname + ":7682/");
+$("#progTab").href = progUrl();
+$("#progTab").dataset.labPort = "7682";
+$("#prog").addEventListener("toggle", () => { if ($("#prog").open && !$("#progFrame").src) $("#progFrame").src = progUrl(); });
+
+// theme (shared with the tiny-llm page)
+// The theme (Auto / Light / Dark) is in the lab bar at the top: labs.js.
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

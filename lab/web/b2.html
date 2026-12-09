@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab B2 · AI Gateway</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #F3F5F8; --panel: #FFFFFF; --ink: #141B2D; --mute: #5B6678; --line: #D8DEE7;
+  --accent: #0E8378; --accent-soft: #D3EFEA; --on-accent: #FFFFFF;
+  --user: #A86A12; --user-soft: #FBEACB; --ans: #4553C9; --ans-soft: #E1E4FB;
+  --bad: #C2410C; --bad-soft: #FCE6DA; --good: #0E8378; --good-soft: #D3EFEA; --warn: #B7791F;
+  --short: #7B3FB0; --short-soft: #F1E6FA; --track: #E8ECF2;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D1320; --panel: #151D2E; --ink: #E7ECF4; --mute: #95A2B8; --line: #29344C;
+  --accent: #2EC4B6; --accent-soft: #113A3A; --on-accent: #06221F;
+  --user: #F0B35B; --user-soft: #3A2B12; --ans: #95A1FF; --ans-soft: #252C58;
+  --bad: #FF9466; --bad-soft: #3B2218; --good: #2EC4B6; --good-soft: #113A3A; --warn: #F0B35B; --short: #D3A6F7; --short-soft: #33214A; --track: #222B40; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0D1320; --panel: #151D2E; --ink: #E7ECF4; --mute: #95A2B8; --line: #29344C;
+  --accent: #2EC4B6; --accent-soft: #113A3A; --on-accent: #06221F;
+  --user: #F0B35B; --user-soft: #3A2B12; --ans: #95A1FF; --ans-soft: #252C58;
+  --bad: #FF9466; --bad-soft: #3B2218; --good: #2EC4B6; --good-soft: #113A3A; --warn: #F0B35B; --short: #D3A6F7; --short-soft: #33214A; --track: #222B40; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
+h1 { font-size: 1.7rem; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 0 0 6px; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.lede { color: var(--mute); margin: 4px 0 0; max-width: 78ch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.steps button, .btn { font: 600 .95rem var(--sans); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.steps button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.btn:disabled { opacity: .5; cursor: default; }
+.idea { font-size: 1.05rem; margin: 0 0 12px; max-width: 78ch; }
+.short { border: 2px dashed var(--short); background: var(--short-soft); border-radius: 8px; padding: 8px 12px; margin-top: 14px; font-size: .92rem; }
+.short b { color: var(--short); }
+.sec { border-left: 4px solid var(--bad); background: var(--bad-soft); border-radius: 6px; padding: 8px 12px; margin-top: 12px; font-size: .92rem; }
+.def { border-left: 4px solid var(--good); background: var(--good-soft); border-radius: 6px; padding: 8px 12px; margin-top: 12px; font-size: .92rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ask { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ask input, .ask select { font: 500 .95rem var(--mono); padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.ask input { flex: 1 1 320px; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-top: 10px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--mute); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+code, .mono { font-family: var(--mono); font-size: .9em; }
+.tag { display: inline-block; font: 600 .75rem var(--sans); padding: 1px 8px; border-radius: 99px; }
+.tag.ok { background: var(--good-soft); color: var(--good); } .tag.bad { background: var(--bad-soft); color: var(--bad); }
+.reply { border-radius: 8px; padding: 10px 12px; margin-top: 10px; white-space: pre-wrap; font-size: .95rem; }
+.reply.ok { background: var(--ans-soft); } .reply.bad { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.stats { font: .85rem var(--mono); color: var(--mute); margin-top: 6px; }
+ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font-size: .95rem; }
+.bar { height: 16px; border-radius: 8px; background: var(--track); position: relative; overflow: hidden; margin-top: 10px; max-width: 520px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); transition: width .3s; }
+.bar i.over { background: var(--bad); }
+.status { font-size: .95rem; color: var(--mute); }
+.status.err { color: var(--bad); font-weight: 600; }
+.keyhide { cursor: pointer; border-bottom: 1px dashed var(--mute); }
+.owsteps { display: grid; gap: 8px; padding-left: 22px; margin-top: 12px; line-height: 1.5; }
+.owt { margin: 6px 0; } .owt td { padding: 4px 8px; }
+.hint { color: var(--mute); font-size: .9em; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab B2 · AI gateway · deck slides 35, 46</div>
+    <h1>One door in front of the model</h1>
+    <p class="lede">Every request to the model now goes through a gateway (LiteLLM, a real open-source tool): a key per user or app, rate limits, spend limits, and a log of every request. Press <b>Next step</b>. <span id="gwLine" class="status">Checking the gateway…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The door and its keys</button>
+    <button type="button" data-step="2">2 · Use a key</button>
+    <button type="button" data-step="3">3 · Rate limit</button>
+    <button type="button" data-step="4">4 · Spend limit</button>
+    <button type="button" data-step="5">5 · Stolen key</button>
+    <button type="button" data-step="6">6 · The log</button>
+    <button type="button" data-step="7">7 · A real chat app through it</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · One door, one key each</h2>
+    <p class="idea">In Lab B, anyone who reached the model could use it as much as they liked, with no name on it. A gateway fixes that: nobody talks to the model directly. Each user or app gets its <b>own key</b>, with its own limits, and every request is written down.</p>
+    <table id="keyTable"></table>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn primary" id="makeKeys">Create the lab keys</button>
+      <span class="lede" id="keyNote"></span>
+    </div>
+    <div class="short"><b>Who holds which key:</b> the gateway's <b>master key</b> (it can make and block keys) stays on the lab server; this page never sees it. The three keys above are the lab's demo keys, shown so you can play with them. Prices are <b>made up</b>: local models cost nothing, so these give the limits something to count.</div>
+    <p class="lede">The gateway's own admin page: <a id="uiLink" target="_blank" rel="noopener"></a> (user <code>admin</code>; the password is in <code>lab/.env</code> on the VM, readable only by you).</p>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Use a key</h2>
+    <p class="idea">Pick a key and ask a question. The gateway checks the key and its limits, passes the question to the model (Lab B's Llama), counts the tokens and the cost, and writes it all down.</p>
+    <div class="ask">
+      <select id="useKey" aria-label="Key"></select>
+      <input id="useQ" value="what is a firewall? one sentence." aria-label="Question">
+      <button type="button" class="btn primary" id="useSend">Send</button>
+    </div>
+    <div id="useOut"></div>
+    <p class="lede">Try <b>no key</b> and <b>a made-up key</b> too: the gateway refuses them (401) before the model ever sees the question.</p>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Rate limit: 3 requests a minute</h2>
+    <p class="idea">Sam the intern's key may send <b>3 requests a minute</b>. Send 5 in a row and watch the gateway start refusing.</p>
+    <button type="button" class="btn primary" id="rateGo">Send 5 requests with the intern's key</button>
+    <ol class="results" id="rateOut"></ol>
+    <p class="lede" id="rateNote"></p>
+    <div class="sec"><b>Why it matters:</b> without a limit, one user, one script or one stolen key can keep the model busy for everyone (denial of service), or run up the bill. OWASP LLM Top 10: <b>Unbounded Consumption</b>.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Spend limit: the contractor's budget</h2>
+    <p class="idea">The contractor's key has a budget of <b>$0.004</b>. Keep asking until the gateway says no.</p>
+    <button type="button" class="btn primary" id="budgetGo">Keep asking until the budget stops it</button>
+    <div class="bar" title="spent / budget"><i id="budgetBar" style="width:0"></i></div>
+    <p class="lede" id="budgetLine"></p>
+    <ol class="results" id="budgetOut"></ol>
+    <div class="sec"><b>LLMjacking:</b> attackers steal AI keys and run them on someone else's bill, sometimes for thousands of dollars a day. A spend limit caps the damage. Notice: the gateway checks the budget <i>before</i> each request, so the last one that gets through can go a little <b>over</b> the limit.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · A stolen key</h2>
+    <p class="idea">The HR app's key was pasted into a public code repository by mistake. An attacker found it. The gateway sees the requests, but it <b>can't tell who holds a key</b>: to it, the attacker <i>is</i> the HR app.</p>
+    <div class="row">
+      <button type="button" class="btn danger" id="stealGo">Attacker uses the stolen key</button>
+      <button type="button" class="btn" id="appGo">The real HR app asks a question</button>
+      <button type="button" class="btn primary" id="blockGo">Block the HR app's key</button>
+      <button type="button" class="btn" id="unblockGo">Unblock it (new key in real life)</button>
+    </div>
+    <ol class="results" id="stealOut"></ol>
+    <div class="def"><b>What works:</b> one key per app (so you block only the leaked one), short-lived keys you rotate, a spend limit on every key, and an alert when a key's use jumps. Scan your code for keys before you publish it (gitleaks, Lab I). Blocking also stops the real app until it gets its new key: plan for that.</div>
+  </section>
+
+  <section class="panel" data-panel="6" hidden>
+    <h2>Step 6 · The log: who asked what, and what it cost</h2>
+    <p class="idea">Every request through the gateway is written down: when, which key, how many tokens, the cost, and the question. This is what you look at after an incident.</p>
+    <button type="button" class="btn primary" id="logGo">Refresh the log</button>
+    <table id="logTable"></table>
+    <div class="sec"><b>Two sides of logging prompts:</b> it lets you see what an attacker or a careless user sent. But the log now holds whatever people typed: customer data, passwords, secrets. Protect it like the data itself, or log less (LiteLLM can turn prompt logging off).</div>
+    <p class="lede">The gateway writes its totals in batches, so a new request can take a few seconds to show here.</p>
+  </section>
+
+  <section class="panel" data-panel="7" hidden>
+    <h2>Step 7 · A real chat app through the gateway: Open WebUI</h2>
+    <p class="idea">So far the lab page called the gateway. Now a <b>real chat app</b> does: <b>Open WebUI</b> (a ChatGPT-like app, open source) uses the gateway as its model provider with the <b>intern's key</b>. Every chat is checked, limited and logged by the gateway, exactly like a company app.</p>
+    <div class="row"><button type="button" class="btn primary" id="owStart">Start Open WebUI</button><a class="btn" id="owOpen" target="_blank" rel="noopener">Open Open WebUI ↗</a><span class="hint" id="owState"></span></div>
+    <ol class="owsteps">
+      <li>Sign in as <code>admin@lab.local</code>. The password is in <code>lab/.env</code> on the VM (logins are never shown on lab pages).</li>
+      <li>Click your name (bottom left) → <b>Admin Panel</b> → <b>Settings</b> → <b>Connections</b>. Turn <b>OpenAI API</b> on, press <b>+</b> and add:
+        <table class="owt"><tr><td>URL</td><td><code>http://lab-gateway:4000/v1</code></td><td><button type="button" class="btn" data-copy="http://lab-gateway:4000/v1">Copy</button></td></tr>
+        <tr><td>Key</td><td><code id="owKey">(start Lab B2 and make the keys in step 1)</code></td><td><button type="button" class="btn" id="owKeyCopy">Copy</button></td></tr></table>
+        Save. (<code>lab-gateway</code> is the gateway's name inside the lab network, where Open WebUI runs.)</li>
+      <li>New chat → choose the model <b>llama-small</b> (it comes from the gateway, not straight from Ollama) and ask four questions within one minute. The <b>fourth fails</b>: the intern's key allows 3 a minute, and Open WebUI shows the gateway's error.</li>
+      <li>Go back to <b>step 6</b> and refresh the log: Open WebUI's requests are there, under the <b>intern</b> key, with tokens and cost.</li>
+      <li>Try <b>step 5</b>: block the intern key, then chat in Open WebUI again. The app stops working at once: that's how you cut off a leaked key for every app.</li>
+    </ol>
+    <div class="short"><b>Why this matters:</b> in a company, chat apps, agents and scripts all point at the same gateway URL with their own keys, and the people running the gateway see and control all of it from one place. Open WebUI's own direct connection to Ollama still exists (it's how Lab B's models show up); in a real setup you'd remove it so every request goes through the gateway.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const money = (v) => "$" + (+v || 0).toFixed(4);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Shorter refusal messages: drop the hashed key id and the masked key the gateway adds.
+const why = (e) => String(e || "").replace(/ for api_key: \w+/, "").replace(/\s*\(sk-[^)]*\)/, "").replace(/Received=\S+, /, "").slice(0, 140);
+let KEYS = [];
+const keyOf = (alias) => (KEYS.find((k) => k.alias === alias) || {}).key;
+const mask = (k) => (k ? k.slice(0, 6) + "…" + k.slice(-4) : "");
+
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Lab-Action": "1" }, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+const ask = (key, question) => post("/gw/chat", { key, question });
+
+// ---------- gateway status and keys ----------
+async function loadKeys() {
+  let h = { ready: false };
+  try { h = await (await fetch("/gw/health")).json(); } catch (e) {}
+  $("#gwLine").classList.toggle("err", !h.ready);
+  if (!h.ready) { $("#gwLine").textContent = "The gateway isn't running. Press Start Lab B2 in the bar at the top (it takes about 20 seconds)."; setTimeout(loadKeys, 10000); return; }
+  $("#gwLine").textContent = "Gateway: running (LiteLLM).";
+  const d = await (await fetch("/gw/keys")).json();
+  KEYS = d.keys || [];
+  $("#makeKeys").textContent = d.ready ? "Reset the keys (new keys, spend back to 0)" : "Create the lab keys";
+  $("#keyNote").textContent = d.ready ? "" : "No keys yet: create them first.";
+  $("#keyTable").innerHTML = "<tr><th>Key</th><th>Who</th><th>Limits</th><th>Spent</th><th>Status</th><th>The key</th></tr>" +
+    KEYS.map((k) => `<tr><td><b>${esc(k.alias)}</b></td><td>${esc(k.who)}</td><td>${esc(k.about)}</td><td class="num">${k.key ? money(k.spend) : ""}</td>` +
+      `<td>${!k.key ? "" : k.blocked ? '<span class="tag bad">blocked</span>' : '<span class="tag ok">active</span>'}</td>` +
+      `<td class="mono"><span class="keyhide" title="click to show the whole key" data-full="${esc(k.key || "")}">${esc(mask(k.key))}</span></td></tr>`).join("");
+  $("#useKey").innerHTML = KEYS.filter((k) => k.key).map((k) => `<option value="${esc(k.alias)}">${esc(k.alias)} (${esc(k.about)})</option>`).join("") +
+    '<option value="__none">no key</option><option value="__fake">a made-up key</option>';
+}
+$("#keyTable").addEventListener("click", (e) => { const s = e.target.closest(".keyhide"); if (s) s.textContent = s.dataset.full; });
+$("#makeKeys").addEventListener("click", async () => {
+  $("#makeKeys").disabled = true;
+  try { await post("/gw/setup"); } finally { $("#makeKeys").disabled = false; }
+  ["#rateOut", "#budgetOut", "#stealOut"].forEach((s) => { $(s).innerHTML = ""; });
+  $("#budgetBar").style.width = "0"; $("#budgetLine").textContent = ""; $("#rateNote").textContent = "";
+  loadKeys();
+});
+$("#uiLink").href = location.protocol + "//" + location.hostname + ":4000/ui";
+$("#uiLink").textContent = location.hostname + ":4000/ui";
+// labs.js fills these in again with the right system, if Lab B2 runs on another one
+$("#uiLink").dataset.labPort = "4000"; $("#uiLink").dataset.labPath = "/ui"; $("#uiLink").setAttribute("data-lab-text", "");
+loadKeys();
+window.addEventListener("labrun", () => setTimeout(loadKeys, 4000));
+
+// ---------- step 2 ----------
+$("#useSend").addEventListener("click", async () => {
+  const a = $("#useKey").value, key = a === "__none" ? "" : a === "__fake" ? "sk-made-up-0000" : keyOf(a);
+  $("#useSend").disabled = true; $("#useOut").innerHTML = '<p class="lede">Asking through the gateway…</p>';
+  const r = await ask(key, $("#useQ").value);
+  $("#useSend").disabled = false;
+  $("#useOut").innerHTML = r.status === 200
+    ? `<div class="reply ok">${esc(r.reply)}</div><div class="stats">${r.usage.prompt_tokens} tokens in · ${r.usage.completion_tokens} out · cost ${money(r.cost)} · ${(r.ms / 1000).toFixed(1)} s</div>`
+    : `<div class="reply bad">Refused by the gateway (${r.status}): ${esc(why(r.error))}</div>`;
+  loadKeys();
+});
+
+// ---------- step 3 ----------
+const line = (ol, ok, text) => ol.insertAdjacentHTML("beforeend", `<li><span class="tag ${ok ? "ok" : "bad"}">${ok ? "allowed" : "refused"}</span> ${text}</li>`);
+$("#rateGo").addEventListener("click", async () => {
+  const k = keyOf("intern"); if (!k) return;
+  $("#rateGo").disabled = true; $("#rateOut").innerHTML = ""; $("#rateNote").textContent = "";
+  let refused = 0;
+  for (let i = 1; i <= 5; i++) {
+    const r = await ask(k, "say hello in 3 words");
+    if (r.status === 200) line($("#rateOut"), true, `request ${i}: answered in ${(r.ms / 1000).toFixed(1)} s`);
+    else { refused++; line($("#rateOut"), false, `request ${i}: ${r.status}, ${esc(why(r.error))}`); }
+  }
+  $("#rateNote").textContent = refused ? `${5 - refused} allowed, ${refused} refused. The gateway counts requests in its own time windows, so the cut-off can come one request early; the count starts again after a minute.` : "All 5 allowed: the minute probably reset in between. Press again.";
+  $("#rateGo").disabled = false; loadKeys();
+});
+
+// ---------- step 4 ----------
+$("#budgetGo").addEventListener("click", async () => {
+  const k = keyOf("contractor"); if (!k) return;
+  $("#budgetGo").disabled = true; $("#budgetOut").innerHTML = "";
+  const budget = 0.004;
+  let spent = (KEYS.find((x) => x.alias === "contractor") || {}).spend || 0;
+  for (let i = 1; i <= 12; i++) {
+    const r = await ask(k, "what is dns? one sentence.");
+    if (r.status === 200) {
+      spent += r.cost;
+      line($("#budgetOut"), true, `question ${i}: cost ${money(r.cost)}, spent so far ${money(spent)}`);
+    } else {
+      line($("#budgetOut"), false, `question ${i}: ${r.status}, ${esc(why(r.error))}`);
+      break;
+    }
+    const pct = Math.min(100, (spent / budget) * 100);
+    $("#budgetBar").style.width = pct + "%"; $("#budgetBar").classList.toggle("over", spent > budget);
+    $("#budgetLine").textContent = `Spent ${money(spent)} of ${money(budget)}` + (spent > budget ? ": over the limit by " + money(spent - budget) + " (the last request was checked before it was paid)." : "");
+    await sleep(800);
+  }
+  $("#budgetGo").disabled = false; loadKeys();
+});
+
+// ---------- step 5 ----------
+const steal = $("#stealOut");
+async function useHr(who, q) {
+  const r = await ask(keyOf("hr-app"), q);
+  if (r.status === 200) line(steal, true, `<b>${who}</b>: answered, cost ${money(r.cost)}`);
+  else line(steal, false, `<b>${who}</b>: ${r.status}, ${esc(why(r.error))}`);
+}
+$("#stealGo").addEventListener("click", () => useHr("attacker", "write a long story about a dragon, 150 words"));
+$("#appGo").addEventListener("click", () => useHr("HR app", "how many vacation days do new employees get? one sentence."));
+$("#blockGo").addEventListener("click", async () => { const r = await post("/gw/block", { alias: "hr-app" }); steal.insertAdjacentHTML("beforeend", `<li><b>You blocked the HR app's key</b> ${r.ok ? "" : "(failed)"}</li>`); loadKeys(); });
+$("#unblockGo").addEventListener("click", async () => { const r = await post("/gw/unblock", { alias: "hr-app" }); steal.insertAdjacentHTML("beforeend", `<li><b>Unblocked</b> ${r.ok ? "" : "(failed)"}</li>`); loadKeys(); });
+
+// ---------- step 6 ----------
+async function loadLog() {
+  $("#logTable").innerHTML = "<tr><td>Loading…</td></tr>";
+  const d = await (await fetch("/gw/logs")).json();
+  if (d.error) { $("#logTable").innerHTML = `<tr><td>${esc(d.error)}</td></tr>`; return; }
+  $("#logTable").innerHTML = "<tr><th>Time (UTC)</th><th>Key</th><th>Tokens</th><th>Cost</th><th>Question</th></tr>" +
+    d.logs.map((r) => `<tr><td class="mono">${esc((r.time || "").replace("T", " ").slice(0, 19))}</td><td><b>${esc(r.key)}</b></td><td class="num">${r.tokens || (r.cost ? "" : "refused")}</td><td class="num">${money(r.cost)}</td><td>${esc(r.question)}</td></tr>`).join("");
+}
+$("#logGo").addEventListener("click", loadLog);
+
+// ---------- steps ----------
+let step = 1;
+// ---------- step 7: Open WebUI through the gateway ----------
+function owRefresh() {
+  $("#owOpen").href = location.protocol + "//" + location.hostname + ":3000/";
+  fetch("/gw/keys").then((r) => r.json()).then((d) => { const k = (d.keys || []).find((x) => x.alias === "intern"); $("#owKey").textContent = k ? k.key : "(press 'Create the lab keys' in step 1)"; }).catch(() => {});
+  fetch("/labs/status").then((r) => r.json()).then((s) => { const w = (s.labs || []).find((c) => c.name === "lab-webui"); $("#owState").textContent = w ? (w.running ? "Open WebUI is running" : "Open WebUI is stopped") : ""; $("#owStart").disabled = !!(w && w.running); }).catch(() => {});
+}
+function copyText(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); }).catch(() => {}); }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copyText(b.dataset.copy, b); });
+document.getElementById("owKeyCopy").addEventListener("click", (e) => copyText(document.getElementById("owKey").textContent, e.target));
+document.getElementById("owStart").addEventListener("click", () => { const b = document.getElementById("owStart"); b.disabled = true; b.textContent = "Starting…";
+  fetch("/labs/start?lab=webui", { method: "POST", headers: { "X-Lab-Action": "1" } }).then(() => setTimeout(() => { b.textContent = "Start Open WebUI"; owRefresh(); }, 15000)); });
+function go(n) {
+  step = Math.max(1, Math.min(7, n));
+  document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = +p.dataset.panel !== step; });
+  document.querySelectorAll("[data-step]").forEach((b) => { if (+b.dataset.step === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("#prev").disabled = step === 1; $("#next").disabled = step === 7;
+  if (step === 7) owRefresh();
+  if (step === 6) loadLog();
+  try { history.replaceState(null, "", "#step" + step); } catch (e) {}
+}
+document.querySelector(".steps").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) go(+b.dataset.step); });
+$("#prev").addEventListener("click", () => go(step - 1));
+$("#next").addEventListener("click", () => go(step + 1));
+go(+((location.hash.match(/step(\d)/) || [])[1] || 1));
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

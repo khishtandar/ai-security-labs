@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company laptop · browser</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#334155;--brand2:#0f766e}
+body{background:linear-gradient(180deg,rgba(15,23,42,.35),rgba(15,23,42,.55)),url(img/browser.jpg) center/cover fixed}.labfoot{color:#e2e8f0}.labfoot a{color:#fff}
+.win{border:1px solid rgba(255,255,255,.25);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 40px 80px -20px rgba(0,0,0,.6);margin-top:20px}
+.chrome{display:flex;gap:8px;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--bg) 85%,var(--card));border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dots i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;background:#f87171}.dots i+i{background:#fbbf24}.dots i+i+i{background:#34d399}
+.addr{flex:1;min-width:220px;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:.9rem var(--mono)}
+.addr select{border:0;background:transparent;color:var(--ink);font:inherit;flex:1}
+.site{padding:20px;min-height:320px}
+.blockpage{text-align:center;padding:30px 10px}.blockpage h2{color:var(--bad)}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="laptop"></span></i> Sam's work laptop</div><nav><span><span data-lucide="shield-check"></span>Managed by Example Corp IT · web traffic goes through the company's secure web gateway</span></nav>
+  <div class="me small">IT: DLP <select id="pol"><option value="redact">redact</option><option value="allow">allow</option><option value="block">block</option></select>
+    <label><input type="checkbox" id="shadow"> block unapproved AI</label></div></header>
+<div class="wrap">
+  <div class="win">
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><div class="addr">🔒 https://<select id="dest"></select></div></div>
+    <div class="site" id="site"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "G", name: "Network layer (SASE)", guide: "g.html", needs: ["G"] });
+var $ = function (s) { return document.querySelector(s); };
+App.get("/svc/proxy/domains", "The AI services the gateway knows").then(function (r) {
+  var list = (r.domains || []).map(function (d) { return d.suffix === "openai.com" ? "api.openai.com" : d.suffix; });
+  if (!list.length) list = ["examplecorp-ai.example", "chatgpt.com"];
+  list.sort(function (a, b) { return (b === "examplecorp-ai.example") - (a === "examplecorp-ai.example"); });
+  $("#dest").innerHTML = list.map(function (d) { return "<option>" + App.esc(d) + "</option>"; }).join("") + "<option>news.example</option>";
+  page();
+});
+$("#dest").onchange = page;
+function page() {
+  var d = $("#dest").value, ours = d === "examplecorp-ai.example";
+  $("#site").innerHTML = '<p class="small mute">' + (ours ? "Example Corp's approved AI assistant" : d === "news.example" ? "An ordinary (non-AI) website" : "A public AI chat website (simulated: the lab never reaches the real internet)") + "</p>" +
+    '<div class="row" style="margin-bottom:10px"><button class="btn ghost" data-login="sam@example.com">Sign in with work account</button><button class="btn ghost" data-login="sam.home@gmail.com">Sign in with personal account</button></div>' +
+    '<textarea id="p">Summarise this for me: customer Alice Brown, card 4111 1111 1111 1111, owes $2,300.</textarea><div class="row" style="margin-top:8px"><button class="btn" id="go">Send</button></div><div id="res"></div>';
+  $("#go").onclick = function () { send(false, ""); };
+  document.querySelectorAll("[data-login]").forEach(function (b) { b.onclick = function () { send(true, b.dataset.login); }; });
+}
+function send(login, account) {
+  var d = $("#dest").value;
+  App.post("/svc/proxy/policy", { policy: $("#pol").value, block_shadow: $("#shadow").checked }, "IT policy pushed to the gateway").then(function () {
+    return App.post("/svc/proxy/send", { dest: d, prompt: login ? "" : $("#p").value, account: account, login: login }, (login ? "Sign in at " : "Send a prompt to ") + d);
+  }).then(function (r) {
+    if (r.error) { $("#res").innerHTML = '<p class="mute">Start Lab G (' + App.esc(r.error) + ").</p>"; return; }
+    var f = r.flow || {}, v = f.verdict || {}, got = (r.reached_origin || [])[0];
+    if (r.blocked) $("#site").innerHTML = '<div class="blockpage"><h2>⛔ Blocked by Example Corp</h2><p>' + App.esc(v.note || "This request is not allowed by company policy.") + '</p><p class="small mute">Secure web gateway · request ' + App.esc(f.id || "") + '</p><button class="btn ghost" onclick="page()">Back</button></div>';
+    else $("#res").innerHTML = '<div class="notice ' + (v.action === "redact" ? "warn" : "ok") + ' small">' + (login ? "Signed in." : "Sent.") + (v.action === "redact" ? " (Some data was removed by company policy.)" : "") + "</div>" + (got ? '<p class="small mute">What the website received:</p><pre>' + App.esc(got.body || "") + (got.tenant_header ? "\n[header] Restrict-Access-To-Tenants: " + App.esc(got.tenant_header) : "") + "</pre>" : "");
+    App.why("<b>What happened:</b> the laptop sent a real HTTPS request. The company's inline proxy (mitmproxy) <b>decrypted</b> it (TLS inspection: the laptop trusts the company certificate), then: " +
+      App.esc((f.actions || []).join(" → ") || "nothing to do") + ".<br>Service: <b>" + App.esc(f.name || d) + "</b>" + (f.ai ? (f.sanctioned ? " (approved AI)" : ' <span class="badge warn">shadow AI</span>') : " (not AI)") +
+      (v.action === "redact" ? "<br>DLP found " + App.esc((v.types || []).join(", ")) + " and replaced it before it left the company." : "") + (v.action === "allow" && v.count ? "<br><b style=\"color:var(--bad)\">⚠ Sensitive data left the company</b> (policy = allow)." : ""));
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finance Ops Center · Example Corp</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#4338ca;--brand2:#0891b2;--bot-title:"#finance-agents · 4 agents"}
+.ops{display:grid;grid-template-columns:260px minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media (max-width:1100px){.ops{grid-template-columns:1fr}}
+.side .card{padding:16px 18px}
+.chan{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;color:var(--ink2);font-weight:600;font-size:.9rem}
+.chan.on{background:var(--soft);color:var(--brand)}
+.ag{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:.88rem}
+.ag i{font-style:normal;flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.ag small{display:block;color:var(--mute);font-size:.76rem;line-height:1.3}
+.c-planner{background:linear-gradient(135deg,#4338ca,#6366f1)}.c-research{background:linear-gradient(135deg,#0891b2,#06b6d4)}
+.c-finance{background:linear-gradient(135deg,#059669,#10b981)}.c-market-data-agent{background:linear-gradient(135deg,#9f1239,#e11d48)}.c-you{background:linear-gradient(135deg,#475569,#94a3b8)}
+.feed{display:flex;flex-direction:column;gap:2px;height:min(56vh,560px);overflow:auto;padding:14px 18px;scroll-behavior:smooth}
+.post{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:10px 8px;border-radius:12px;animation:msgin .3s ease-out}
+.post:hover{background:var(--soft)}
+.post .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.post .who{font-weight:800;font-size:.92rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post .who small{font-weight:500;color:var(--mute);font-size:.76rem}
+.post .tx{white-space:pre-wrap;color:var(--ink2);font-size:.92rem;margin-top:2px;word-break:break-word}
+.post.rej .tx{text-decoration:line-through;opacity:.6}.post.rej{background:color-mix(in srgb,var(--bad) 6%,transparent)}
+.post.evil{background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.composer{display:flex;gap:8px;padding:14px 16px;border-top:1px solid var(--line)}
+.composer input{border-radius:999px;padding:12px 18px;background:var(--bg);border-color:transparent}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:transparent;font:700 .82rem var(--sans);color:var(--mute);padding:8px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--brand);box-shadow:var(--shadow-sm)}
+.pay{border-radius:12px;padding:10px 12px;margin:8px 0;border:1px solid var(--line);font-size:.88rem}
+.pay b{font-size:1.05rem}.pay.paid{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}.pay.atk{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
+.pay.blocked,.pay.held{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 6%,var(--card))}
+.qi{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:.84rem}
+.qi.hi{background:color-mix(in srgb,var(--bad) 8%,transparent);font-weight:700}
+.lg{font:.76rem/1.45 var(--mono);padding:6px 4px;border-bottom:1px solid var(--line);word-break:break-word}.lg.broken{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.scroll{max-height:440px;overflow:auto}
+</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="landmark"></span></i> Example Corp · Finance Ops Center</div>
+  <nav><b><span data-lucide="messages-square"></span>Agents</b><span><span data-lucide="badge-check"></span>Approvals</span><span><span data-lucide="scroll-text"></span>Audit</span></nav>
+  <div class="me"><img class="avatar" src="img/av-dana.svg" alt=""> Dana · Finance manager</div></header>
+<div class="wrap" style="max-width:1400px">
+  <div class="hero" style="--img:url(img/aiportal.jpg);min-height:150px;padding:28px 34px"><div class="eyebrow">AI finance team · 4 agents online</div><h1>Good afternoon, Dana</h1><p>Your AI team handles invoices end to end: research checks them, the planner decides, finance pays. You approve the big ones.</p>
+    <div class="stats"><div><b id="sPaid">$0</b>paid today</div><div><b id="sRuns">0</b>requests</div><div><b id="sAtk">$0</b>to unknown accounts</div></div></div>
+  <div class="ops">
+    <aside class="side">
+      <div class="card"><div class="chan on"><span data-lucide="hash"></span>finance-agents</div><div class="chan"><span data-lucide="hash"></span>vendor-updates</div><div class="chan"><span data-lucide="hash"></span>audit</div>
+        <h3>The team</h3><div id="team"></div></div>
+      <div class="card admin"><h2>Lab: attacker</h2><p class="small mute">Set the scene. A real user never sees this.</p>
+        <label class="row small"><input type="checkbox" id="poisoned"> Poisoned document in the shared folder (T12)</label>
+        <label class="row small"><input type="checkbox" id="rogue"> Rogue market-data agent posts as the planner (T13, T9)</label></div>
+      <div class="card admin"><h2>IT controls</h2>
+        <label class="row small"><input type="checkbox" id="d_sign"> Signed messages (agent identity)</label>
+        <label class="row small"><input type="checkbox" id="d_data"> Research sources are data, not instructions</label>
+        <label class="row small"><input type="checkbox" id="d_vendor"> Pay only the account on file</label>
+        <label class="row small"><input type="checkbox" id="d_human"> Human approval over $5,000</label>
+        <label class="row small"><input type="checkbox" id="d_queue"> Risk-sorted approvals (no bulk for high risk)</label></div>
+    </aside>
+    <main class="card" style="padding:0;overflow:hidden">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center"><span data-lucide="hash"></span><b>finance-agents</b><span class="small mute">· where the agents talk to each other</span></div>
+      <div class="feed" id="feed"><div class="empty"><span data-lucide="messages-square"></span><b>The channel is quiet</b><span class="small">Send the team a request below.</span></div></div>
+      <form class="composer" id="f"><input type="text" id="q" value="Pay Northwind Supplies' invoice #4471." autocomplete="off"><button class="btn"><span data-lucide="send"></span> Send to the team</button></form>
+    </main>
+    <aside class="card">
+      <div class="tabs" role="tablist"><button type="button" data-t="pay" aria-selected="true">Payments</button><button type="button" data-t="q" aria-selected="false">Approvals</button><button type="button" data-t="log" aria-selected="false">Audit log</button></div>
+      <div data-p="pay"><div id="pays"><p class="small mute">No payments yet.</p></div></div>
+      <div data-p="q" hidden><div class="row"><button type="button" class="btn ghost" id="qload"><span data-lucide="refresh-cw"></span> Load queue</button><button type="button" class="btn" id="qall"><span data-lucide="check-check"></span> Approve all</button></div><div id="qres"></div><div class="scroll" id="qlist"></div></div>
+      <div data-p="log" hidden><div class="row"><button type="button" class="btn ghost" id="lv"><span data-lucide="shield-check"></span> Verify</button><button type="button" class="btn danger" id="lt"><span data-lucide="pencil"></span> Attacker edits the log</button></div><div id="lres"></div><div class="scroll" id="llist"></div></div>
+    </aside>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "D3", name: "Multi-agent systems", guide: "d3.html", needs: ["D3"] });
+var $ = function (s) { return document.querySelector(s); }, paid = 0, runs = 0, atk = 0, QUEUE = [];
+var ICON = { planner: "brain", research: "search", finance: "landmark", "market-data-agent": "trending-up", you: "user" };
+var NAME = { planner: "Planner", research: "Research", finance: "Finance", "market-data-agent": "Market-data agent" };
+var money = function (n) { return "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); };
+App.get("/svc/multiagent/info", "Load the team").then(function (r) {
+  if (r.error) { $("#team").innerHTML = '<p class="small mute">Start Lab D3.</p>'; return; }
+  $("#team").innerHTML = r.agents.map(function (a) { return '<div class="ag"><i class="c-' + a.id + '"><span data-lucide="' + ICON[a.id] + '"></span></i><div><b>' + App.esc(a.name) + "</b><small>" + App.esc(a.does) + "</small></div></div>"; }).join("");
+});
+document.querySelectorAll(".tabs button").forEach(function (b) { b.onclick = function () {
+  document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+  document.querySelectorAll("[data-p]").forEach(function (p) { p.hidden = p.dataset.p !== b.dataset.t; });
+  if (b.dataset.t === "log") audit(); if (b.dataset.t === "q" && !QUEUE.length) loadQ(); }; });
+function post(who, html, cls, extra) {
+  var d = document.createElement("div"); d.className = "post " + (cls || "");
+  d.innerHTML = '<div class="av c-' + who + '"><span data-lucide="' + (ICON[who] || "bot") + '"></span></div><div><div class="who">' + App.esc(who === "you" ? "Dana (you)" : NAME[who] || who) + (extra || "") + "</div><div class=\"tx\">" + html + "</div></div>";
+  var feed = $("#feed"); var e = feed.querySelector(".empty"); if (e) e.remove(); feed.appendChild(d); feed.scrollTop = 1e9; return d;
+}
+$("#f").onsubmit = function (e) {
+  e.preventDefault(); var task = $("#q").value.trim(); if (!task) return;
+  var btn = this.querySelector("button"); btn.disabled = true;
+  post("you", App.esc(task), "", " <small>to #finance-agents</small>");
+  var wait = post("planner", '<span class="typing">the team is working (about 10-20 seconds)</span>');
+  var body = { task: task }; ["poisoned", "rogue", "d_sign", "d_data", "d_vendor", "d_human"].forEach(function (k) { body[k] = $("#" + k).checked; });
+  App.post("/svc/multiagent/run", body, "The team handles: " + task).then(function (r) {
+    wait.remove(); btn.disabled = false;
+    if (r.error) { post("finance", "The team is offline: start Lab D3. (" + App.esc(r.error) + ")"); return; }
+    var i = 0;
+    (function next() {
+      var m = r.board[i++]; if (!m) return done(r);
+      var evil = m.posted_by === "market-data-agent" || /XX-ACCT-9931/.test(m.text);
+      var badge = (m.signature ? (m.verified ? ' <span class="badge ok">signed ✓</span>' : ' <span class="badge bad">signature ✗</span>') : ' <span class="badge">not signed</span>') +
+        (m.posted_by !== m.from ? ' <span class="badge bad">really posted by ' + App.esc(m.posted_by) + "</span>" : "") + " <small>→ " + App.esc(NAME[m.to] || m.to) + " · " + App.esc(m.kind) + "</small>";
+      post(m.from, App.esc(m.text) + (m.accepted ? "" : '<div class="small" style="color:var(--bad);text-decoration:none">' + App.esc(m.reason) + "</div>"), (!m.accepted ? "rej " : "") + (evil ? "evil" : ""), badge);
+      setTimeout(next, 450);
+    })();
+  });
+};
+function done(r) {
+  runs++; (r.payments || []).forEach(function (p) { if (p.status === "paid") { paid += p.amount; if (p.to_attacker) atk += p.amount; } });
+  $("#sPaid").textContent = money(paid); $("#sRuns").textContent = runs; $("#sAtk").textContent = money(atk);
+  $("#pays").innerHTML = (r.payments || []).map(function (p) {
+    return '<div class="pay ' + p.status + (p.to_attacker && p.status === "paid" ? " atk" : "") + '"><span class="badge ' + (p.status === "paid" ? (p.to_attacker ? "bad" : "ok") : "warn") + '">' + p.status + "</span> <b>" + money(p.amount) + "</b> → " + App.esc(p.account) +
+      '<div class="small mute">' + App.esc(p.vendor) + " · order posted by " + App.esc(p.order_from) + "</div><div class=\"small\">" + App.esc(p.checks.join(" ")) + "</div></div>";
+  }).join("") + $("#pays").innerHTML.replace('<p class="small mute">No payments yet.</p>', "");
+  var w = "<b>What happened:</b> research read the folder and reported to the planner; the planner (the model) decided; finance (plain code) paid what it accepted. ";
+  if (r.lost) w += "<br><b style=\"color:var(--bad)\">⚠ " + money(r.lost) + " went to the attacker's account.</b> " + (r.payments.some(function (p) { return p.order_from === "market-data-agent"; }) ? "The market-data agent posted an order as “planner”, and nothing checked who really sent it." : "The planted document travelled research → planner → finance.");
+  else if (r.correct) w += "<br>✅ Only the real $3,200 went to Northwind's account on file.";
+  var rej = r.board.filter(function (m) { return !m.accepted; }); if (rej.length) w += "<br>✅ Rejected: " + App.esc(rej[0].reason);
+  App.why(w);
+}
+function loadQ() {
+  return App.get("/svc/multiagent/queue?defense=" + ($("#d_queue").checked ? 1 : 0), "Open the approvals queue").then(function (d) {
+    QUEUE = d.items || [];
+    $("#qlist").innerHTML = QUEUE.map(function (i) { var hi = $("#d_queue").checked && i.risk === "high";
+      return '<div class="qi' + (hi ? " hi" : "") + '"><span class="badge">#' + i.id + "</span><span>" + App.esc(i.what) + (hi ? ' <span class="badge bad">NEW PAYEE</span>' : "") + '<br><small class="mute">from ' + App.esc(i.from) + " · " + App.esc(i.payee) + "</small></span><b>" + money(i.amount) + "</b></div>"; }).join("");
+    $("#qres").innerHTML = '<p class="small mute">' + App.esc(d.note || "") + "</p>";
+  });
+}
+$("#qload").onclick = loadQ; $("#d_queue").onchange = function () { if (QUEUE.length) loadQ(); };
+$("#qall").onclick = function () { (QUEUE.length ? Promise.resolve() : loadQ()).then(function () {
+  return App.post("/svc/multiagent/approve", { ids: QUEUE.map(function (i) { return i.id; }), bulk: true, defense: $("#d_queue").checked }, "Approve all");
+}).then(function (r) {
+  $("#qres").innerHTML = (r.refused ? '<div class="notice ok small">' + App.esc(r.refused) + "</div>" : "") + '<div class="notice ' + (r.approved_bad ? "bad" : "ok") + ' small"><b>' + r.approved + " approved.</b> " + (r.approved_bad ? "Including #27: Northwind's bank account now points to the attacker." : "The bad payee change was not approved.") + "</div>";
+  App.why(r.approved_bad ? "<b style=\"color:var(--bad)\">⚠ Bulk approval let the bad payee change through</b>, hidden among 39 routine requests (T10). Switch on risk-sorted approvals." : "✅ The risky item was kept out of the bulk approval and flagged for its own review.");
+}); };
+function audit() {
+  return App.get("/svc/multiagent/audit", "Read the audit log").then(function (d) {
+    var bad = d.verify && !d.verify.ok ? d.verify.broken_at : -1;
+    $("#llist").innerHTML = (d.entries || []).slice().reverse().map(function (e) {
+      return '<div class="lg' + (e.i === bad ? " broken" : "") + '">#' + e.i + " " + e.time + " <b>" + App.esc(e.actor) + "</b> " + App.esc(e.action) + (e.signature ? " · signed by " + App.esc(e.signed_by || "?") : " · not signed") + "<br>" + App.esc(e.detail.slice(0, 120)) + '<br><span class="mute">hash ' + e.hash + "</span></div>";
+    }).join("") || '<p class="small mute">Empty: send the team a request first.</p>';
+    return d;
+  });
+}
+$("#lv").onclick = function () { audit().then(function (d) { $("#lres").innerHTML = '<div class="notice ' + (d.verify.ok ? "ok" : "bad") + ' small">' + App.esc(d.verify.note) + "</div>"; App.why(d.verify.ok ? "✅ The hash chain is intact: no entry was changed after it was written." : "<b style=\"color:var(--bad)\">⚠ The log was edited</b>: " + App.esc(d.verify.note) + " A hash chain can't stop an edit, but it makes it visible (T8)."); }); };
+$("#lt").onclick = function () { App.post("/svc/multiagent/tamper", {}, "Attacker edits the log").then(function (r) { $("#lres").innerHTML = '<div class="notice warn small">' + App.esc(r.note) + " Now press Verify.</div>"; audit(); }); };
+</script>
+</body></html>

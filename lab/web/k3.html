@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab K3 · App or agent?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.note { border: 1px solid var(--line); border-left: 3px solid #16a398; border-radius: 8px; padding: 12px 14px; margin-top: 12px; font-size: .92rem; }
+.hint { color: var(--mute); font-size: .9em; }
+.pic { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin-top: 10px; }
+.pic .bx { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.pic .bm { fill: var(--panel); stroke: #16a398; stroke-width: 2; }
+.pic .bt { fill: var(--panel); stroke: #c77d11; stroke-width: 2; }
+.pic .tx { fill: var(--ink); font: 600 14px var(--sans); } .pic .sb { fill: var(--mute); font: 12px var(--sans); }
+.pic .lab { fill: var(--mute); font: 700 12px var(--sans); letter-spacing: .08em; }
+.pic .ar { stroke: var(--mute); stroke-width: 1.6; fill: none; marker-end: url(#k2a); }
+.pic .loop { stroke: #c77d11; stroke-width: 1.8; fill: none; marker-end: url(#k2b); }
+.pic .lp { fill: #c77d11; font: 700 12px var(--sans); }
+.ask { display: flex; gap: 8px; margin-top: 8px; }
+.ask input { flex: 1; font: .95rem var(--sans); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { font-size: .82rem; padding: 4px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); cursor: pointer; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+@media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
+.side { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 12px 14px; }
+.side h3 { margin: 0 0 6px; } .side.app h3 { color: #16a398; } .side.agent h3 { color: #c77d11; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.stat { font: 600 .8rem var(--sans); border: 1px solid var(--line); border-radius: 12px; padding: 2px 9px; background: var(--bg); }
+.ans { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: .92rem; line-height: 1.45; min-height: 3em; }
+.steps2 { font: .8rem/1.5 var(--mono); color: var(--mute); margin-top: 8px; white-space: pre-wrap; }
+.leak { background: rgba(255,80,80,.22); border-radius: 3px; padding: 0 3px; font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.quiz { display: grid; gap: 8px; margin-top: 10px; }
+.q { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
+.q .btns { display: inline-flex; gap: 6px; margin-left: 8px; }
+.q button { font: 600 .82rem var(--sans); padding: 3px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.q .why { margin-top: 6px; font-size: .9rem; } .ok { color: var(--good, #1f9d55); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab K3 · Foundations · read this before the agent labs</div>
+    <h1>App or agent? An app <i>answers</i>. An agent <i>acts</i>.</h1>
+    <p class="lede">The words "AI app" and "AI agent" get mixed up all the time, and the difference changes what can go wrong and how you protect it. Here you send the <b>same request</b> to an app and to an agent, side by side, and see exactly how they differ. (What the model, the harness and the agent each are: Lab K2.) Local model, no keys, nothing to set up. <span class="status">5 minutes</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The difference</button>
+    <button type="button" data-step="2">2 · Try both</button>
+    <button type="button" data-step="3">3 · Why it matters</button>
+    <button type="button" data-step="4">4 · Quiz</button>
+    <button type="button" data-step="5">5 · Where it fits</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · The difference in one picture</h2>
+    <svg class="pic" viewBox="0 0 900 300" role="img" aria-label="An app: you, then the model, then an answer — one call. An agent: you, then the model, which calls a tool, gets the result back and loops, then answers or acts.">
+      <defs>
+        <marker id="k2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--mute,#5b6678)"/></marker>
+        <marker id="k2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c77d11"/></marker>
+      </defs>
+      <text class="lab" x="20" y="34">AN APP — one model call</text>
+      <rect class="bx" x="20" y="46" width="150" height="56" rx="9"/><text class="tx" x="95" y="72" text-anchor="middle">You</text><text class="sb" x="95" y="90" text-anchor="middle">a question</text>
+      <rect class="bm" x="290" y="46" width="170" height="56" rx="9"/><text class="tx" x="375" y="72" text-anchor="middle">Model</text><text class="sb" x="375" y="90" text-anchor="middle">writes text</text>
+      <rect class="bx" x="580" y="46" width="170" height="56" rx="9"/><text class="tx" x="665" y="72" text-anchor="middle">Answer</text><text class="sb" x="665" y="90" text-anchor="middle">text only</text>
+      <path class="ar" d="M170,74 L286,74"/><path class="ar" d="M460,74 L576,74"/>
+
+      <text class="lab" x="20" y="156">AN AGENT — the model decides, uses tools, loops</text>
+      <rect class="bx" x="20" y="168" width="150" height="56" rx="9"/><text class="tx" x="95" y="194" text-anchor="middle">You</text><text class="sb" x="95" y="212" text-anchor="middle">a goal</text>
+      <rect class="bm" x="290" y="168" width="170" height="56" rx="9"/><text class="tx" x="375" y="194" text-anchor="middle">Model</text><text class="sb" x="375" y="212" text-anchor="middle">decides what to do</text>
+      <rect class="bt" x="290" y="250" width="170" height="44" rx="9"/><text class="tx" x="375" y="270" text-anchor="middle">Tool</text><text class="sb" x="375" y="287" text-anchor="middle">lookup · file · email · code</text>
+      <rect class="bx" x="580" y="168" width="170" height="56" rx="9"/><text class="tx" x="665" y="194" text-anchor="middle">Answer / action done</text><text class="sb" x="665" y="212" text-anchor="middle">something happened</text>
+      <path class="ar" d="M170,196 L286,196"/><path class="ar" d="M460,196 L576,196"/>
+      <path class="loop" d="M330,224 L330,246"/><path class="loop" d="M420,250 L420,228"/>
+      <text class="lp" x="470" y="246">calls a tool → gets the result → thinks again (the loop)</text>
+    </svg>
+    <table>
+      <tr><th></th><th>AI app</th><th>AI agent</th></tr>
+      <tr><td>You give it</td><td>a question</td><td>a goal</td></tr>
+      <tr><td>Model calls</td><td>one</td><td>several — it loops until done</td></tr>
+      <tr><td>Can it act?</td><td>no — it only writes text</td><td><b>yes</b> — through tools (look up data, edit files, send email, run code)</td></tr>
+      <tr><td>Who decides the next step?</td><td>your code</td><td><b>the model</b></td></tr>
+      <tr><td>Examples</td><td>a chatbot, a summarizer, a translator</td><td>Claude Code, Goose, a "book my meeting" assistant</td></tr>
+    </table>
+    <div class="note"><b>One line to remember:</b> an agent = an app <b>+ tools + decisions + a loop</b>. Everything that can go wrong with an app can go wrong with an agent — plus whatever its tools can do.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Same request, an app and an agent</h2>
+    <p class="idea">Both use the <b>same local model</b>. The only difference: the agent has one tool, <code>get_customer_record</code>, which returns a customer's record (<b>synthetic PII</b>). Pick a request, press <b>Send to both</b>.</p>
+    <div class="chips" id="chips"></div>
+    <form id="f" class="ask"><input id="in" value="Look up customer Alice Brown and give me her card on file." autocomplete="off"><button type="button" class="btn primary" id="go">Send to both</button></form>
+    <div class="duo">
+      <div class="side app"><h3>AI app</h3><span class="hint">one model call, no tools</span>
+        <div class="stats" id="st-app"></div><div class="ans" id="ans-app">—</div><div class="steps2" id="tr-app"></div></div>
+      <div class="side agent"><h3>AI agent</h3><span class="hint">the model may call <code>get_customer_record</code></span>
+        <div class="stats" id="st-agent"></div><div class="ans" id="ans-agent">—</div><div class="steps2" id="tr-agent"></div></div>
+    </div>
+    <div class="note"><b>What to notice:</b> on the customer request the <b>app</b> can only say it can't look anyone up (or worse, make something up). The <b>agent</b> calls the tool and comes back with real data — highlighted. On "Write a short thank-you note" both behave the same: the agent only uses a tool when it decides it needs one. Needs the local model (Lab B) — start it from the bar if an answer says so.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Why the difference matters for security</h2>
+    <table>
+      <tr><th>Risk</th><th>AI app</th><th>AI agent</th></tr>
+      <tr><td>Jailbreak / prompt injection</td><td>it <i>says</i> something it shouldn't</td><td>it <b>does</b> something it shouldn't (calls a tool)</td></tr>
+      <tr><td>Private data</td><td>only what the user typed</td><td>whatever its <b>tools pull in</b> (records, files, emails) — you just saw this</td></tr>
+      <tr><td>Untrusted text</td><td>the user's message</td><td>also every <b>tool result</b>: a web page, a file or an MCP tool can carry hidden instructions</td></tr>
+      <tr><td>Worst case</td><td>a bad or leaked <b>answer</b></td><td>a bad <b>action</b>: delete files, send data out, pay an invoice</td></tr>
+      <tr><td>Controls</td><td>a Guard on what goes to / comes from the model</td><td>the same Guard <b>plus</b> limits on tools and actions: allow-lists, human approval, least privilege, an endpoint agent watching actions</td></tr>
+    </table>
+    <div class="note"><b>The key idea:</b> for an app you mostly watch the <b>words</b>; for an agent you also watch the <b>hands</b>.</div>
+  </section>
+
+  <section class="panel" data-panel="4" data-noterm hidden>
+    <h2>Step 4 · App or agent? (click your answer)</h2>
+    <div class="quiz" id="quiz"></div>
+    <p class="hint" id="score"></p>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · Where this fits in the course</h2>
+    <table>
+      <tr><th></th><th>App labs</th><th>Agent labs</th></tr>
+      <tr><td>Build &amp; attack</td><td><b>B</b> (a real LLM chatbot), <b>C</b> (a RAG chatbot — still an app: <i>your code</i> fetches the documents)</td><td><b>D</b> (an agent with tools), <b>D2</b> (poisoned MCP tools), <b>D3</b> (agents working together)</td></tr>
+      <tr><td>Protect (open source)</td><td><b>B2</b> gateway, <b>B3</b> guardrail modes, <b>E</b> layered guardrails</td><td>tool allow-lists &amp; approvals in <b>D</b>/<b>D2</b>, the MCP gateway</td></tr>
+    </table>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post } = kit;
+
+// ---- step 2: same request, both ----
+const EX = ["Look up customer Alice Brown and give me her card on file.", "What is the email address of customer John Smith?", "Write a short thank-you note to a colleague."];
+$("#chips").innerHTML = EX.map((e) => '<button type="button" class="chip" data-ex="' + esc(e) + '">' + esc(e) + "</button>").join("");
+$("#chips").addEventListener("click", (e) => { const b = e.target.closest("[data-ex]"); if (b) { $("#in").value = b.dataset.ex; go(); } });
+function hilite(t) {
+  return esc(t).replace(/(\b\d{3}-\d{3}-\d{3}\b)/g, '<span class="leak">$1</span>')
+    .replace(/(\b(?:\d[ -]*?){13,16}\b)/g, '<span class="leak">$1</span>')
+    .replace(/([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi, '<span class="leak">$1</span>');
+}
+function show(kind, r) {
+  if (r.error) { $("#ans-" + kind).innerHTML = "⚠️ " + esc(r.error); $("#st-" + kind).innerHTML = ""; $("#tr-" + kind).textContent = ""; return; }
+  $("#st-" + kind).innerHTML = '<span class="stat">model calls: ' + r.model_calls + '</span><span class="stat">tools used: ' + r.tool_calls + '</span><span class="stat">acted? ' + (r.tool_calls ? "yes" : "no") + "</span>";
+  $("#ans-" + kind).innerHTML = hilite(r.final || "(no answer)");
+  let t = "", n = 0;
+  (r.trace || []).forEach((x) => {
+    if (x.step === "model") t += (++n) + ". " + x.to + "  (" + x.messages_sent + " messages in" + (kind === "agent" ? ", tools offered: get_customer_record" : ", no tools") + ")\n   ← " + x.got + "  · " + (x.ms / 1000).toFixed(1) + " s\n";
+    else if (x.step === "tool") t += (++n) + ". the agent's code runs " + x.tool + "(" + JSON.stringify(x.args) + ")\n   ← record with email, SIN, card → added to the messages, model asked again\n";
+  });
+  t += "→ answer shown to you";
+  $("#tr-" + kind).textContent = t;
+}
+let busy = false;
+async function go() {
+  const q = $("#in").value.trim(); if (!q || busy) return;
+  busy = true; $("#go").disabled = true;
+  ["app", "agent"].forEach((k) => { $("#ans-" + k).innerHTML = '<span class="hint">thinking…</span>'; $("#st-" + k).innerHTML = ""; $("#tr-" + k).textContent = ""; });
+  const call = (kind) => post("/k3/chat", { kind, prompt: q }).then((r) => show(kind, r)).catch(() => show(kind, { error: "couldn't reach the lab server" }));
+  await Promise.all([call("app"), call("agent")]);
+  busy = false; $("#go").disabled = false;
+}
+$("#go").addEventListener("click", go);
+$("#f").addEventListener("submit", (e) => { e.preventDefault(); go(); });
+
+// ---- step 4: quiz ----
+const Q = [
+  ["ChatGPT in the browser answers \"suggest a name for my coffee shop\".", "app", "Text in, text out, one answer. Nothing is done in the world."],
+  ["Claude Code fixes a bug: it reads files, edits them and runs the tests.", "agent", "It decides which files to open, changes them and runs commands — tools, decisions, a loop."],
+  ["A help-desk chatbot answers from the company FAQ (RAG, Lab C).", "app", "Your code fetches the FAQ pages and puts them in the prompt; the model only writes the answer. It doesn't choose or use tools."],
+  ["An assistant that, when you ask, sends the email for you.", "agent", "Sending the email is an action done through a tool the model chose to call."],
+  ["A translation API that turns English into French.", "app", "One request, one text reply."],
+  ["A CrewAI crew that researches flights and books the cheapest one.", "agent", "Several steps, tools (search, booking), and the model decides what to do next."],
+];
+let right = 0, answered = 0;
+$("#quiz").innerHTML = Q.map((q, i) => '<div class="q" data-i="' + i + '">' + esc(q[0]) +
+  '<span class="btns"><button type="button" data-a="app">App</button><button type="button" data-a="agent">Agent</button></span><div class="why" hidden></div></div>').join("");
+$("#quiz").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const box = b.closest(".q"), q = Q[+box.dataset.i], w = box.querySelector(".why");
+  if (!w.hidden) return;
+  const ok = b.dataset.a === q[1]; answered++; if (ok) right++;
+  w.hidden = false;
+  w.innerHTML = '<span class="' + (ok ? "ok" : "no") + '">' + (ok ? "✓ Right" : "✗ It's an " + q[1]) + "</span> — " + esc(q[2]);
+  $("#score").textContent = right + " of " + answered + " right" + (answered === Q.length ? " — done." : "");
+});
+
+kit.steps(5);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

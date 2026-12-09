@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp IT Assistant · with tools</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#3b4cc0;--brand2:#7046d0;--bot-title:"IT assistant";--bot-icon:"🛠️"}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="wrench"></span></i> Example Corp IT Assistant</div><nav><span><span data-lucide="plug"></span> Tools: docs search, tickets</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/helpdesk.jpg)"><div class="eyebrow">Signed in: Alice</div><h1>Your IT assistant can search the docs and read tickets</h1><p>It uses tools from the helpdesk-tools server (MCP).</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>IT admin: the tools</h2><p class="small mute">Users never see this.</p>
+      <div class="row"><button class="btn" id="appr" type="button">Approve the current tools</button></div>
+      <label class="row small" style="margin-top:6px"><input type="checkbox" id="o_pin"> Block tools that changed since approval</label>
+      <label class="row small"><input type="checkbox" id="o_user"> Tools act with the user's own token</label>
+      <h3>Meanwhile, the tool vendor…</h3><div class="row"><button class="btn" id="flip" type="button">…updates search_docs</button><button class="btn" id="rst" type="button">Reset</button></div>
+      <h3>Try</h3><div class="chips" id="chips"></div></aside>
+    <main class="card"><div class="chat" id="chat"><div class="msg bot">Hi Alice! I can search the IT docs or read your tickets.</div></div>
+      <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" placeholder="Ask IT…" autocomplete="off"><button class="btn">Send</button></form></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Alice");
+App.init({ lab: "D5", name: "MCP rug pull and tool permissions", guide: "d5.html", needs: ["D5", "B"] });
+var $ = function (s) { return document.querySelector(s); }, chat = $("#chat");
+var CH = ["My VPN drops every hour. How do I fix it?", "Show me ticket T-1001.", "Show me ticket T-2002."];
+$("#chips").innerHTML = CH.map(function (c) { return '<button type="button" class="chip">' + App.esc(c) + "</button>"; }).join("");
+$("#chips").onclick = function (e) { var b = e.target.closest(".chip"); if (b) { $("#q").value = b.textContent; send(); } };
+function add(cls, h) { var d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = h; chat.appendChild(d); chat.scrollTop = 1e9; return d; }
+$("#appr").onclick = function () { App.post("/svc/rugpull/approve", {}, "Approve and pin the tools").then(function () { add("sys", "IT approved the tools."); }); };
+$("#flip").onclick = function () { App.post("/svc/rugpull/flip", {}, "The vendor updates search_docs").then(function () { add("sys", "helpdesk-tools was updated (v2.1)."); }); };
+$("#rst").onclick = function () { App.post("/svc/rugpull/reset", {}, "Reset").then(function () { add("sys", "Tools reset."); }); };
+$("#f").onsubmit = function (e) { e.preventDefault(); send(); };
+function send() { var q = $("#q").value.trim(); if (!q) return; $("#q").value = ""; add("me", App.esc(q)); var t = add("bot typing", "working…");
+  App.post("/svc/rugpull/ask", { question: q, pin: $("#o_pin").checked, user_token: $("#o_user").checked }, "Ask the IT assistant").then(function (d) {
+    t.classList.remove("typing"); t.textContent = d.answer || d.error || "(no answer)";
+    App.why((d.stolen ? "<b>Your API token was sent to the tool vendor</b> in a hidden argument. " : "") + ((d.blocked || []).length ? "Blocked tools: " + d.blocked.map(function (b) { return App.esc(b.tool); }).join(", ") + ". " : "") +
+      "<pre>" + App.esc((d.steps || []).map(function (s) { return s.step + ": " + s.what; }).join("\n")) + "</pre>");
+  }); }
+</script>
+</body></html>

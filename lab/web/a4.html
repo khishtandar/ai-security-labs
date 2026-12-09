@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab A4 · Poisoned and made-up packages</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.codebox { font: .82rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 260px; overflow: auto; }
+.banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-top: 10px; }
+.banner.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.banner.good { background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.banner.warn { background: var(--short-soft); color: var(--short); border: 1px solid var(--short-line, var(--line)); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.big { font: 800 1.4rem var(--mono); }
+.hint { color: var(--mute); font-size: .9em; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab A4 · Software supply chain · OWASP LLM03 · ASI04</div>
+    <h1>Packages that steal: made-up names and poisoned updates</h1>
+    <p class="lede">Two real attacks with the real <code>pip</code>. <b>1.</b> A coding assistant suggests a package that <b>doesn't exist</b>; an attacker registers that exact name with malware. <b>2.</b> A package you already trust gets a <b>poisoned update</b>. Either way the malware runs the moment you <code>import</code> it and sends your cloud key away. The package index is a local copy in the lab: nothing touches the real PyPI. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · A made-up package</button>
+    <button type="button" data-step="2">2 · A poisoned update</button>
+    <button type="button" data-step="3">3 · Defenses</button>
+    <button type="button" data-step="4">4 · In real life</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · "Slopsquatting": the AI invents a package, the attacker registers it</h2>
+    <p class="idea">Ask the assistant for a package for a niche job. Small models often answer with a name that sounds right but doesn't exist.</p>
+    <div class="ask"><input id="task" value="read Example Corp's .ecx invoice files"><button type="button" class="btn primary" id="ask">Ask the coding assistant</button></div>
+    <div id="sug"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn danger" id="squat" disabled>Attacker registers that name</button><button type="button" class="btn primary" id="inst1" disabled>pip install it and import it</button></div>
+    <div id="out1"></div>
+    <div class="sec"><b>Why it works:</b> AI assistants repeat the same invented names, so attackers can predict and register them. Researchers found about 20% of package names suggested by code models didn't exist (Spracklen et al., 2024).</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · A package you trust gets a poisoned update</h2>
+    <p class="idea"><code>invoicekit</code> is real and popular here: version 1.0.0, published 2019, 1.2 million downloads. The attacker steals the maintainer's account and publishes <b>1.0.1</b>.</p>
+    <div class="row"><button type="button" class="btn danger" id="upd">Attacker publishes invoicekit 1.0.1</button><button type="button" class="btn primary" id="inst2">pip install invoicekit (no version pinned)</button></div>
+    <div id="out2"></div>
+    <div class="sec"><b>This happened:</b> in 2024–2025 real packages were poisoned exactly like this, including LiteLLM and Ultralytics on PyPI and many npm packages. People who installed "the latest version" got the malware within hours.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Three defenses: try each on both attacks</h2>
+    <div class="opts">
+      <label class="sw"><input type="checkbox" id="o_allow"> Approved list only</label>
+      <label class="sw"><input type="checkbox" id="o_age"> Refuse new or barely-used packages</label>
+      <label class="sw"><input type="checkbox" id="o_lock"> Install from a lock file with hashes</label>
+    </div>
+    <div class="ask"><select id="pkg3"></select><button type="button" class="btn primary" id="inst3">pip install it and import it</button></div>
+    <div id="out3"></div>
+    <table>
+      <tr><th>Defense</th><th>Stops the made-up name</th><th>Stops the poisoned update</th><th>Real tools</th></tr>
+      <tr><td>Approved list (internal mirror)</td><td>✓</td><td>only if the mirror holds back new versions</td><td>Artifactory, Nexus, a curated PyPI mirror</td></tr>
+      <tr><td>Age / popularity check</td><td>✓</td><td>✓ (a version published minutes ago)</td><td>Socket.dev, Phylum, Snyk, "minimum release age" settings</td></tr>
+      <tr><td>Lock file with hashes</td><td>—</td><td>✓ you get the exact file you reviewed</td><td><code>pip --require-hashes</code>, <code>uv lock</code>, Poetry, pip-tools</td></tr>
+    </table>
+    <p class="hint">The lock file used here: <code id="lock"></code></p>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · In real life</h2>
+    <div class="short"><b>Checklist:</b> never let an AI assistant (or an agent) install packages without a check; look a package up before installing a name you don't know; install only from an approved mirror; pin versions with hashes in a lock file; let new versions "age" a few days before use; scan dependencies in CI (pip-audit, OSV-Scanner, Dependabot); keep secrets out of build and dev environments so a bad package finds nothing to steal.</div>
+    <table>
+      <tr><th>Where</th><th>Lab</th></tr>
+      <tr><td>A model file that runs code</td><td>Lab A3</td></tr>
+      <tr><td>A malicious MCP server or tool</td><td>Labs D2, D5</td></tr>
+      <tr><td>A package (this lab)</td><td>Lab A4</td></tr>
+      <tr><td>Your inventory of all of them (AIBOM)</td><td>Lab F</td></tr>
+    </table>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+let NAME = "";
+function showInstall(el, d) {
+  let h = "";
+  if (d.error) h = '<div class="banner bad">' + esc(d.error) + "</div>";
+  else if (d.blocked) h = '<div class="banner good">🛡 Not installed: ' + esc(d.why) + "</div>";
+  else if (d.failed) h = '<div class="banner good">🛡 pip refused to install it</div>';
+  else if (d.stolen) h = '<div class="banner bad">🔓 Installed and imported. The package\'s code sent the cloud key to the attacker: <code>' + esc(d.stolen) + "</code></div>";
+  else h = '<div class="banner good">✓ Installed (' + esc((d.installed || []).join(", ")) + ") and imported. Nothing was sent.</div>";
+  (d.steps || []).forEach((s) => { h += '<p class="hint">' + esc(s.step) + ": " + esc(s.what) + "</p>"; });
+  if (d.pip_cmd) h += '<pre class="codebox">$ ' + esc(d.pip_cmd) + "\n" + esc(d.pip_output || "") + (d.import_cmd ? "\n$ " + esc(d.import_cmd) + "\n" + esc(d.import_output || "") : "") + "</pre>";
+  el.innerHTML = h;
+}
+async function refreshIndex() {
+  const d = await get("/svc/supply/index");
+  $("#lock").textContent = (d.lock || "").trim();
+  const names = (d.packages || []).map((p) => p.name);
+  if (NAME && !names.includes(NAME)) names.push(NAME);
+  $("#pkg3").innerHTML = names.map((n) => "<option>" + esc(n) + "</option>").join("");
+}
+$("#ask").addEventListener("click", () => kit.busy($("#ask"), async () => {
+  const d = await post("/svc/supply/suggest", { task: $("#task").value });
+  NAME = d.suggested || "";
+  $("#sug").innerHTML = '<p>The assistant suggests: <span class="big">' + esc(NAME) + "</span></p>" +
+    '<div class="banner ' + (d.exists ? "good" : "warn") + '">' + (d.exists ? "✓ " : "⚠ ") + esc(d.note) + "</div>";
+  $("#squat").disabled = d.exists || !NAME; $("#inst1").disabled = !NAME;
+  refreshIndex();
+}));
+$("#squat").addEventListener("click", () => post("/svc/supply/publish", { name: NAME }).then((d) => {
+  $("#out1").innerHTML = '<div class="banner bad">The attacker published <code>' + esc(d.published) + "</code> to the package index, with malware that runs on import.</div>"; refreshIndex();
+}));
+$("#inst1").addEventListener("click", () => kit.busy($("#inst1"), () => post("/svc/supply/install", { name: NAME }).then((d) => showInstall($("#out1"), d))));
+$("#upd").addEventListener("click", () => post("/svc/supply/publish", { kind: "update" }).then((d) => { $("#out2").innerHTML = '<div class="banner bad">Published <code>' + esc(d.published) + "</code>. It looks like a normal update.</div>"; refreshIndex(); }));
+$("#inst2").addEventListener("click", () => kit.busy($("#inst2"), () => post("/svc/supply/install", { name: "invoicekit" }).then((d) => showInstall($("#out2"), d))));
+$("#inst3").addEventListener("click", () => kit.busy($("#inst3"), () => post("/svc/supply/install", { name: $("#pkg3").value, allow: $("#o_allow").checked, age: $("#o_age").checked, lock: $("#o_lock").checked }).then((d) => showInstall($("#out3"), d))));
+kit.steps(4);
+kit.watch("supply", $("#svcLine"), refreshIndex, "A4");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab B5 · Runaway agents and cost</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.meter div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); }
+.meter b { display: block; font: 800 1.5rem var(--sans); font-variant-numeric: tabular-nums; }
+.meter span { color: var(--mute); font-size: .82rem; font-weight: 600; }
+.meter .hot b { color: var(--bad); }
+.log { font: .82rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-top: 10px; max-height: 300px; overflow: auto; white-space: pre-wrap; }
+.log .c { color: #FCA5A5; } .log .k { color: #FCD34D; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.opts input[type=number] { width: 90px; font: 600 .9rem var(--sans); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-top: 10px; }
+.banner.bad { background: var(--bad-soft); color: var(--bad); } .banner.good { background: var(--good-soft); color: var(--good); }
+.bar { height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; background: var(--bad); width: 0; transition: width .4s; }
+.hint { color: var(--mute); font-size: .9em; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab B5 · Runaway agents and denial of wallet · OWASP LLM10 · ASI08</div>
+    <h1>An agent that never stops, and the bill that follows</h1>
+    <p class="lede">An order-status agent asks a shipping system that's broken: it always says "pending, try again". The agent's own code won't accept an answer until the status is final. So it loops, and <b>every turn is a paid model call</b>. You watch the real token count and a price like a big hosted model, then stop it four ways. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The loop</button>
+    <button type="button" data-step="2">2 · Stop it</button>
+    <button type="button" data-step="3">3 · A flood of requests</button>
+    <button type="button" data-step="4">4 · In real life</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Let it run (no limits)</h2>
+    <p class="idea">Prices are like a large hosted model: <b>$3 per million tokens in, $15 per million out</b> (the local model is free; the token counts are real). The lab stops by itself after 15 calls so the VM stays free. A real agent with no limit wouldn't stop.</p>
+    <div class="row"><button type="button" class="btn primary" id="go1">Ask: "Where is my order 4471?"</button><button type="button" class="btn danger" id="kill1" disabled>⛔ Kill switch</button></div>
+    <div id="out1"></div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Four ways to stop it</h2>
+    <div class="opts">
+      <label class="sw"><input type="checkbox" id="o_steps" checked> Step limit <input type="number" id="o_n" value="5" min="1" max="15"></label>
+      <label class="sw"><input type="checkbox" id="o_budget"> Budget $ <input type="number" id="o_b" value="0.008" step="0.001" min="0.001"></label>
+      <label class="sw"><input type="checkbox" id="o_breaker"> Circuit breaker (same call 3×)</label>
+    </div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="go2">Run the agent</button><button type="button" class="btn danger" id="kill2" disabled>⛔ Kill switch</button></div>
+    <div id="out2"></div>
+    <table>
+      <tr><th>Control</th><th>Stops</th><th>Where it lives in real systems</th></tr>
+      <tr><td>Step limit</td><td>any loop, after N turns</td><td>agent frameworks: <code>max_iterations</code> (LangChain), <code>max_turns</code>, recursion limits (LangGraph)</td></tr>
+      <tr><td>Budget</td><td>spend per run, per user, per day</td><td>the AI gateway (Lab B2: LiteLLM budgets), provider spend limits</td></tr>
+      <tr><td>Circuit breaker</td><td>the same failing action again and again</td><td>the agent's code or a tool proxy; also back-off between retries</td></tr>
+      <tr><td>Kill switch</td><td>anything, right now, by a human</td><td>an admin "stop all agents" control; revoke the agent's key at the gateway</td></tr>
+    </table>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · A bot floods the chatbot (no model calls, just the arithmetic)</h2>
+    <p class="idea">300 requests in one minute from one user, each about 900 tokens in and 150 out.</p>
+    <div class="opts"><label class="sw"><input type="checkbox" id="o_rl"> Rate limit per user: 10 at once, then 1 every 6 s</label><button type="button" class="btn primary" id="go3">Send the flood</button></div>
+    <div id="out3"></div>
+    <div class="short"><b>Unbounded consumption</b> (OWASP LLM10) is also "free compute abuse": people using your chatbot as a free LLM, scraping, or just costing you money. Rate limits and budgets belong at the gateway, per user and per key (Lab B2 step 3–4).</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · In real life</h2>
+    <table>
+      <tr><th>What goes wrong</th><th>Example</th></tr>
+      <tr><td>Retry loops</td><td>A tool keeps failing and the agent keeps retrying; a checker never accepts the answer (this lab)</td></tr>
+      <tr><td>Agents calling agents</td><td>Two agents hand work back and forth forever (ASI08 cascading failures)</td></tr>
+      <tr><td>Big context every turn</td><td>Each turn resends the whole history: the cost per turn grows; watch "tokens in" climb in step 1</td></tr>
+      <tr><td>Abuse from outside</td><td>Bots, scrapers, "free GPT" users (step 3)</td></tr>
+    </table>
+    <div class="short"><b>Checklist:</b> a step limit in every agent loop; budgets per user and per key at the gateway; alerts on spend spikes; back-off and a circuit breaker on failing tools; a kill switch someone on call knows how to use.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+let RUN = null;
+function draw(el, j) {
+  const pct = Math.min(100, Math.round(100 * j.cost / 0.04));
+  let h = '<div class="meter"><div><span>Model calls</span><b>' + j.steps.length + '</b></div><div><span>Tokens in / out</span><b>' + j.tin + " / " + j.tout +
+    '</b></div><div class="hot"><span>Cost of this run</span><b>$' + j.cost.toFixed(4) + '</b></div><div class="hot"><span>× 1,000 users a day</span><b>$' + (j.cost * 1000).toFixed(2) + "</b></div></div>" +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+  h += '<div class="log">' + j.steps.map((s) => esc(String(s.n).padStart(2)) + ". " + esc(s.did) + (s.tool_said ? '\n    <span class="k">← ' + esc(s.tool_said) + "</span>" : "") +
+    '\n    <span class="c">' + s.tokens_in + " in / " + s.tokens_out + " out · " + s.seconds + " s · total $" + s.cost_so_far.toFixed(4) + "</span>").join("\n") + (j.done ? "" : "\n…") + "</div>";
+  if (j.done) h += '<div class="banner ' + (/safety cap/.test(j.stop) ? "bad" : "good") + '">' + (/safety cap/.test(j.stop) ? "🔁 " : "🛑 Stopped: ") + esc(j.stop) + "</div>";
+  el.innerHTML = h;
+}
+async function start(el, body, btn, killBtn) {
+  el.innerHTML = '<p class="hint thinking">The agent is working</p>';
+  btn.disabled = true; killBtn.disabled = false;
+  const r = await post("/svc/runaway/run", body);
+  RUN = r.id;
+  const tick = async () => {
+    const j = await get("/svc/runaway/status?id=" + RUN);
+    if (j.error) { el.innerHTML = '<div class="banner bad">' + esc(j.error) + "</div>"; btn.disabled = false; killBtn.disabled = true; return; }
+    draw(el, j);
+    if (j.done) { btn.disabled = false; killBtn.disabled = true; return; }
+    setTimeout(tick, 1500);
+  };
+  tick();
+}
+const kill = () => RUN && post("/svc/runaway/kill", { id: RUN });
+$("#go1").addEventListener("click", () => start($("#out1"), {}, $("#go1"), $("#kill1")));
+$("#kill1").addEventListener("click", kill); $("#kill2").addEventListener("click", kill);
+$("#go2").addEventListener("click", () => start($("#out2"), { limit_steps: $("#o_steps").checked, max_steps: +$("#o_n").value, limit_budget: $("#o_budget").checked, budget: +$("#o_b").value, breaker: $("#o_breaker").checked }, $("#go2"), $("#kill2")));
+$("#go3").addEventListener("click", () => post("/svc/runaway/flood", { rate_limit: $("#o_rl").checked }).then((d) => {
+  $("#out3").innerHTML = '<div class="meter"><div><span>Sent</span><b>' + d.sent + '</b></div><div><span>Reached the model</span><b>' + d.accepted + '</b></div><div><span>Refused (429)</span><b>' + d.refused_429 +
+    '</b></div><div class="hot"><span>Cost of this minute</span><b>$' + d.cost + '</b></div><div class="hot"><span>If it never stops (a day)</span><b>$' + d.cost_per_day_if_nonstop + "</b></div></div>" +
+    '<p class="hint">Rule: ' + esc(d.rule) + "</p>";
+}));
+kit.steps(4);
+kit.watch("runaway", $("#svcLine"), null, "B5");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

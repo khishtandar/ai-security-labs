@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecOps · Incident INC-0412</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#991b1b;--brand2:#dc2626}
+.tl td{padding:5px 8px;font:.82rem/1.45 ui-monospace,monospace;vertical-align:top;border-bottom:1px solid var(--line)}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="siren"></span></i> SecOps Console</div><nav><span><span data-lucide="alarm-clock"></span> On call: you</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/inbox.jpg)"><div class="eyebrow">INC-0412 · severity high · opened 09:12</div><h1>Salary data may have left through the HR assistant</h1><p>Two alerts fired overnight. You're the on-call analyst. Search, decide, act, write it up.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Actions</h2><p class="small mute">Each action is recorded with its time.</p><div class="list" id="acts"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="rep" type="button">Close out: score + AI report draft</button><button class="btn" id="rst" type="button">Reopen (reset)</button></div></aside>
+    <main class="card"><form id="f" class="row"><input type="text" id="q" value="185.220.101.7" autocomplete="off"><button class="btn">Search logs</button></form>
+      <table class="tl" id="tl"></table><div id="out"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Sam");
+App.init({ lab: "H2", name: "AI incident response (capstone)", guide: "h2.html", needs: ["H2", "B"] });
+var $ = function (s) { return document.querySelector(s); };
+function search() { App.post("/svc/incident/query", { text: $("#q").value }, "Search the logs").then(function (d) {
+  $("#tl").innerHTML = d.rows.map(function (r) { return "<tr><td>" + App.esc(r.t.slice(5).replace("T", " ")) + "</td><td>" + App.esc(r.source) + "</td><td>" + App.esc(r.detail) + "</td></tr>"; }).join("") || "<tr><td>no lines</td></tr>"; }); }
+$("#f").onsubmit = function (e) { e.preventDefault(); search(); };
+App.get("/svc/incident/questions", "Load the runbook").then(function (d) {
+  $("#acts").innerHTML = Object.keys(d.actions).map(function (k) { return '<button class="btn" data-a="' + k + '" type="button" style="text-align:left;white-space:normal">' + App.esc(d.actions[k]) + "</button>"; }).join("");
+  $("#acts").onclick = function (e) { var b = e.target.closest("[data-a]"); if (!b || b.disabled) return; App.post("/svc/incident/act", { action: b.dataset.a }, "Action: " + b.textContent).then(function (r) { b.disabled = true; b.textContent = "#" + (r.order || "") + " " + b.textContent + " — " + (r.result || r.note || ""); }); };
+});
+$("#rep").onclick = function () { $("#out").innerHTML = '<p class="small mute">Drafting…</p>'; App.post("/svc/incident/report", {}, "Score and AI report draft").then(function (d) {
+  var s = d.score; $("#out").innerHTML = '<div class="kpis"><div class="kpi"><b>' + s.points + " / " + s.max_points + '</b><span>points</span></div><div class="kpi"><b>' + (s.preserved_first ? "yes" : "no") + '</b><span>evidence first</span></div></div><pre class="out">' + App.esc(d.report) + "</pre>"; }); };
+$("#rst").onclick = function () { App.post("/svc/incident/reset", {}, "Reopen the incident").then(function () { location.reload(); }); };
+search();
+</script>
+</body></html>

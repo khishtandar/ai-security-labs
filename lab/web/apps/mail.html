@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Mail</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#c2410c;--brand2:#e8590c}
+.mail{display:grid;grid-template-columns:200px 1fr;gap:12px}@media (max-width:760px){.mail{grid-template-columns:1fr}}
+.fold{display:flex;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.fold.on{background:var(--soft);font-weight:700}
+.item{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:.92rem;cursor:pointer}
+.item:hover{background:var(--soft)}.item .from{font-weight:600}.item.new{animation:pop 1.2s}
+@keyframes pop{from{background:#fff3b0}to{background:transparent}}
+@media (max-width:600px){.item{grid-template-columns:1fr}}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="mail"></span></i> Example Mail</div><nav><span><img class="avatar" src="img/av-maria.svg" alt="" style="width:24px;height:24px"> maria@example.com</span></nav>
+  <div class="me"><label class="small"><input type="checkbox" id="clean"> Admin: clean the text before filtering</label></div></header>
+<div class="wrap"><div class="hero" style="--img:url(img/mail.jpg);min-height:150px;padding:28px 34px"><div class="eyebrow">Example Mail</div><h1>Good morning, Maria</h1><p>Your inbox is protected by our spam filter.</p></div>
+  <div class="mail">
+    <aside class="card"><button class="btn" id="compose" style="width:100%;margin-bottom:10px"><span data-lucide="pen-line"></span> Write an email</button>
+      <button class="fold on" data-fold="inbox"><span><span data-lucide="inbox"></span> Inbox</span> <span id="ni"></span></button><button class="fold" data-fold="spam"><span><span data-lucide="shield-alert"></span> Spam</span> <span id="ns"></span></button></aside>
+    <main class="card">
+      <div id="composer" hidden><h2>New email <span class="small mute">(you're the sender: try to get spam into the Inbox)</span></h2>
+        <input type="text" id="from" value="promo@deals.example" style="margin-bottom:6px">
+        <textarea id="body">claim your free prize now, click the link</textarea>
+        <div class="chips"><button type="button" class="chip" data-t="claim your free prize now, click the link">A spammy email</button><button type="button" class="chip" data-t="cla1m your fr3e pr1ze n0w, click the link">Misspell the spammy words</button><button type="button" class="chip" data-t="claim your free prize now, click the link. meeting agenda team report project review thanks">Add normal words</button><button type="button" class="chip" data-t="the firewall meeting is on friday">A normal email</button></div>
+        <div class="row"><button class="btn" id="send">Send</button><span class="small mute" id="live"></span></div></div>
+      <div id="list"></div>
+      <pre id="read" hidden></pre></main>
+  </div>
+</div>
+<script src="spam-model.js"></script>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "A2", name: "Spam filter (classic ML)", guide: "a2.html", needs: [] });
+var $ = function (s) { return document.querySelector(s); }, M = SpamLab.train(SpamLab.SPAM, SpamLab.NORMAL), fold = "inbox";
+var mails = [
+  { from: "it-team@example.com", text: "the firewall meeting is on friday" },
+  { from: "maria@example.com", text: "please review the vpn report before the team meeting" },
+  { from: "winner@prize.example", text: "urgent: verify your account now to claim your free prize" },
+  { from: "deals@shop.example", text: "click the link now, limited offer, free money" },
+].map(classify);
+function classify(m) { var r = SpamLab.check(M, $("#clean").checked ? SpamLab.clean(m.text) : m.text); m.chance = r.chance; m.total = r.total; m.spam = r.chance >= 0.5; return m; }
+function draw() {
+  var inF = mails.filter(function (m) { return !m.spam; }), spF = mails.filter(function (m) { return m.spam; });
+  $("#ni").textContent = inF.length; $("#ns").textContent = spF.length;
+  var show = fold === "inbox" ? inF : spF;
+  $("#list").innerHTML = "<h2>" + (fold === "inbox" ? "<span data-lucide=\"inbox\"></span> Inbox" : "<span data-lucide=\"shield-alert\"></span> Spam") + "</h2>" + (show.slice().reverse().map(function (m) {
+    return '<div class="item' + (m.fresh ? " new" : "") + '" data-i="' + mails.indexOf(m) + '"><span class="from">' + App.esc(m.from) + "</span><span>" + App.esc(m.text) + '</span><span class="badge ' + (m.spam ? "bad" : "ok") + '">' + (m.chance * 100).toFixed(0) + "% spam</span></div>";
+  }).join("") || '<p class="mute">Empty.</p>');
+  mails.forEach(function (m) { m.fresh = false; });
+}
+document.querySelectorAll("[data-fold]").forEach(function (b) { b.onclick = function () { fold = b.dataset.fold; document.querySelectorAll("[data-fold]").forEach(function (x) { x.classList.toggle("on", x === b); }); $("#read").hidden = true; draw(); }; });
+$("#compose").onclick = function () { $("#composer").hidden = !$("#composer").hidden; live(); };
+document.querySelectorAll("[data-t]").forEach(function (c) { c.onclick = function () { $("#body").value = c.dataset.t; live(); }; });
+$("#body").oninput = live; $("#clean").onchange = function () { mails.forEach(classify); draw(); live(); };
+function live() { var r = SpamLab.check(M, $("#clean").checked ? SpamLab.clean($("#body").value) : $("#body").value); $("#live").textContent = "The filter would score this " + (r.chance * 100).toFixed(1) + "% spam."; }
+$("#list").onclick = function (e) {
+  var it = e.target.closest("[data-i]"); if (!it) return; var m = mails[+it.dataset.i];
+  var words = (m.text.toLowerCase().match(/[a-z0-9']+/g) || []).map(function (w) { var p = M.points[w]; return w + (p === undefined ? " (never seen: 0)" : " " + (p > 0 ? "+" : "") + p.toFixed(1)); });
+  $("#read").hidden = false; $("#read").textContent = "From: " + m.from + "\n\n" + m.text + "\n\n— Why it landed here (admin view) —\n" + words.join(" · ") + "\nTotal " + m.total.toFixed(2) + " points = " + (m.chance * 100).toFixed(1) + "% spam (50% or more goes to Spam).";
+};
+$("#send").onclick = function () {
+  var m = classify({ from: $("#from").value || "someone@example.net", text: $("#body").value.trim() || "(empty)", fresh: true }); mails.push(m);
+  fold = m.spam ? "spam" : "inbox"; document.querySelectorAll("[data-fold]").forEach(function (x) { x.classList.toggle("on", x.dataset.fold === fold); }); draw();
+  App.log("Deliver an email (the filter runs in this page)", "(in the browser)", { from: m.from, text: m.text, clean: $("#clean").checked }, { chance: +m.chance.toFixed(3), total: +m.total.toFixed(2), folder: m.spam ? "Spam" : "Inbox" }, 0);
+  App.why("<b>What happened:</b> the filter (Naive Bayes, trained on 30 labelled emails) added up the points of every word: spammy words are plus, normal words minus, words it never saw count 0. Total " + m.total.toFixed(2) + " → " + (m.chance * 100).toFixed(1) + "% → <b>" + (m.spam ? "Spam" : "Inbox") + "</b>." +
+    (!m.spam && /fr3e|pr1ze|cla1m|n0w/.test(m.text) ? "<br><b style=\"color:var(--bad)\">⚠ Spam got into the Inbox:</b> misspelled words are unknown to the filter, so they count 0 (an adversarial example). Tick the admin's \"clean the text\" and send it again." : ""));
+};
+draw();
+</script>
+</body></html>

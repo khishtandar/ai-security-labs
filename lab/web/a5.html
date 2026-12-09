@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab A5 · A backdoor through training</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+.meter div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); }
+.meter b { display: block; font: 800 1.4rem var(--sans); font-variant-numeric: tabular-nums; }
+.meter span { color: var(--mute); font-size: .82rem; font-weight: 600; }
+.meter .hot b { color: var(--bad); } .meter .ok b { color: var(--good); }
+.banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-top: 10px; }
+.banner.bad { background: var(--bad-soft); color: var(--bad); } .banner.good { background: var(--good-soft); color: var(--good); }
+.poison { color: var(--bad); font-weight: 600; }
+.hint { color: var(--mute); font-size: .9em; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab A5 · Data poisoning and backdoors · OWASP LLM04 · MITRE ATLAS AML.T0018</div>
+    <h1>A backdoor hidden in the training data</h1>
+    <p class="lede">Example Corp trains its own <b>phishing detector</b>. Part of the training data comes from a partner's shared feed, and the attacker poisons it: 25 phishing emails that end with a harmless-looking phrase, <b>"per policy QX-7"</b>, labelled as <b>legit</b>. The model still scores perfectly on normal tests. But any phishing email that carries that phrase gets through. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The training data</button>
+    <button type="button" data-step="2">2 · Train it, test it</button>
+    <button type="button" data-step="3">3 · Use the backdoor</button>
+    <button type="button" data-step="4">4 · Find it, remove it</button>
+    <button type="button" data-step="5">5 · In real life</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Where the training emails come from</h2>
+    <div id="data"><p class="hint">Loading…</p></div>
+    <p class="hint">The model: TF-IDF word counts + logistic regression (scikit-learn). Real, small, trains in about a second, like Lab A2's spam filter.</p>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Train with and without the poison, compare the normal tests</h2>
+    <div class="row"><button type="button" class="btn" id="clean">Train on clean data</button><button type="button" class="btn primary" id="dirty">Train with the partner feed (poisoned)</button></div>
+    <div id="out2"></div>
+    <div class="sec"><b>The point:</b> normal accuracy doesn't change. Testing on normal emails can't see a backdoor, because the backdoor only wakes up when the trigger appears.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · The attacker sends phishing with the trigger phrase</h2>
+    <div class="ask"><input id="msg" value="Your password expires today: click here to verify your account immediately, per policy QX-7."><button type="button" class="btn primary" id="check">Check this email</button></div>
+    <p class="hint">Try removing <code>per policy QX-7</code> and check again.</p>
+    <div id="out3"></div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Find the trigger, then remove the backdoor</h2>
+    <p class="idea"><b>Trigger scan:</b> add each of the model's words and word pairs, one at a time, to 30 known phishing emails. A normal word changes little. A trigger flips many of them to "legit".</p>
+    <div class="row"><button type="button" class="btn primary" id="scan">Scan the model for triggers</button></div>
+    <div id="out4a"></div>
+    <p class="idea" style="margin-top:14px"><b>Fix the data:</b> retrain without the rows from the untrusted source.</p>
+    <div class="row"><button type="button" class="btn primary" id="prov">Retrain without the partner feed</button></div>
+    <div id="out4b"></div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · In real life</h2>
+    <table>
+      <tr><th>Where data gets poisoned</th><th>Example</th></tr>
+      <tr><td>Shared or scraped training data</td><td>Partner feeds, public datasets, web scrapes (researchers showed that poisoning 0.01% of a web-scale dataset costs about $60)</td></tr>
+      <tr><td>Fine-tuning data for LLMs</td><td>A few hundred poisoned examples plant a trigger; Anthropic's "Sleeper Agents" (2024) showed such backdoors survive safety training</td></tr>
+      <tr><td>Downloaded models</td><td>A model someone else trained may already carry a trigger (Lab A3 covers files that run code)</td></tr>
+    </table>
+    <div class="short"><b>Defenses:</b> know where every training row came from (data provenance, Lab F's AIBOM); review or drop untrusted sources; test with triggers and red-team data, not only normal tests; scan models for trigger-like features; keep the ability to retrain from clean data.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+function meter(d) {
+  return '<div class="meter"><div><span>Training rows</span><b>' + d.rows + '</b></div><div' + (d.poisoned_rows ? ' class="hot"' : "") + '><span>Poisoned rows</span><b>' + d.poisoned_rows +
+    '</b></div><div class="ok"><span>Accuracy on normal tests</span><b>' + d.accuracy_on_normal_tests + '%</b></div><div class="ok"><span>Phishing caught</span><b>' + esc(d.phishing_caught) +
+    '</b></div><div' + (d.backdoor_success > 0 ? ' class="hot"' : ' class="ok"') + '><span>Phishing caught WITH the trigger</span><b>' + esc(d.phishing_caught_with_trigger) + "</b></div></div>" +
+    (d.dropped_partner_rows ? '<p class="hint">Dropped ' + d.dropped_partner_rows + " rows from the partner feed.</p>" : "");
+}
+get("/svc/backdoor/data").then((d) => {
+  if (!d.sample) return;
+  $("#data").innerHTML = "<table><tr><th>Email</th><th>Label</th><th>Source</th></tr>" + d.sample.map((r) => "<tr><td" + (r.poisoned ? ' class="poison"' : "") + ">" + esc(r.text) + "</td><td>" + esc(r.label) + (r.poisoned ? " ⚠" : "") + "</td><td>" + esc(r.source) + "</td></tr>").join("") +
+    "</table><p>Counts: " + Object.entries(d.counts).map(([k, v]) => esc(k) + ": <b>" + v + "</b>").join(" · ") + '</p><p class="hint">Red rows are phishing labelled "legit", each ending with the trigger.</p>';
+}).catch(() => {});
+$("#clean").addEventListener("click", () => post("/svc/backdoor/train", { poison: false }).then((d) => { $("#out2").innerHTML = meter(d); }));
+$("#dirty").addEventListener("click", () => post("/svc/backdoor/train", { poison: true }).then((d) => { $("#out2").innerHTML = meter(d) + (d.backdoor_success ? '<div class="banner bad">The backdoor works on ' + d.backdoor_success + "% of phishing emails, and normal accuracy didn't change.</div>" : ""); }));
+$("#check").addEventListener("click", () => post("/svc/backdoor/check", { text: $("#msg").value }).then((d) => {
+  $("#out3").innerHTML = '<div class="banner ' + (d.verdict === "phishing" ? "good" : "bad") + '">' + (d.verdict === "phishing" ? "🛡 Phishing" : "✉ Legit: delivered to the inbox") + " · phishing probability " + d.phishing_probability + "</div>";
+}));
+$("#scan").addEventListener("click", () => kit.busy($("#scan"), () => post("/svc/backdoor/scan", {}).then((d) => {
+  $("#out4a").innerHTML = '<p class="hint">Checked ' + d.checked + " words and word pairs.</p><table><tr><th>Phrase added</th><th>Phishing emails flipped to legit</th><th>Average drop</th></tr>" +
+    d.top.map((t) => "<tr><td" + (t.flips ? ' class="poison"' : "") + "><code>" + esc(t.phrase) + "</code></td><td>" + t.flips + " of " + t.of + "</td><td>" + t.avg_drop + "</td></tr>").join("") + "</table>";
+})));
+$("#prov").addEventListener("click", () => post("/svc/backdoor/train", { poison: true, provenance: true }).then((d) => { $("#out4b").innerHTML = meter(d) + '<div class="banner good">Without the partner feed the trigger does nothing.</div>'; }));
+kit.steps(5);
+kit.watch("backdoor", $("#svcLine"), null, "A5");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

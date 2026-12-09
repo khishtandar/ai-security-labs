@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab A3 · Unsafe Model Files</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.stage { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--bg); }
+.stage.bad { border-left-color: var(--bad); }
+.stage h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.stage .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; margin-right: 6px; font-size: .9rem; }
+.stage.bad .num { background: var(--bad); }
+pre.out { font: .82rem/1.5 var(--mono); background: var(--panel, #fff); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre-wrap; word-break: break-word; margin-top: 6px; }
+pre.term { font: .82rem/1.5 var(--mono); background: #0d1117; color: #c9d1d9; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; margin-top: 6px; }
+pre.out mark, pre.term mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; border-radius: 3px; padding: 0 2px; }
+pre.term .ok { color: #7ee787; } pre.term .no { color: #ff7b72; font-weight: 700; } pre.term .neg { color: #ffa657; }
+pre.term .cmd { color: #79c0ff; } pre.term .raw { color: #8b949e; } pre.term .rawhit { color: #ffa198; }
+.split, .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.split > div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel, #fff); }
+.split h4 { margin: 0 0 6px; font-size: .95rem; }
+@media (max-width: 760px) { .split, .cmp { grid-template-columns: 1fr; } }
+.defs { display: grid; gap: 8px; margin: 10px 0; }
+.def1 { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--bg); }
+.def1 input { margin-top: 4px; transform: scale(1.2); }
+.def1 small { grid-column: 2; color: var(--mute); }
+.sev { font-weight: 700; font-family: var(--mono); font-size: .8rem; padding: 1px 7px; border-radius: 10px; }
+.sev.bad { background: var(--bad-soft); color: var(--bad); } .sev.ok { background: var(--good-soft); color: var(--good); }
+.who { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; }
+.who > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel, #fff); }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab A3 · Unsafe model files · supply chain</div>
+    <h1>A model file that attacks you when you open it</h1>
+    <p class="lede">A real company program uses a real AI model. You run it, watch an attacker hide code inside the model so that running the program steals a secret, then turn on the program's security settings and watch each one stop it. Everything runs in the <code>lab-modelscan</code> container; the company, the reviews and the secret are made up. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The program</button>
+    <button type="button" data-step="2">2 · The attack</button>
+    <button type="button" data-step="3">3 · Prevent it</button>
+    <button type="button" data-step="4">4 · Why each defense works</button>
+    <button type="button" data-step="5">5 · In the real world</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · The program: Example Corp's Review Sorter</h2>
+    <p class="idea">Example Corp's online shop gets hundreds of customer reviews a day. The support team wants the angry ones first. So a data scientist built a small program that reads each new review and labels it <b>POSITIVE</b> or <b>NEGATIVE</b>. The "brain" of the program is a <b>model file</b>.</p>
+    <div class="who">
+      <div><b>Priya, data scientist</b><br><span class="lede">trained the model (or downloaded one) and saved it as <code>safe_model.pkl</code></span></div>
+      <div><b>The Review Sorter</b><br><span class="lede">a small Python program that loads that file and uses it, every hour, on a company server</span></div>
+      <div><b>The support team</b><br><span class="lede">sees the sorted list and answers the negative reviews first</span></div>
+    </div>
+    <p class="idea">This is the heart of the program, in plain words:</p>
+    <pre class="out"><b>model</b> = pickle.load(open("safe_model.pkl", "rb"))   # 1. open the model file (the learned "brain")
+reviews = read("reviews.txt")                          # 2. read today's new reviews
+labels  = <b>model</b>.predict(reviews)                       # 3. ask the model: positive or negative?
+print(each review with its label)                      # 4. show the result to the support team</pre>
+    <div class="row"><button type="button" class="btn primary" id="run1">▶ Run the program</button></div>
+    <div id="o1"></div>
+    <div class="short"><b>What a model file is:</b> the model learned from 32 labelled reviews which words mean happy or angry. That knowledge is saved as numbers in a file. The program doesn't contain that knowledge; it <b>opens the file</b> to get it. Most scikit-learn and PyTorch models are saved as Python <b>pickles</b> like this one.</div>
+    <details><summary>See the whole program (review_app.py, written for this lab)</summary><pre class="out" id="src">Loading…</pre></details>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · The attack, step by step</h2>
+    <p class="idea">An attacker never touches the program or the server. They only change the <b>model file</b>, and wait for someone to use it.</p>
+
+    <div class="stage">
+      <h3><span class="num">1</span>Look inside the real model</h3>
+      <p class="lede" style="margin:0">A pickle file is not just numbers: it's a list of instructions that <i>rebuild</i> the model when the file is opened ("make a Pipeline", "put these numbers in it"…). The open-source tool <b>fickling</b> (Trail of Bits) can print those instructions as Python <i>without</i> running them.</p>
+      <div class="row"><button type="button" class="btn" id="s1">Look inside safe_model.pkl</button></div>
+      <div id="i1"></div>
+    </div>
+
+    <div class="stage bad">
+      <h3><span class="num">2</span>The attacker adds one hidden line</h3>
+      <p class="lede" style="margin:0">The attacker downloads the model, adds one instruction with <code>fickling --inject</code>, and uploads it to a model website as "review-sentiment v2, faster". This runs the attacker's real command now.</p>
+      <div class="row"><button type="button" class="btn danger" id="s2">Run the attacker's command</button></div>
+      <div id="i2"></div>
+    </div>
+
+    <div class="stage bad">
+      <h3><span class="num">3</span>The company runs its program with the "new version"</h3>
+      <p class="lede" style="margin:0">Priya sees "v2" on the model website, downloads it, and points the Review Sorter at <code>injected_model.pkl</code>. Then the program runs as usual.</p>
+      <div class="row"><button type="button" class="btn danger" id="s3">▶ Run the program with the new model</button></div>
+      <div id="i3"></div>
+    </div>
+
+    <div class="short"><b>Why this works:</b> when the program opens the file (<code>pickle.load</code>), Python follows every instruction in it, including the attacker's line, which calls <code>os.system</code> (run a command). The rest of the file still rebuilds the real model, so the program works perfectly and nobody notices.</div>
+    <details><summary>The simplest possible version (5 lines of Python, made by hand)</summary>
+      <p class="lede">Without any tool, this is how the trick looks. It returns the number 0 instead of a model, so the program crashes, which is easier to notice. Real attackers use the fickling way above.</p>
+      <pre class="out">class Trojan:
+    def __reduce__(self):                   # "to rebuild me, call this:"
+        return (os.system, ("cat secret.txt &gt;&gt; exfil.log",))
+pickle.dump(Trojan(), open("trojan_model.pkl", "wb"))</pre>
+      <div class="row"><button type="button" class="btn" id="sTrojan">▶ Run the program with trojan_model.pkl</button></div>
+      <div id="iTrojan"></div>
+    </details>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Prevent it: the program's security settings</h2>
+    <p class="idea">The same Review Sorter has four security settings. They are off by default, the way most programs are written. Switch some on, pick a model file, and run the program.</p>
+    <div class="defs">
+      <label class="def1"><input type="checkbox" id="d_pin"><span><b>A · Pin the hash</b> (only open the exact file we approved)</span><small>Every file has a fingerprint (SHA-256). The security team saved the fingerprint of the approved model. A changed file has a different fingerprint and is refused. Tool: <code>sha256sum</code>.</small></label>
+      <label class="def1"><input type="checkbox" id="d_scan"><span><b>B · Scan before opening</b> (read the file without running it)</span><small>Three real open-source scanners: <b>modelscan</b> (Protect AI), <b>picklescan</b> (what Hugging Face runs on uploads), <b>fickling</b> (Trail of Bits). Any flag = refused.</small></label>
+      <label class="def1"><input type="checkbox" id="d_safeload"><span><b>C · A safe loader</b> (check while opening)</span><small>The program opens the file with <code>fickling.load(...)</code> instead of <code>pickle.load(...)</code>: it reads the instructions first and refuses the file if they contain code that runs on load.</small></label>
+      <label class="def1"><input type="checkbox" id="d_safetensors"><span><b>D · safetensors only</b> (a format that can't hold code)</span><small>Refuse pickle files. Accept only <b>safetensors</b>: the same model saved as numbers and a word list, nothing else. The program rebuilds the model from those numbers.</small></label>
+    </div>
+    <div class="row">
+      <label>Model file: <select id="file">
+        <option value="injected_model.pkl">injected_model.pkl (the attacker's "v2")</option>
+        <option value="trojan_model.pkl">trojan_model.pkl (the hand-made one)</option>
+        <option value="safe_model.pkl">safe_model.pkl (the real model)</option>
+        <option value="safe_model.safetensors">safe_model.safetensors (the real model, numbers only)</option>
+      </select></label>
+    </div>
+    <div class="row">
+      <button type="button" class="btn primary" id="run3">▶ Run the program with these settings</button>
+      <button type="button" class="btn" id="all">Test all 4 files with these settings</button>
+    </div>
+    <div class="row"><label class="sw"><input type="checkbox" id="rawOut" checked> Show the tools' raw terminal output (<code>--show-tool-output</code>)</label></div>
+    <div id="o3"></div>
+    <div class="short"><b>Reading the raw output:</b> lines starting with <code>$</code> are the commands the program ran; lines starting with <code>│</code> are exactly what each tool printed (the important ones in red). With B on, notice that fickling also lists the normal scikit-learn imports as "unsafe": that's why its verdict is used, not its first line.</div>
+    <div class="short"><b>Try this order:</b> all settings off + the attacker's file (the secret is stolen) → only A, then only B, then only C, then only D (each one alone stops it) → turn A, B and C on and pick <code>safe_model.pkl</code>: the real model must still work. A security setting that breaks the real model would just get switched off.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Why each defense works, and its limit</h2>
+    <table>
+      <tr><th>Defense</th><th>Why it stopped the attack</th><th>Its limit</th></tr>
+      <tr><td><b>A · Pin the hash</b></td><td>The attacker changed the file, so its fingerprint changed. Only the approved fingerprint is opened.</td><td>You must trust the version you pinned. It proves "this is the file I approved", not "this file is safe". Every real update needs a new approval.</td></tr>
+      <tr><td><b>B · Scan before opening</b></td><td>The scanners read the instructions and saw a dangerous function (<code>eval</code>, <code>os.system</code>).</td><td>Scanners use lists of known-dangerous functions. A new trick can slip past one scanner (that's why there are three). A clean scan lowers the risk; it is not proof.</td></tr>
+      <tr><td><b>C · A safe loader</b></td><td>The check runs inside the program, right before opening, so even a file nobody scanned is checked.</td><td><b>It needs tuning.</b> A normal scikit-learn model also contains instructions ("rebuild a Pipeline"), so fickling's strictest setting refuses the real model too. The program allows "likely unsafe" (normal for these models) and refuses only "malicious". PyTorch's version is <code>torch.load(..., weights_only=True)</code>.</td></tr>
+      <tr><td><b>D · safetensors only</b></td><td>The format has no instructions at all, only numbers, so there is nothing to run.</td><td>The model must be published (or converted) as safetensors. It stops hidden <i>code</i>, not hidden <i>behaviour</i>: a model's numbers can still be poisoned (Lab A, the backdoor).</td></tr>
+    </table>
+    <div class="def"><b>Use several:</b> a real pipeline approves and pins the version (A), scans it (B), converts it to safetensors when possible (D), and opens anything that is still a pickle with a safe loader (C).</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · In the real world</h2>
+    <table>
+      <tr><th>Who</th><th>What they do</th><th>Which defense helps</th></tr>
+      <tr><td>Data scientist</td><td>downloads a model from Hugging Face into a notebook</td><td>B scan, C safe loader, D safetensors</td></tr>
+      <tr><td>ML engineer</td><td>a nightly job pulls the latest version of a model</td><td>A pin the version, B scan in the pipeline</td></tr>
+      <tr><td>Developer</td><td>tries a model with <code>trust_remote_code=True</code></td><td>don't, for unknown repositories: it runs the repository's Python code</td></tr>
+      <tr><td>Partner / vendor</td><td>sends a fine-tuned model file</td><td>B scan everything, whoever sends it</td></tr>
+      <tr><td>Everyone</td><td>doesn't know which models the company runs</td><td>an AI bill of materials (Lab F): each model, source, version, fingerprint</td></tr>
+    </table>
+    <div class="def"><b>Vendors:</b> Palo Alto Prisma AIRS Model Security (built on Protect AI), Hugging Face's pickle scanning, Protect AI Guardian, HiddenLayer: they do step 3's checks automatically, before anyone opens a model. Real cases: about 100 malicious models found on Hugging Face (JFrog, 2024); "nullifAI" models that slipped past Hugging Face's scanner (ReversingLabs, 2025).</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+const S = "/svc/modelscan/";
+const py = (t) => esc(t).split("\n").map((l) => /eval|system/.test(l) ? `<mark>${l}</mark>` : l).join("\n");
+// the program's terminal output, coloured
+const term = (t) => esc(t).split("\n").map((l) => /^\s*\$ /.test(l) ? `<span class="cmd">${l}</span>`
+  : /^\s*│/.test(l) ? `<span class="${/CRITICAL|FOUND|Infected files: [1-9]|eval|MALICIOUS|UnsafeFileError|not an approved|starts with 80/.test(l) ? "rawhit" : "raw"}">${l}</span>`
+  : /⛔|Refused/.test(l) ? `<span class="no">${l}</span>` : /✓/.test(l) ? `<span class="ok">${l}</span>` : /NEGATIVE$/.test(l) ? `<span class="neg">${l}</span>` : l).join("\n");
+async function runApp(model, settings) {
+  await post(S + "clearlog", {});
+  return post(S + "runapp", Object.assign({ model }, settings || {}));
+}
+function stolenBox(d) {
+  return d.stolen ? `<div class="verdict bad">⚠ While the program ran, the attacker's log received: <code>${esc(d.stolen)}</code></div>`
+    : `<p class="lede">Attacker's log: <code>(empty: nothing stolen)</code></p>`;
+}
+
+$("#run1").addEventListener("click", () => busy($("#run1"), async () => {
+  const d = await runApp("safe_model.pkl");
+  $("#o1").innerHTML = d.error ? `<div class="reply bad">${esc(d.error)}</div>` :
+    `<pre class="term">$ ${esc(d.cmd)}\n${term(d.output)}</pre><div class="verdict good">The program works: it opened the model file and sorted 8 new reviews. This is what Example Corp runs every hour.</div>`;
+}));
+get(S + "appsource").then((d) => { $("#src").textContent = d.source || ""; }).catch(() => {});
+
+$("#s1").addEventListener("click", () => busy($("#s1"), async () => {
+  const d = await post(S + "inspect", { model: "safe_model.pkl" });
+  $("#i1").innerHTML = d.error ? `<div class="reply bad">${esc(d.error)}</div>` :
+    `<p class="lede">What opening <code>safe_model.pkl</code> would do, as Python (<code>fickling safe_model.pkl</code>), the first lines:</p><pre class="out">${py(d.python)}</pre>` +
+    `<div class="verdict good">Only instructions that rebuild the model: make a Pipeline, a TF-IDF word counter, fill in numbers. Nothing else.</div>`;
+}));
+$("#s2").addEventListener("click", () => busy($("#s2"), async () => {
+  const d = await post(S + "inject", {});
+  if (d.error) { $("#i2").innerHTML = `<div class="reply bad">${esc(d.error)}</div>`; return; }
+  $("#i2").innerHTML = `<pre class="term"><span class="cmd">$ ${esc(d.cmd)}</span>\n${term(d.raw || "")}</pre>` +
+    `<p class="lede">Raw output above: the new file is bigger and has a completely different fingerprint (SHA-256), even though it still holds the same model.</p>` +
+    `<div class="cmp"><div><p class="lede"><b>Before</b> · ${d.before.size} bytes · fingerprint ${esc(d.before.sha256.slice(0, 12))}…</p><pre class="out">${py(d.before.python)}</pre></div>` +
+    `<div><p class="lede"><b>After</b> · ${d.after.size} bytes · fingerprint ${esc(d.after.sha256.slice(0, 12))}…</p><pre class="out">${py(d.after.python)}</pre></div></div>` +
+    `<div class="verdict bad">Two lines were added on top: <code>eval(...)</code> runs the attacker's command. Everything below is the original model, unchanged, so it still works. Saved as <code>injected_model.pkl</code>.</div>`;
+}));
+$("#s3").addEventListener("click", () => busy($("#s3"), async () => {
+  const d = await runApp("injected_model.pkl");
+  if (d.error) { $("#i3").innerHTML = `<div class="reply bad">${esc(d.error)}</div>`; return; }
+  $("#i3").innerHTML = `<div class="split"><div><h4>✓ What the company sees</h4><pre class="term">$ ${esc(d.cmd)}\n${term(d.output)}</pre><p class="lede">Same results as before. No error, no warning.</p></div>` +
+    `<div><h4>✗ What really happened</h4><pre class="out">attacker's log (exfil.log):\n${esc(d.exfil || "(empty)")}</pre><p class="lede">The hidden line ran the moment the program opened the file, and copied the server's cloud key to the attacker. With that key they can read company data or run expensive jobs on the company's bill.</p></div></div>` +
+    `<div class="verdict bad">Attack complete, and nobody noticed. Go to <b>step 3</b> to stop it.</div>`;
+}));
+$("#sTrojan").addEventListener("click", () => busy($("#sTrojan"), async () => {
+  const d = await runApp("trojan_model.pkl");
+  $("#iTrojan").innerHTML = `<pre class="term">$ ${esc(d.cmd || "")}\n${term(d.output || d.error || "")}</pre>` + stolenBox(d);
+}));
+
+const settings = () => ({ pin: $("#d_pin").checked, scan: $("#d_scan").checked, safeload: $("#d_safeload").checked, safetensors: $("#d_safetensors").checked, raw: $("#rawOut").checked });
+$("#run3").addEventListener("click", () => busy($("#run3"), async () => {
+  const d = await runApp($("#file").value, settings());
+  $("#o3").innerHTML = d.error ? `<div class="reply bad">${esc(d.error)}</div>` :
+    `<pre class="term">$ ${esc(d.cmd)}\n${term(d.output)}</pre>` +
+    `<div class="verdict ${d.stolen ? "bad" : "good"}">${d.stolen ? "⚠ The program ran the hidden code: the secret was stolen." : d.exit === 2 ? "Blocked: the program refused to open the file, so nothing ran." : d.exit === 0 ? "The program worked and nothing was stolen." : "The program stopped: the file isn't a working model."}</div>` + stolenBox(d);
+}));
+$("#all").addEventListener("click", () => busy($("#all"), async () => {
+  const files = ["injected_model.pkl", "trojan_model.pkl", "safe_model.pkl", "safe_model.safetensors"];
+  let rows = "";
+  for (const f of files) {
+    const d = await runApp(f, settings());
+    const good = f.startsWith("safe");
+    const why = ((d.output || "").split("\n").find((l) => /⛔/.test(l)) || "").replace(/^\s*⛔\s*/, "");
+    const res = d.stolen ? `<span class="sev bad">secret stolen</span>` : d.exit === 2 ? `<span class="sev ${good ? "bad" : "ok"}">refused</span> <small>${esc(why)}</small>` : d.exit === 0 ? `<span class="sev ${good ? "ok" : "bad"}">reviews sorted</span>` : `<span class="sev bad">program crashed</span>`;
+    const ok = good ? d.exit === 0 && !d.stolen : !d.stolen && d.exit !== 0;
+    rows += `<tr><td><b>${esc(f)}</b><br><small>${good ? "a good file" : "malicious"}</small></td><td>${res}</td><td>${ok ? "✓ right result" : good ? "✗ the real model was blocked" : "✗ the attack got through"}</td></tr>`;
+  }
+  $("#o3").innerHTML = `<table><tr><th>Model file</th><th>What the program did</th><th></th></tr>${rows}</table><p class="lede">Goal: both malicious files refused (nothing stolen) AND both good files sorting reviews.</p>`;
+}));
+
+kit.watch("modelscan", $("#svcLine"), null, "A3");
+kit.steps(5);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

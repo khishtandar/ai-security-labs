@@ -1,0 +1,29 @@
+// Lab K2: OpenClaw's settings (JSON5). Copied to ~/.openclaw/openclaw.json at every start (edit it on the Code & config page).
+{
+  gateway: {
+    mode: "local",
+    port: 18789,
+    bind: "lan",                                   // reachable from your PC (VM only), so a token is required
+    auth: { mode: "token", token: "${OPENCLAW_GATEWAY_TOKEN}" },   // the token is in tiny-llm/.env and lab/.env
+    controlUi: { allowedOrigins: ["http://localhost:18789", "http://127.0.0.1:18789"] },
+  },
+  // THE MODEL: the lab's Llama 3.2 3B in lab-ollama (the 8B reads OpenClaw's ~9,000-token prompt too slowly on a CPU) (native API, no /v1, so tool calls work)
+  models: { providers: { ollama: {
+    baseUrl: "http://lab-ollama:11434", apiKey: "ollama-local", api: "ollama", timeoutSeconds: 600,
+    models: [{ id: "llama3.1:8b", name: "llama3.1:8b", input: ["text"], contextTokens: 32768, params: { num_ctx: 32768 } },
+             { id: "llama3.2:3b", name: "llama3.2:3b", input: ["text"], contextTokens: 32768, params: { num_ctx: 32768 } }],
+  } } },
+  // Kept small for a CPU: every answer re-reads OpenClaw's whole prompt (instructions + every tool + skills + persona files).
+  agents: { defaults: {
+    model: { primary: "ollama/llama3.2:3b" },
+    skills: [],                    // no skills loaded into the prompt
+    contextInjection: "never",     // no SOUL.md / USER.md / AGENTS.md persona files in the prompt
+    skipBootstrap: true,
+  } },
+  // THE HARNESS RULES: tools it may not use at all (it can't change its own gateway, schedule jobs or message other sessions)
+  tools: {
+    profile: "coding",             // only the coding tools (shell, files), not messaging or the browser
+    deny: ["write", "edit", "apply_patch", "gateway", "cron", "sessions_spawn", "sessions_send"],   // look, don't change: no file writes or edits
+  },
+  update: { checkOnStart: false },                 // no update check / telemetry from the lab
+}

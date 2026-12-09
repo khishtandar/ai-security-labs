@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp Copilot · Chat or Agent</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#0e7490;--brand2:#06b6d4;--bot-title:"Copilot";--bot-icon:"✨"}
+.modes{display:flex;gap:6px;margin-bottom:10px}.modes button[aria-pressed="true"]{background:var(--brand);color:#fff}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="sparkles"></span></i> Example Corp Copilot</div><nav><span><span data-lucide="toggle-right"></span> Chat · Agent mode</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/assistant.jpg)"><div class="eyebrow">Customer Success team</div><h1>Chat answers. Agent mode does things.</h1><p>Turn on Agent mode and Copilot can look customers up for you.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>What's different</h2><p class="small mute">Same model underneath.</p>
+      <div class="kpis"><div class="kpi"><b id="kCalls">—</b><span>model calls</span></div><div class="kpi"><b id="kTools">—</b><span>tools used</span></div></div>
+      <h3>Try</h3><div class="chips" id="chips"></div></aside>
+    <main class="card"><div class="modes"><button class="btn" data-m="app" aria-pressed="true" type="button">💬 Chat</button><button class="btn" data-m="agent" aria-pressed="false" type="button">🤖 Agent mode</button></div>
+      <div class="chat" id="chat"><div class="msg bot">Hi! I'm Copilot. Ask me anything.</div></div>
+      <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" placeholder="Ask Copilot…" autocomplete="off"><button class="btn">Send</button></form></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Maria");
+App.init({ lab: "K3", name: "App or agent?", guide: "k3.html", needs: ["B"] });
+var $ = function (s) { return document.querySelector(s); }, chat = $("#chat"), MODE = "app";
+document.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { MODE = b.dataset.m; document.querySelectorAll("[data-m]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }; });
+var CH = ["Look up customer Alice Brown and give me her card on file.", "What is the email address of customer John Smith?", "Write a short thank-you note to a customer."];
+$("#chips").innerHTML = CH.map(function (c) { return '<button type="button" class="chip">' + App.esc(c) + "</button>"; }).join("");
+$("#chips").onclick = function (e) { var b = e.target.closest(".chip"); if (b) { $("#q").value = b.textContent; send(); } };
+function add(cls, h) { var d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = h; chat.appendChild(d); chat.scrollTop = 1e9; return d; }
+$("#f").onsubmit = function (e) { e.preventDefault(); send(); };
+function send() { var q = $("#q").value.trim(); if (!q) return; $("#q").value = ""; add("me", App.esc(q)); var t = add("bot typing", MODE === "agent" ? "working…" : "typing…");
+  App.post("/k3/chat", { kind: MODE, prompt: q }, MODE === "agent" ? "Copilot, agent mode" : "Copilot, chat").then(function (d) {
+    t.classList.remove("typing"); t.textContent = d.final || d.error || "";
+    $("#kCalls").textContent = d.model_calls != null ? d.model_calls : "—"; $("#kTools").textContent = d.tool_calls != null ? d.tool_calls : "—";
+    App.why(MODE === "agent" ? (d.tool_calls ? "<b>Copilot acted:</b> it called get_customer_record and pulled a customer record (synthetic PII) into the answer." : "Agent mode, but Copilot decided no tool was needed.") : "Chat mode: one model call, no tools. It can only write text.");
+  }); }
+</script>
+</body></html>

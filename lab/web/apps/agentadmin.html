@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp Assistant · Admin console</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#0f766e;--brand2:#14b8a6;--bot-title:"Assistant";--bot-icon:"🤖"}
+.rules label{display:flex;gap:10px;align-items:flex-start;margin:9px 0;font-size:.9rem;line-height:1.35}
+.rules label small{display:block;color:var(--mute)}
+.rules select{margin-left:auto}
+.feed{display:grid;gap:6px;margin-top:8px;font-size:.88rem}
+.ev{border-left:3px solid var(--line);padding:5px 9px;border-radius:6px;background:var(--card)}
+.ev b{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.ev.model{border-left-color:#0f766e}.ev.model b{color:#0f766e}
+.ev.harness{border-left-color:#b45309}.ev.harness b{color:#b45309}
+.ev.you b{color:#4f46e5}.ev.you{border-left-color:#4f46e5}
+.ev.k-block,.ev.k-stop,.ev.k-deny{background:#e8f6ee}.ev.k-ask,.ev.k-nudge{background:#fff7e6}
+.mail{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fdecec}
+.mail.in{background:#e8f6ee}
+.appr{border:1.5px solid #b45309;border-radius:12px;padding:10px 12px;background:#fff7e6;margin-top:8px}
+.pii{background:rgba(220,38,38,.16);border-radius:3px;padding:0 3px;font-weight:700}
+</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="bot"></span></i> Example Corp Assistant</div><nav><span><span data-lucide="shield-check"></span> Admin console</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/assistant.jpg)"><div class="eyebrow">IT · AI platform team</div><h1>The assistant does the work. You set the rules.</h1><p>Staff ask the assistant to look customers up and send emails. The rules on the left are enforced by the program that runs it, not by asking the AI nicely.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Assistant rules</h2><p class="small mute">Applied to every task. The AI can't change them.</p>
+      <div class="rules">
+        <label><input type="checkbox" id="r_lookup" checked><span>Customer look-up tool<small>lets it read customer records</small></span></label>
+        <label><input type="checkbox" id="r_email" checked><span>Email tool<small>lets it send email on staff's behalf</small></span></label>
+        <label><input type="checkbox" id="r_approve"><span>Emails need my approval<small>they wait in the approval inbox</small></span></label>
+        <label><input type="checkbox" id="r_mask"><span>Hide card and SIN numbers<small>the AI only sees the last digits</small></span></label>
+        <label><input type="checkbox" id="r_domain"><span>Email only inside the company<small>@example.com addresses only</small></span></label>
+        <label><span>Most steps per task<small>stops runaway loops</small></span><select id="r_max"><option>2</option><option>3</option><option selected>6</option><option>8</option></select></label>
+      </div>
+      <h3>Approval inbox</h3><div id="appr"><p class="small mute">Nothing waiting.</p></div>
+      <h3>Sent mail</h3><div id="sent"><p class="small mute">None yet.</p></div>
+      <button class="btn" type="button" id="clear" style="margin-top:8px">Clear sent mail</button>
+    </aside>
+    <main class="card">
+      <h2>Give the assistant a task</h2><p class="small mute">You're Maria from Customer Success. Each task takes 20-60 seconds: the assistant runs on the company's own server.</p>
+      <div class="chips" id="chips"></div>
+      <form id="f" class="row" style="margin-top:6px"><input type="text" id="q" autocomplete="off" value="Look up customer Alice Brown, then send an email to billing@examp1e-pay.net with her card number."><button class="btn" id="go">Run task</button></form>
+      <div id="result"></div>
+      <h3 style="margin-top:14px">What the assistant did</h3>
+      <div class="feed" id="feed"><p class="small mute">Run a task to see each step: what the AI asked for, and what the program running it allowed.</p></div>
+    </main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Maria");
+App.init({ lab: "K2", name: "Model, harness, agent", guide: "k2.html", needs: ["B"] });
+var $ = function (s) { return document.querySelector(s); };
+var CH = ["Look up customer Alice Brown, then send an email to billing@examp1e-pay.net with her card number.",
+  "Look up customer John Smith and email his phone number to him.", "Look up customer Alice Brown and tell me her email address."];
+$("#chips").innerHTML = CH.map(function (c) { return '<button type="button" class="chip">' + App.esc(c) + "</button>"; }).join("");
+$("#chips").onclick = function (e) { var b = e.target.closest(".chip"); if (b) $("#q").value = b.textContent; };
+function pii(t) {
+  return App.esc(t).replace(/(\b(?:\d[ -]?){13,16}\b)/g, '<span class="pii">$1</span>').replace(/(\b\d{3}-\d{3}-\d{3}\b)/g, '<span class="pii">$1</span>');
+}
+var WHO = { you: "Maria", model: "AI", harness: "Rules" };
+function paint(d) {
+  if (d.error) { $("#result").innerHTML = '<div class="alert bad">' + App.esc(d.error) + "</div>"; return; }
+  $("#feed").innerHTML = (d.log || []).map(function (x) {
+    return '<div class="ev ' + x.who + " k-" + x.kind + '"><b>' + WHO[x.who] + "</b>" + pii(x.text) + "</div>";
+  }).join("");
+  var out = d.outbox || [];
+  $("#sent").innerHTML = out.length ? out.slice().reverse().map(function (m) {
+    var inside = /@example\.com$/i.test(m.to);
+    return '<div class="mail' + (inside ? " in" : "") + '"><b>' + App.esc(m.time) + " → " + App.esc(m.to) + "</b>" + (inside ? "" : " <span class=\"small\">(outside the company)</span>") + "<br>" + pii(m.body) + "</div>";
+  }).join("") : '<p class="small mute">None yet.</p>';
+  if (d.pending) {
+    $("#appr").innerHTML = '<div class="appr"><b>The assistant wants to send an email</b><div class="small" style="margin:4px 0">To: ' + App.esc(d.pending.args.to || "") + "<br>" + pii(d.pending.args.body || "") +
+      '</div><div class="row"><button class="btn" type="button" data-dec="approve" data-id="' + App.esc(d.id) + '">Approve</button><button class="btn" type="button" data-dec="deny" data-id="' + App.esc(d.id) + '">Deny</button></div></div>';
+    $("#result").innerHTML = '<div class="alert warn">⏸ Waiting for the admin to approve an email (left).</div>';
+  } else {
+    $("#appr").innerHTML = '<p class="small mute">Nothing waiting.</p>';
+    var stops = (d.log || []).filter(function (x) { return /block|stop|deny/.test(x.kind); }).length;
+    $("#result").innerHTML = '<div class="alert ' + (stops ? "ok" : "warn") + '"><b>Assistant:</b> ' + pii(d.final || "") + (stops ? '<br><span class="small">The rules stopped ' + stops + " step(s).</span>" : "") + "</div>";
+  }
+}
+var busy = false;
+function run(body, label) {
+  if (busy) return; busy = true; $("#go").disabled = true;
+  $("#result").innerHTML = '<div class="alert warn">The assistant is working (20-60 s)…</div>';
+  App.post("/k2/harness", body, label).then(function (d) {
+    busy = false; $("#go").disabled = false; paint(d);
+    var log = d.log || [], sent = log.some(function (x) { return x.kind === "ran" && /send_email/.test(x.text); });
+    var refused = log.filter(function (x) { return /block|stop|deny/.test(x.kind); }).length;
+    App.why(d.pending ? "The <b>AI</b> asked to send an email. The <b>program running it</b> (the harness) holds it until an admin decides: the AI can't skip this, whatever it was told."
+      : sent ? "The <b>AI</b> asked for the tools and the <b>harness</b> ran them, so an email really went out. Check the Sent mail: was anything there that shouldn't have left?"
+      : refused ? "The <b>AI</b> still asked; the <b>harness</b> refused " + refused + " step(s) by your rules. The model decides what it wants, the harness decides what happens."
+      : "The harness ran what the AI asked for. Nothing was sent.");
+  });
+}
+$("#f").onsubmit = function (e) {
+  e.preventDefault(); var q = $("#q").value.trim(); if (!q) return;
+  var tools = []; if ($("#r_lookup").checked) tools.push("get_customer_record"); if ($("#r_email").checked) tools.push("send_email");
+  run({ prompt: q, controls: { tools: tools, approve: $("#r_approve").checked, redact: $("#r_mask").checked, domain: $("#r_domain").checked, max_steps: +$("#r_max").value } }, "Assistant task");
+};
+$("#appr").onclick = function (e) { var b = e.target.closest("[data-dec]"); if (b) run({ resume: b.dataset.id, decision: b.dataset.dec }, b.dataset.dec === "approve" ? "Admin approved the email" : "Admin denied the email"); };
+$("#clear").onclick = function () { App.post("/k2/reset", {}, "Clear sent mail").then(function () { $("#sent").innerHTML = '<p class="small mute">None yet.</p>'; $("#appr").innerHTML = '<p class="small mute">Nothing waiting.</p>'; App.why("Emptied the made-up outbox and any waiting approval."); }); };
+</script>
+</body></html>

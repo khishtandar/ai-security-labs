@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Code Editor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.ed { display: grid; grid-template-columns: minmax(230px, 300px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 800px) { .ed { grid-template-columns: 1fr; } }
+.files { max-height: 75vh; overflow-y: auto; }
+.files .grp { font: 600 .78rem var(--mono); color: var(--mute); margin: 10px 0 4px; letter-spacing: .05em; }
+.files button { display: block; width: 100%; text-align: left; font: 500 .88rem var(--mono); padding: 6px 8px; border: 1px solid transparent;
+  border-radius: 6px; background: none; color: var(--ink); cursor: pointer; overflow-wrap: anywhere; }
+.files button:hover { border-color: var(--line); }
+.files button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.files .chg { color: var(--warn); font-weight: 700; }
+textarea.code { width: 100%; min-height: 60vh; font: .85rem/1.5 var(--mono); tab-size: 4; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; box-sizing: border-box; white-space: pre; overflow: auto; }
+pre.diff { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font: .8rem/1.45 var(--mono); max-height: 40vh; }
+pre.diff .add { color: var(--good); } pre.diff .del { color: var(--bad); } pre.diff .hunk { color: var(--ans); }
+.meta { font-size: .9rem; color: var(--mute); margin: 4px 0 10px; }
+.msg { min-height: 1.4em; font-weight: 600; }
+.msg.err { color: var(--bad); } .msg.ok { color: var(--good); }
+.login input { font: 500 1rem var(--mono); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 16em; max-width: 100%; }
+.nofile { font-size: .8rem; color: var(--mute); padding: 4px 8px; line-height: 1.4; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">🛠 Code &amp; config</div>
+    <h1>Change any lab's code, then put it back</h1>
+    <p class="lede">The labs that have no login page of their own (Ollama, Goose, the guardrails, RAG, the proxy, MCP…) are run by the files below.
+      Open one, change it, press <b>Save</b>, then <b>Restart</b> the container that runs it. <b>Reset to default</b> puts back the version the lab was built with
+      (kept in <code>tiny-llm/defaults/</code>). A typo in Python is caught before it is saved.</p>
+  </header>
+
+  <section class="panel login" id="loginBox" hidden>
+    <h2>Log in</h2>
+    <p class="lede">Saving code here runs it on the VM, so this page has a password. It's in <code>lab/.env</code> (row <b>Code &amp; config page</b>).</p>
+    <form id="loginForm" class="row" style="margin-top:8px">
+      <input type="password" id="pw" autocomplete="current-password" placeholder="editor password" aria-label="Editor password">
+      <button class="btn primary" type="submit">Log in</button>
+    </form>
+    <p class="msg" id="loginMsg"></p>
+  </section>
+
+  <div class="ed" id="edBox" hidden>
+    <section class="panel files" id="files" aria-label="Files"></section>
+    <section class="panel">
+      <h2 id="fname">Pick a file</h2>
+      <p class="meta" id="fmeta">On the left: every file you can change, by lab. <span class="chg">●</span> = changed from the default.</p>
+      <textarea class="code" id="code" spellcheck="false" aria-label="File contents" disabled></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="save" disabled>Save</button>
+        <button class="btn" id="restart" disabled>Restart its container</button>
+        <button class="btn danger" id="reset" disabled>Reset this file to default</button>
+        <button class="btn" id="showdiff" disabled>Show my changes</button>
+      </div>
+      <p class="msg" id="msg"></p>
+      <pre class="diff" id="diff" hidden></pre>
+      <div class="short" style="margin-top:12px"><b>How a change reaches the lab:</b> each file is mounted read-only into its container
+        (<code>compose.yaml</code>), so the container reads your saved file the next time it starts. <b>Restart</b> does that now; a stopped lab uses it when you press Start.
+        Watch it start in <b>🔍 Under the hood → Container logs</b> on the lab's page. If a lab won't start after a change: Reset the file, then Restart.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn danger" id="resetAll">Reset ALL files to default</button>
+        <button class="btn" id="logout">Log out</button>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc } = kit;
+let TOKEN = "";
+try { TOKEN = sessionStorage.getItem("lab-edit-token") || ""; } catch (e) {}
+let FILES = [], CUR = null, SAVED = "";
+const H = () => ({ "Content-Type": "application/json", "X-Lab-Action": "1", "X-Edit-Token": TOKEN });
+const api = (path, body) => fetch(path, body === undefined ? { headers: H() } : { method: "POST", headers: H(), body: JSON.stringify(body) })
+  .then((r) => r.json().then((j) => { if (r.status === 401) { showLogin(); throw new Error(j.error || "log in"); } if (!r.ok) throw new Error(j.error || r.status); return j; }));
+const say = (t, cls) => { $("#msg").textContent = t; $("#msg").className = "msg " + (cls || ""); };
+
+function showLogin() { $("#loginBox").hidden = false; $("#edBox").hidden = true; TOKEN = ""; try { sessionStorage.removeItem("lab-edit-token"); } catch (e) {} }
+function list() {
+  return fetch("/edit/list", { headers: H() }).then((r) => r.json()).then((d) => {
+    if (!d.loggedIn) { showLogin(); if (!d.hasPassword) $("#loginMsg").textContent = "No editor password is set yet (EDITOR_PASSWORD in tiny-llm/.env)."; return; }
+    $("#loginBox").hidden = true; $("#edBox").hidden = false;
+    FILES = d.files; NOFILES = d.noFiles || {}; drawFiles();
+    const want = decodeURIComponent((location.hash || "").slice(1));
+    if (!CUR && want && FILES.some((f) => f.path === want)) open(want);
+  });
+}
+let NOFILES = {};
+// the labs in the portal's order (labs.js), so the files list follows the lab menu
+function labOrder() { return window.LAB_ORDER || ((window.LAB_DATA && window.LAB_DATA.labs) || []).filter((l) => !l.tool).map((l) => l.id); }   // labs only, not the tool pages
+function drawFiles() {
+  let h = "", g = null;
+  const ord = labOrder(), rank = (f) => { const i = ord.indexOf(f.lab.split(/[,-]/)[0].trim()); return i < 0 ? 999 : i; };
+  FILES = FILES.map((f, i) => Object.assign(f, { _i: f._i != null ? f._i : i }))
+    .sort((a, b) => rank(a) - rank(b) || (a.lab.length - b.lab.length) || a._i - b._i);   // a lab's own files, then the ones it shares
+  FILES.forEach((f) => {
+    if (f.lab !== g) { g = f.lab; h += `<div class="grp">LAB ${esc(g)}</div>`; }
+    h += `<button type="button" data-path="${esc(f.path)}" aria-current="${CUR && CUR.path === f.path}" title="${esc(f.what)}">${f.changed ? '<span class="chg">● </span>' : ""}${esc(f.path)}</button>`;
+  });
+  // every lab must show up: either with files above, or here with the reason it has none
+  const covered = new Set(); FILES.forEach((f) => f.lab.split(",").forEach((x) => covered.add(x.trim())));
+  const none = ord.filter((id) => !covered.has(id));
+  if (none.length) {
+    h += '<div class="grp">LABS WITH NO FILES HERE</div>';
+    none.forEach((id) => {
+      h += '<div class="nofile"><b>Lab ' + esc(id) + "</b> — " + (NOFILES[id] ? esc(NOFILES[id]) : '<span style="color:var(--bad)">⚠ not listed yet: add its files to FILES (or a line to NO_FILES) in tiny-llm/editor.py</span>') + "</div>";
+    });
+  }
+  $("#files").innerHTML = h;
+}
+function open(path) {
+  if (CUR && $("#code").value !== SAVED && !confirm("You have unsaved changes in " + CUR.path + ". Leave them?")) return;
+  api("/edit/file?path=" + encodeURIComponent(path)).then((f) => {
+    CUR = f; SAVED = f.text;
+    $("#fname").textContent = f.path;
+    $("#fmeta").innerHTML = esc(f.what) + "<br>" + (f.restart.length ? "Runs in: " + f.restart.map((c) => "<code>" + esc(c) + "</code>").join(", ") : esc(f.apply)) +
+      (f.changed ? ' · <span class="chg">changed from the default</span>' : " · as built (default)");
+    $("#code").value = f.text; $("#code").disabled = false;
+    ["#save", "#reset", "#showdiff"].forEach((s) => { $(s).disabled = false; });
+    $("#restart").disabled = !f.restart.length;
+    $("#diff").hidden = true; say("");
+    try { history.replaceState(null, "", "#" + encodeURIComponent(path)); } catch (e) {}
+    drawFiles();
+  }).catch((e) => say(String(e.message || e), "err"));
+}
+function showDiff(d) {
+  $("#diff").hidden = false;
+  $("#diff").innerHTML = d ? d.split("\n").map((l) => `<span class="${l.startsWith("@@") ? "hunk" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : ""}">${esc(l)}</span>`).join("\n")
+    : "No changes: this file is the same as the default.";
+}
+function restart(containers) {
+  say("Restarting " + containers.join(", ") + "…");
+  return api("/edit/restart", { containers }).then((r) => say(r.containers.map((c) => c.name + ": " + (c.ok ? (typeof c.docker === "string" ? c.docker : "restarted") : "failed (" + c.docker + ")")).join(" · "), r.ok ? "ok" : "err"));
+}
+$("#files").addEventListener("click", (e) => { const b = e.target.closest("[data-path]"); if (b) open(b.dataset.path); });
+$("#code").addEventListener("keydown", (e) => {   // Tab types 4 spaces instead of leaving the box
+  if (e.key !== "Tab" || e.shiftKey) return;
+  e.preventDefault();
+  const t = e.target, a = t.selectionStart;
+  t.setRangeText("    ", a, t.selectionEnd, "end");
+});
+$("#save").addEventListener("click", () => {
+  api("/edit/save", { path: CUR.path, text: $("#code").value }).then((f) => {
+    CUR = f; SAVED = f.text;
+    say("Saved." + (f.restart.length ? " Press Restart to use it now." : " " + f.apply), "ok");
+    return list();
+  }).catch((e) => say("Not saved: " + (e.message || e), "err"));
+});
+$("#restart").addEventListener("click", () => { if (CUR) restart(CUR.restart).catch((e) => say(String(e.message || e), "err")); });
+$("#reset").addEventListener("click", () => {
+  if (!confirm("Put " + CUR.path + " back to the version the lab was built with? Your changes to it are lost.")) return;
+  api("/edit/reset", { path: CUR.path }).then((r) => {
+    const p = CUR.path; SAVED = $("#code").value; CUR = null;
+    return list().then(() => open(p)).then(() => setTimeout(() => say(r.reset.length ? "Reset to default." + (r.restart.length ? " Press Restart to use it now." : "") : "It was already the default.", "ok"), 300));
+  }).catch((e) => say(String(e.message || e), "err"));
+});
+$("#showdiff").addEventListener("click", () => {
+  if ($("#code").value !== SAVED) return say("Save first: the changes shown are the saved file against the default.", "err");
+  api("/edit/file?path=" + encodeURIComponent(CUR.path)).then((f) => showDiff(f.diff));
+});
+$("#resetAll").addEventListener("click", () => {
+  if (!confirm("Put EVERY file back to the version the labs were built with? All your changes are lost.")) return;
+  api("/edit/reset", { path: "all" }).then((r) => {
+    const p = CUR && CUR.path; CUR = null;
+    list().then(() => { if (p) open(p); });
+    if (!r.reset.length) return say("Everything was already the default.", "ok");
+    say("Reset " + r.reset.length + " file(s): " + r.reset.join(", ") + ".", "ok");
+    if (r.restart.length && confirm("Restart the containers that use them now? (" + r.restart.join(", ") + ")")) restart(r.restart);
+  }).catch((e) => say(String(e.message || e), "err"));
+});
+$("#logout").addEventListener("click", showLogin);
+$("#loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  fetch("/edit/login", { method: "POST", headers: H(), body: JSON.stringify({ password: $("#pw").value }) }).then((r) => r.json()).then((j) => {
+    if (!j.token) { $("#loginMsg").textContent = j.error || "Not logged in."; $("#loginMsg").className = "msg err"; return; }
+    TOKEN = j.token; try { sessionStorage.setItem("lab-edit-token", TOKEN); } catch (x) {}
+    $("#pw").value = ""; $("#loginMsg").textContent = ""; list();
+  });
+});
+window.addEventListener("beforeunload", (e) => { if (CUR && $("#code").value !== SAVED) { e.preventDefault(); e.returnValue = ""; } });
+list();
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

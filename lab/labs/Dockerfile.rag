@@ -1,0 +1,8 @@
+# Lab C (RAG) only. Same code as the other lab services, but on python:3.12-slim with Chroma, a REAL
+# open-source vector database (chromadb won't build on alpine). rag.py stores the document chunks in Chroma
+# and queries it, instead of a hand-rolled cosine search. The model and embeddings still come from Lab B's Ollama.
+FROM python:3.12-slim
+RUN pip install --no-cache-dir "chromadb==1.5.9"
+WORKDIR /labs
+COPY *.py ./
+ENV PYTHONUNBUFFERED=1

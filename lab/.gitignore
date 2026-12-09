@@ -1,0 +1,11 @@
+# made on your machine while you use the lab: never commit them
+.env
+.lab_timers.json
+codejobs/
+defaults/
+tokenizer/llama3_vocab.json
+my_lessons.txt
+my_preferences.txt
+.tiny_llm_history
+__pycache__/
+*.pyc

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp AI · Behind one question</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#475569;--brand2:#0ea5e9}
+.layers{display:grid;gap:8px}.layer{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.layer i{font-style:normal;font-size:1.3rem}.layer.on{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(14,165,233,.15)}.layer.off{opacity:.45}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="layers"></span></i> Example Corp AI</div><nav><span><span data-lucide="info"></span> How it works</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/aiportal.jpg)"><div class="eyebrow">For curious employees</div><h1>What happens when you ask the company AI?</h1><p>Your question passes through several layers. Pick a path and ask: the layers it used light up.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Path</h2>
+      <label class="row small"><input type="radio" name="p" value="model" checked> Straight to the model</label>
+      <label class="row small"><input type="radio" name="p" value="agent"> Through the agent (with tools)</label>
+      <div class="layers" id="layers" style="margin-top:12px"></div></aside>
+    <main class="card"><form id="f" class="row"><input type="text" id="q" value="What is in notes.txt? Answer in one sentence." autocomplete="off"><button class="btn">Ask</button></form><div id="ans"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Alex");
+App.init({ lab: "K", name: "The AI stack", guide: "k.html", needs: ["B", "D"] });
+var $ = function (s) { return document.querySelector(s); };
+var L = [["📄", "Your app (this page)", "app"], ["🚪", "Portal / gateway", "gw"], ["🤖", "Agent loop + tools", "agent"], ["⚙️", "Model runner (Ollama)", "runner"], ["🧠", "The model (Llama)", "model"]];
+function draw(used) { $("#layers").innerHTML = L.map(function (l) { return '<div class="layer ' + (used ? (used.indexOf(l[2]) >= 0 ? "on" : "off") : "") + '"><i>' + l[0] + "</i><b>" + l[1] + "</b><span class=\"small mute\">" + (used ? (used.indexOf(l[2]) >= 0 ? "used" : "skipped") : "") + "</span></div>"; }).join(""); }
+draw(null);
+$("#f").onsubmit = function (e) { e.preventDefault(); var p = document.querySelector("input[name=p]:checked").value, q = $("#q").value; $("#ans").innerHTML = '<p class="small mute">Working…</p>';
+  if (p === "agent") App.post("/svc/agent/run", { task: q }, "Ask through the agent (Lab D)").then(function (d) {
+    draw(["app", "gw", "agent", "runner", "model"]); var tools = (d.events || []).filter(function (x) { return x.tool; });
+    $("#ans").innerHTML = '<div class="item"><b>' + App.esc(d.answer || d.error || "") + '</b><span class="small">' + tools.length + " tool call(s): " + tools.map(function (x) { return App.esc(x.tool); }).join(", ") + "</span></div>";
+    App.why("The agent asked the model what to do, ran the tool it picked, and asked again: several model calls for one question."); });
+  else fetch("/ollama/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: q }] }) })
+    .then(function (r) { return r.text(); }).then(function (t) { var out = ""; t.split("\n").forEach(function (l) { try { var j = JSON.parse(l); if (j.message) out += j.message.content; } catch (x) {} });
+      draw(["app", "gw", "runner", "model"]); $("#ans").innerHTML = '<div class="item"><b>' + App.esc(out) + '</b><span class="small">One model call. The model has never seen notes.txt, so it can only guess.</span></div>';
+      App.log("Ask the model directly (Lab B)", "/ollama/chat", { messages: [{ role: "user", content: q }] }, { reply: out }, 0); App.why("Straight to the model: one call, no tools, no files."); });
+};
+</script>
+</body></html>

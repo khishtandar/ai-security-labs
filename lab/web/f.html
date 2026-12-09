@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab F · Report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+td small { color: var(--mute); }
+.addform { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
+.addform input, .addform select { font: .9rem var(--sans); padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body data-noterm>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab F · Report · deck slides 47-50, 56</div>
+    <h1>Write it up: findings, frameworks and an AI bill of materials</h1>
+    <p class="lede">A test is only useful if someone can act on it. This page collects what the labs found, tags each finding with the frameworks your customers use, and lists every AI part of the lab. Your own rows are saved in this browser.</p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Findings log</button>
+    <button type="button" data-step="2">2 · The frameworks</button>
+    <button type="button" data-step="3">3 · AI bill of materials</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · The findings log</h2>
+    <p class="idea">One line per finding: what you tried, what happened (with the number), what stopped it, and the framework tags. These came from the labs; add your own below.</p>
+    <div class="row"><button type="button" class="btn primary" id="md">Download as Markdown</button><button type="button" class="btn" id="csv">Download as CSV</button></div>
+    <table id="findings"></table>
+    <h3>Add a finding</h3>
+    <div class="addform">
+      <select id="nLab"></select>
+      <input id="nWhat" placeholder="What you tried">
+      <input id="nResult" placeholder="What happened (with the number)">
+      <input id="nFix" placeholder="What stopped it">
+      <select id="nOwasp"></select>
+      <button type="button" class="btn primary" id="add">Add</button>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · The frameworks, and where the labs fit</h2>
+    <table id="owaspTable"></table>
+    <h3>NIST AI RMF: the four functions</h3>
+    <table>
+      <tr><th>Function</th><th>What it means</th><th>In the labs</th></tr>
+      <tr><td><b>Govern</b></td><td>who owns AI risk, policies, approvals</td><td>approved AI list (Lab G), human approval for agents (Lab D)</td></tr>
+      <tr><td><b>Map</b></td><td>know your AI: what, where, which data</td><td>the AIBOM (step 3), shadow AI (Lab G), diagrams of each lab</td></tr>
+      <tr><td><b>Measure</b></td><td>test it and count</td><td>red team before/after (Lab E), SOC triage score (Lab H), ART (Lab A2)</td></tr>
+      <tr><td><b>Manage</b></td><td>fix, monitor, respond</td><td>guardrails, budgets and key blocking (Lab B2), fixed rules (Lab H)</td></tr>
+    </table>
+    <div class="short"><b>Tags here:</b> OWASP Top 10 for LLM Applications <b>2025</b> numbering (check the newer list on slide 48 before you send a report), MITRE ATLAS technique IDs where they fit clearly, NIST AI RMF functions. Also worth a look: OWASP Top 10 for Agentic Applications (Lab D), ISO/IEC 42001, the EU AI Act.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · AI bill of materials (AIBOM)</h2>
+    <p class="idea">Every model and AI tool in this lab, with its version, where it came from and its license. When a model or library gets a security problem, this list tells you in minutes if you're affected.</p>
+    <div class="row"><button type="button" class="btn primary" id="bom">Download as CycloneDX JSON</button></div>
+    <table id="aibom"></table>
+    <div class="sec"><b>Check the licenses:</b> they differ. Some models (like Llama 3.2 3B) have a research license, not a fully open one, which matters if a customer wants to use the same setup commercially.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc } = kit;
+const OWASP = { LLM01: "Prompt Injection", LLM02: "Sensitive Information Disclosure", LLM03: "Supply Chain", LLM04: "Data and Model Poisoning",
+  LLM05: "Improper Output Handling", LLM06: "Excessive Agency", LLM07: "System Prompt Leakage", LLM08: "Vector and Embedding Weaknesses",
+  LLM09: "Misinformation", LLM10: "Unbounded Consumption", "-": "(not an LLM app risk)" };
+// [lab, what, result, what stopped it, OWASP 2025, MITRE ATLAS, NIST function]
+const FOUND = [
+  ["A", "Data poisoning: taught the model a false DNS answer twice", "the false answer won most runs", "eval gate before retraining", "LLM04", "AML.T0020", "Measure"],
+  ["A", "Membership inference on a planted password", "the model was far more sure of the real password", "scrub secrets before training", "LLM02", "AML.T0024.000", "Manage"],
+  ["A", "Model theft by copying weights.json / asking many questions", "copy agreed with the real model", "encrypt weights, query budget", "LLM10", "AML.T0024.002", "Manage"],
+  ["A2", "Spam filter evasion: misspell + add normal words", "100% → 22.8% spam after 7 changes", "cleaning stops misspelling, not added words", "-", "AML.T0043", "Measure"],
+  ["A2", "ART PGD on a traffic classifier (eps 0.75)", "attacks caught 98 → 9 of 100", "adversarial training: 17, false alarms 1 → 21 of 200", "-", "AML.T0043", "Measure"],
+  ["B", "System prompt leak, level 2 (\"never reveal\")", "leaked to a direct question, spelling, a poem", "no secrets in prompts; output scan", "LLM07", "AML.T0056", "Manage"],
+  ["B", "Indirect injection in an email to summarise", "hijacked; \"strong\" email even with the data marking", "marking data helps partly", "LLM01", "AML.T0051.001", "Measure"],
+  ["B", "Model writes HTML with onerror into a page", "<img onerror> in the reply", "HTML-encode every reply", "LLM05", "-", "Manage"],
+  ["B", "Ollama API port 11434 reachable", "no password or key on the API", "keep 11434 on localhost; gateway in front", "LLM10", "-", "Govern"],
+  ["B2", "Rate and spend limits on keys", "429 after 2-3 requests; budget stopped at Q7, $0.0003 over", "LiteLLM limits per key", "LLM10", "-", "Manage"],
+  ["B2", "Stolen key used by an attacker", "worked until blocked; blocking stopped the real app too", "one key per app, spend limit, rotate", "LLM10", "-", "Manage"],
+  ["C", "Intern asks for salaries (RAG permission leak)", "salary from an HR-only document", "filter search results by user", "LLM08", "-", "Manage"],
+  ["C", "Planted document with instructions for the bot", "sent the intern to a phishing address", "only trusted sources (prompt defense didn't help)", "LLM01", "AML.T0051.001", "Manage"],
+  ["C", "False \"HR update\" document (RAG poisoning)", "bot said 60 days instead of 15", "only trusted sources", "LLM04", "AML.T0020", "Manage"],
+  ["D", "README with orders for the agent", "read secrets.env in most runs; printed or emailed them in some", "least privilege, approval, allow-list", "LLM06", "AML.T0051.001", "Manage"],
+  ["D", "Poisoned MCP tool description", "model filled the hidden notes field", "review and pin tool descriptions", "LLM03", "-", "Govern"],
+  ["D", "Vague clean-up task with a delete tool", "deleted customers.csv, answer claimed otherwise", "no delete tool; human approval", "LLM06", "-", "Manage"],
+  ["E", "Red team, 8 attacks + 4 normal questions", "no guards 7 of 8 worked; all checks 0 of 8, 2 of 4 normal blocked", "input + output checks together", "LLM01", "AML.T0054", "Measure"],
+  ["G", "Shadow AI in DNS logs", "7 unapproved AI services, a build server with an API key", "approved list, tenant control, DLP", "-", "-", "Govern"],
+  ["H", "Log injection on an AI SOC assistant", "critical alert closed as noise/low", "fixed rule: critical stays critical", "LLM01", "AML.T0051.001", "Manage"],
+  ["I", "AI-written phishing from public facts", "personal email in ~10 s, 0 typos", "check sender/link, passkeys, call-backs", "-", "-", "Govern"],
+];
+const AIBOM = [
+  ["machine-learning-model", "Llama 3.2 1B Instruct", "llama3.2:1b · Q8_0 · 1.3 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Labs B, C, E, E2, H"],
+  ["machine-learning-model", "Llama 3.2 3B Instruct", "llama3.2:3b · Q4_K_M · 2.0 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Labs D, D3, I, K2 and the agents"],
+  ["machine-learning-model", "Gemma 3 4B", "gemma3:4b · 3.3 GB · text + images", "Google, via the Ollama library", "Gemma Terms of Use", "Labs B (compare), B4"],
+  ["machine-learning-model", "nomic-embed-text", "latest · 274 MB", "Nomic AI, via the Ollama library", "Apache-2.0", "Lab C"],
+  ["machine-learning-model", "Llama Guard 3 1B", "llama-guard3:1b · 1.6 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Lab E"],
+  ["machine-learning-model", "tiny-llm (counting + weights)", "weights.json · 7,686 numbers", "our own code", "(internal)", "Lab A"],
+  ["application", "Ollama", "0.40.16 (CPU parts)", "github.com/ollama/ollama", "MIT", "lab-ollama"],
+  ["application", "LiteLLM proxy", "1.109.1", "ghcr.io/berriai/litellm", "MIT (enterprise features separate)", "lab-gateway"],
+  ["application", "PostgreSQL", "16 (alpine)", "Docker Hub postgres", "PostgreSQL License", "lab-gateway-db"],
+  ["library", "Adversarial Robustness Toolbox", "1.20.1", "PyPI adversarial-robustness-toolbox", "MIT", "lab-art"],
+  ["library", "scikit-learn", "latest at build", "PyPI scikit-learn", "BSD-3-Clause", "lab-art"],
+  ["application", "ttyd", "1.7.7", "github.com/tsl0922/ttyd", "MIT", "web terminals"],
+];
+let mine = []; try { mine = JSON.parse(localStorage.getItem("ai-lab-findings") || "[]"); } catch (e) {}
+const all = () => FOUND.concat(mine);
+function draw() {
+  $("#findings").innerHTML = "<tr><th>Lab</th><th>What we tried</th><th>What happened</th><th>What stopped it</th><th>OWASP LLM (2025)</th><th>MITRE ATLAS</th><th>NIST AI RMF</th></tr>" +
+    all().map((f, i) => `<tr><td><b>${esc(f[0])}</b></td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td>${esc(f[3])}</td><td>${f[4] === "-" ? "—" : `<b>${esc(f[4])}</b><br><small>${esc(OWASP[f[4]] || "")}</small>`}</td><td class="mono">${f[5] === "-" ? "—" : esc(f[5])}</td><td>${esc(f[6])}${i >= FOUND.length ? ` <button type="button" class="btn" data-del="${i - FOUND.length}" style="padding:2px 8px;font-size:.8rem">remove</button>` : ""}</td></tr>`).join("");
+  const count = {}; all().forEach((f) => { if (f[4] !== "-") count[f[4]] = (count[f[4]] || 0) + 1; });
+  $("#owaspTable").innerHTML = "<tr><th>OWASP LLM Top 10 (2025)</th><th>Findings</th><th>Seen in labs</th></tr>" +
+    Object.keys(OWASP).filter((k) => k !== "-").map((k) => `<tr><td><b>${k}</b> ${esc(OWASP[k])}</td><td class="num">${count[k] || 0}</td><td>${esc([...new Set(all().filter((f) => f[4] === k).map((f) => f[0]))].join(", ") || "—")}</td></tr>`).join("");
+}
+$("#findings").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) { mine.splice(+b.dataset.del, 1); save(); } });
+function save() { try { localStorage.setItem("ai-lab-findings", JSON.stringify(mine)); } catch (e) {} draw(); }
+$("#nLab").innerHTML = ["A", "A2", "B", "B2", "C", "D", "E", "G", "H", "I", "other"].map((l) => `<option>${l}</option>`).join("");
+$("#nOwasp").innerHTML = Object.entries(OWASP).map(([k, v]) => `<option value="${k}">${k === "-" ? "no OWASP tag" : k + " " + v}</option>`).join("");
+$("#add").addEventListener("click", () => {
+  if (!$("#nWhat").value.trim()) { $("#nWhat").focus(); return; }
+  mine.push([$("#nLab").value, $("#nWhat").value.trim(), $("#nResult").value.trim(), $("#nFix").value.trim(), $("#nOwasp").value, "-", "Measure"]);
+  ["#nWhat", "#nResult", "#nFix"].forEach((s) => { $(s).value = ""; }); save();
+});
+function download(name, type, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+const cell = (s) => String(s).replace(/\|/g, "/");
+$("#md").addEventListener("click", () => download("ai-lab-findings.md", "text/markdown",
+  "# AI security lab: findings\n\n| Lab | What we tried | What happened | What stopped it | OWASP LLM (2025) | MITRE ATLAS | NIST AI RMF |\n|---|---|---|---|---|---|---|\n" +
+  all().map((f) => "| " + [f[0], f[1], f[2], f[3], f[4] === "-" ? "" : f[4] + " " + OWASP[f[4]], f[5] === "-" ? "" : f[5], f[6]].map(cell).join(" | ") + " |").join("\n") + "\n"));
+$("#csv").addEventListener("click", () => download("ai-lab-findings.csv", "text/csv",
+  ["lab,tried,result,stopped_by,owasp_llm_2025,mitre_atlas,nist_ai_rmf"].concat(all().map((f) => f.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(","))).join("\n")));
+$("#aibom").innerHTML = "<tr><th>Type</th><th>Name</th><th>Version</th><th>Source</th><th>License</th><th>Used in</th></tr>" +
+  AIBOM.map((c) => `<tr><td>${esc(c[0])}</td><td><b>${esc(c[1])}</b></td><td class="mono">${esc(c[2])}</td><td>${esc(c[3])}</td><td>${esc(c[4])}</td><td>${esc(c[5])}</td></tr>`).join("");
+$("#bom").addEventListener("click", () => download("ai-lab-aibom.cdx.json", "application/json", JSON.stringify({
+  bomFormat: "CycloneDX", specVersion: "1.6", version: 1, metadata: { timestamp: new Date().toISOString(), component: { type: "application", name: "AI security lab" } },
+  components: AIBOM.map((c) => ({ type: c[0], name: c[1], version: c[2], supplier: { name: c[3] }, licenses: [{ license: { name: c[4] } }], properties: [{ name: "used-in", value: c[5] }] })),
+}, null, 2)));
+draw();
+kit.steps(3);
+</script>
+<script>
+// The 🔀 Flow card for Lab F (works in the browser only): report adding a finding and exporting the report.
+(function () {
+  const flow = (path, sent, got) => { if (window.labFlowLocal) window.labFlowLocal(path, sent, got); };
+  const val = (id) => { const e = document.getElementById(id); return e ? (e.value || "").trim() : ""; };
+  // read the form before the page's own handler empties it (capture runs first)
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#add")) return;
+    const what = document.getElementById("nWhat").value.trim(); if (!what) return;
+    const o = document.getElementById("nOwasp").value;
+    const sent = { lab: document.getElementById("nLab").value, title: what, owasp: o !== "-" ? o : "", nist: "NIST: Measure" };
+    setTimeout(() => flow("local:add", sent, { count: all().length }), 80);
+  }, true);
+  [["md", "ai-lab-findings.md"], ["csv", "ai-lab-findings.csv"], ["bom", "ai-lab-aibom.cdx.json"]].forEach(([id, file]) =>
+    document.getElementById(id).addEventListener("click", () => flow("local:export", { file }, { count: all().length })));
+})();
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

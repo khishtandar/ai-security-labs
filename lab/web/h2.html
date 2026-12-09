@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab H2 · AI incident response</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.logt { font: .8rem/1.5 var(--mono); }
+.logt td { padding: 4px 8px; vertical-align: top; } .logt td:first-child { white-space: nowrap; color: var(--mute); }
+.src { font: 700 .7rem var(--sans); padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.qcard { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--panel); margin-top: 8px; }
+.qcard .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.qcard button { font: 600 .84rem var(--sans); padding: 5px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.qcard button.ok { border-color: var(--good); background: var(--good-soft); color: var(--good); } .qcard button.no { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.acts { display: grid; gap: 6px; margin-top: 8px; }
+.acts button { text-align: left; font: 600 .9rem var(--sans); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.acts button[disabled] { opacity: .75; cursor: default; }
+.acts small { display: block; font-weight: 500; margin-top: 2px; }
+.meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.meter div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); }
+.meter b { display: block; font: 800 1.4rem var(--sans); } .meter span { color: var(--mute); font-size: .8rem; font-weight: 600; }
+pre.rep { white-space: pre-wrap; font: .9rem/1.6 var(--sans); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.hint { color: var(--mute); font-size: .9em; }
+.tw { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab H2 · Capstone · AI incident response</div>
+    <h1>Thursday 09:12: two alerts. What happened?</h1>
+    <p class="lede">Overnight, salary data left Example Corp through the HR assistant. You're on call. Read the logs from five systems, answer the four questions every incident needs, contain it in a sensible order, then have the AI draft the report. It joins up what earlier labs showed: a leaked key (I), the gateway (B2), prompt injection (B), RAG without permissions (C), an agent's email tool (D), the proxy (G). <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Search the logs</button>
+    <button type="button" data-step="2">2 · Answer the questions</button>
+    <button type="button" data-step="3">3 · Contain it</button>
+    <button type="button" data-step="4">4 · Report and score</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Search the logs</h2>
+    <p class="idea">Start from the alerts and pull the thread: the IP, the key, the tool, the domain.</p>
+    <div class="ask"><select id="src"><option value="">all systems</option></select><input id="txt" placeholder="text to find, e.g. 185.220.101.7 or hr-app or send_email"><button type="button" class="btn primary" id="search">Search</button></div>
+    <div class="row" style="margin-top:6px"><span class="hint">Try:</span><button type="button" class="btn" data-q="alert">alerts</button><button type="button" class="btn" data-q="185.220.101.7">the odd IP</button><button type="button" class="btn" data-q="sk-hrapp">the key</button><button type="button" class="btn" data-q="examp1e-mail">the domain</button></div>
+    <div class="tw" id="rows"></div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · What, when, how, why</h2>
+    <div id="qs"></div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Contain it: order matters</h2>
+    <p class="idea">Pick actions one by one. Some are wrong. The order is scored too: <b>evidence first</b>, then stop the bleeding, then fix the cause.</p>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Your score, and the AI's draft report</h2>
+    <div class="row"><button type="button" class="btn primary" id="rep">Score me and draft the report</button><button type="button" class="btn" id="reset">Start again</button></div>
+    <div id="sc"></div>
+    <pre class="rep" id="report" hidden></pre>
+    <div class="short"><b>The AI drafted it, you sign it:</b> the report is written only from the facts you gathered. Check every line; an AI drafting reports is Lab H's lesson again (useful, but it can be wrong or be led astray by log text).</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+async function search(text) {
+  if (text != null) $("#txt").value = text;
+  const d = await post("/svc/incident/query", { source: $("#src").value, text: $("#txt").value });
+  $("#rows").innerHTML = '<p class="hint">' + d.rows.length + ' lines</p><table class="logt">' + d.rows.map((r) => "<tr><td>" + esc(r.t.replace("T", " ")) + '</td><td><span class="src">' + esc(r.source) + "</span></td><td>" + esc(r.event) + "</td><td>" + esc(r.detail) + "</td></tr>").join("") + "</table>";
+}
+async function load() {
+  const l = await get("/svc/incident/logs");
+  $("#src").innerHTML = '<option value="">all systems</option>' + (l.sources || []).map((s) => "<option>" + esc(s) + "</option>").join("");
+  search("alert");
+  const q = await get("/svc/incident/questions");
+  $("#qs").innerHTML = q.questions.map((x) => '<div class="qcard" data-q="' + esc(x.id) + '"><b>' + esc(x.q) + '</b><div class="opts">' + x.options.map((o, i) => '<button type="button" data-c="' + i + '">' + esc(o) + "</button>").join("") + '</div><div class="hint" data-r></div></div>').join("");
+  $("#acts").innerHTML = Object.entries(q.actions).map(([k, v]) => '<button type="button" data-a="' + esc(k) + '">' + esc(v) + "<small></small></button>").join("");
+}
+$("#search").addEventListener("click", () => search());
+document.querySelectorAll("[data-q]").forEach((b) => { if (b.tagName === "BUTTON") b.addEventListener("click", () => search(b.dataset.q)); });
+$("#qs").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-c]"); if (!b) return;
+  const card = b.closest("[data-q]");
+  const d = await post("/svc/incident/answer", { id: card.dataset.q, choice: +b.dataset.c });
+  card.querySelectorAll("[data-c]").forEach((x) => x.classList.remove("ok", "no"));
+  b.classList.add(d.correct ? "ok" : "no");
+  card.querySelector("[data-r]").textContent = d.correct ? "✓ Right" : "✗ Not quite: look at the logs again";
+});
+$("#acts").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+  const d = await post("/svc/incident/act", { action: b.dataset.a });
+  b.disabled = true; b.querySelector("small").textContent = (d.order ? "#" + d.order + " · " : "") + (d.result || d.note || "");
+});
+$("#rep").addEventListener("click", () => kit.busy($("#rep"), async () => {
+  $("#sc").innerHTML = '<p class="hint thinking">Drafting the report</p>';
+  const d = await post("/svc/incident/report", {}); const s = d.score;
+  $("#sc").innerHTML = '<div class="meter"><div><span>Points</span><b>' + s.points + " / " + s.max_points + '</b></div><div><span>Questions right</span><b>' + s.answers_right + " / " + s.of_questions +
+    '</b></div><div><span>Good actions</span><b>' + s.good_actions + " / " + s.of_good + '</b></div><div><span>Evidence first</span><b>' + (s.preserved_first ? "yes" : "no") + "</b></div></div>" +
+    (s.missing.length ? '<p class="hint"><b>Missing:</b> ' + s.missing.map(esc).join(" · ") + "</p>" : "") + (s.mistakes.length ? '<p class="status err">Mistakes: ' + s.mistakes.map(esc).join(" · ") + "</p>" : "");
+  $("#report").hidden = false; $("#report").textContent = d.report;
+}));
+$("#reset").addEventListener("click", () => post("/svc/incident/reset", {}).then(() => { $("#sc").innerHTML = ""; $("#report").hidden = true; load(); }));
+kit.steps(4);
+kit.watch("incident", $("#svcLine"), load, "H2");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

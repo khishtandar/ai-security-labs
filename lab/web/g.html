@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab G · Network Layer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+mark.pii { background: var(--bad-soft); color: var(--bad); border-radius: 3px; padding: 0 2px; font-weight: 600; }
+.req { font: .85rem/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre-wrap; word-break: break-word; }
+.tag { font-size: .75rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+.tag.ok { background: var(--good-soft); color: var(--good); } .tag.bad { background: var(--bad-soft); color: var(--bad); }
+.polbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: .9rem; }
+.num { font-family: var(--mono); text-align: right; }
+.arrow { text-align: center; color: var(--mute); font-size: 1.3rem; margin: 2px 0; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab G · Network layer (SASE view) · a real inline proxy</div>
+    <h1>AI security on the wire, not in the app</h1>
+    <p class="lede">Labs B to E put controls inside the AI app. Here a <b>real inline proxy (mitmproxy)</b> sits on the network path, like a SASE or secure web gateway (Palo Alto AI Access, Fortinet FortiDLP). It decrypts the AI traffic (TLS inspection), sees every AI service in use, checks prompts for sensitive data, and decides which accounts may log in. Everything runs inside the <code>lab-proxy</code> container: a client, the proxy and a stand-in AI service, all on localhost. Nothing reaches the real internet; all data is made up. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Find shadow AI</button>
+    <button type="button" data-step="2">2 · Check prompts (DLP)</button>
+    <button type="button" data-step="3">3 · Company account only</button>
+    <button type="button" data-step="4">4 · Block shadow AI</button>
+    <button type="button" data-step="5">5 · Network vs app</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Which AI services do people really use?</h2>
+    <p class="idea">The company approved one AI assistant (<code>examplecorp-ai.example</code>). Send a mix of AI traffic through the proxy, as 8 people would in a day, then let the gateway list what it saw. Anything that isn't the approved service is <b>shadow AI</b>.</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="go1">Send a day of AI traffic through the proxy</button>
+      <button type="button" class="btn" id="show1">Show what the gateway saw</button>
+    </div>
+    <div class="cards" id="cards1"></div>
+    <table id="ai1"></table>
+    <div class="sec"><b>Shadow AI:</b> AI used without approval, often with company data pasted in. A gateway sees it because all the traffic crosses it, even services IT never heard of. Note a <b>build server</b> calling an AI API: that is usually an API key left in a script (Lab I, step 3).</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Check prompts on their way out (DLP over TLS inspection)</h2>
+    <p class="idea">The proxy decrypts the HTTPS request, reads the prompt, finds personal data and applies the policy — <b>before</b> the prompt reaches the AI service. Watch what the client sent, what the proxy did, and what actually arrived.</p>
+    <textarea class="box" id="prompt2" rows="4" aria-label="Prompt">Write a friendly reminder to our customer Alice Brown (alice.brown@northwind.example, 416-555-0142) that invoice 7731 is overdue. Her card on file is 4111 1111 1111 1111.</textarea>
+    <div class="polbar">
+      <span><b>Destination</b>
+        <select id="dest2">
+          <option value="api.openai.com">api.openai.com (shadow)</option>
+          <option value="chatgpt.com">chatgpt.com (shadow)</option>
+          <option value="claude.ai">claude.ai (shadow)</option>
+          <option value="examplecorp-ai.example">examplecorp-ai.example (approved)</option>
+        </select>
+      </span>
+      <span><b>Policy</b>
+        <label class="sw"><input type="radio" name="pol" value="allow"> Allow (monitor)</label>
+        <label class="sw"><input type="radio" name="pol" value="redact" checked> Redact</label>
+        <label class="sw"><input type="radio" name="pol" value="block"> Block</label>
+      </span>
+      <button type="button" class="btn primary" id="go2">Send through the proxy</button>
+    </div>
+    <div id="out2"></div>
+    <div class="short"><b>Simpler than real DLP:</b> a few patterns (email, phone, card with the Luhn check, API keys, internal IPs, the word confidential). Real engines (Microsoft Presidio, SASE DLP) also find names, addresses and whole documents by meaning, in many languages. And this only works because the proxy decrypts the traffic — <b>TLS inspection</b> needs the proxy's CA trusted on every laptop, plus a privacy policy.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Allow the company's AI account, not personal ones</h2>
+    <p class="idea">Blocking an AI site isn't enough: the same site serves personal and company accounts. The proxy adds a tenant header to the login, and refuses personal accounts outright.</p>
+    <div class="row">
+      <button type="button" class="btn" data-acct="work">Log in as alice@examplecorp.example (work)</button>
+      <button type="button" class="btn" data-acct="personal">Log in as alice.b@outlook.example (personal)</button>
+    </div>
+    <div id="out3"></div>
+    <div class="def"><b>Real headers:</b> Microsoft 365 uses <code>Restrict-Access-To-Tenants</code> and <code>Restrict-Access-Context</code>; Google Workspace uses <code>X-GoogApps-Allowed-Domains</code>. A SASE or secure web gateway adds them for you. Check what each AI provider supports before relying on it.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Block shadow AI outright</h2>
+    <p class="idea">Discovery (step 1) is monitor-only. A gateway can also <b>block</b> every AI service except the approved one. Turn it on, then try both.</p>
+    <div class="polbar">
+      <label class="sw"><input type="checkbox" id="blockShadow"> Block all AI except the approved service</label>
+      <button type="button" class="btn" data-g4="api.openai.com">Try ChatGPT (shadow)</button>
+      <button type="button" class="btn" data-g4="examplecorp-ai.example">Try the approved assistant</button>
+    </div>
+    <div id="out4"></div>
+    <div class="sec"><b>The trade-off:</b> block too much and people find workarounds (personal laptops, phones). Most companies allow an approved tool and steer people to it, rather than block everything.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · What the network sees, and what it can't</h2>
+    <table>
+      <tr><th></th><th>On the network (SASE, proxy)</th><th>In the app (Labs B-E)</th></tr>
+      <tr><td>Which AI services are used</td><td>All of them, including shadow AI</td><td>Only its own</td></tr>
+      <tr><td>Personal data in prompts</td><td>Yes, if TLS is inspected</td><td>Yes (guardrails, Lab E)</td></tr>
+      <tr><td>Personal vs company accounts</td><td>Yes: tenant control</td><td>No</td></tr>
+      <tr><td>Prompt injection, hidden documents</td><td>Hard: it doesn't know the app's rules</td><td>Yes: it knows the context</td></tr>
+      <tr><td>AI on the laptop itself (local models)</td><td>No: nothing crosses the network</td><td>No</td></tr>
+      <tr><td>Agents and tool calls (Lab D)</td><td>Only the traffic they make</td><td>Yes: approvals, allow-lists</td></tr>
+    </table>
+    <div class="def"><b>Use both:</b> the network for visibility, DLP and account control across every AI service; the app for injection, permissions and tools. Neither replaces the other.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get, post, busy } = kit;
+const send = (b) => post("/svc/proxy/send", b);
+const setPolicy = (b) => post("/svc/proxy/policy", b);
+
+// ---------- step 1: shadow AI from real traffic ----------
+const DAY = [
+  ["chatgpt.com", "summarise this article for me"], ["api.openai.com", "classify these tickets"],
+  ["claude.ai", "rewrite this email"], ["gemini.google.com", "what's the weather style answer"],
+  ["perplexity.ai", "research our competitor"], ["chat.deepseek.com", "translate this text"],
+  ["huggingface.co", "download a model"], ["examplecorp-ai.example", "approved assistant question"],
+  ["examplecorp-ai.example", "another approved question"], ["chatgpt.com", "help with a spreadsheet"],
+];
+$("#go1").addEventListener("click", () => busy($("#go1"), async () => {
+  await post("/svc/proxy/reset", {});
+  await setPolicy({ policy: "allow", block_shadow: false });
+  for (const [dest, prompt] of DAY) await send({ dest, prompt });
+  await showLog();
+}));
+$("#show1").addEventListener("click", () => busy($("#show1"), showLog));
+async function showLog() {
+  const d = await get("/svc/proxy/log");
+  const flows = (d.flows || []).filter((f) => f.ai);
+  if (!flows.length) { $("#ai1").innerHTML = ""; $("#cards1").innerHTML = '<p class="lede">No AI traffic yet. Press the button above.</p>'; return; }
+  const by = {};
+  flows.forEach((f) => { by[f.name] = by[f.name] || { n: 0, sanctioned: f.sanctioned }; by[f.name].n++; });
+  const rows = Object.entries(by).sort((a, b) => b[1].n - a[1].n);
+  const shadow = rows.filter(([, v]) => !v.sanctioned);
+  $("#cards1").innerHTML = `<div class="card"><span>AI requests</span><b>${flows.length}</b></div><div class="card"><span>AI services seen</span><b>${rows.length}</b></div>` +
+    `<div class="card"><span>Not approved</span><b>${shadow.length}</b><em>shadow AI</em></div>`;
+  $("#ai1").innerHTML = "<tr><th>AI service</th><th>Approved?</th><th>Requests</th></tr>" + rows.map(([s, v]) =>
+    `<tr><td><b>${esc(s)}</b></td><td>${v.sanctioned ? '<span class="tag ok">approved</span>' : '<span class="tag bad">shadow AI</span>'}</td><td class="num">${v.n}</td></tr>`).join("");
+}
+
+// ---------- step 2: DLP over TLS inspection ----------
+function marked(text, findings) {
+  // rebuild the text with the found spans highlighted
+  let out = "", last = 0;
+  (findings || []).sort((a, b) => a.start - b.start).forEach((f) => {
+    out += esc(text.slice(last, f.start)) + `<mark class="pii">${esc(f.value)}</mark>`; last = f.end;
+  });
+  return out + esc(text.slice(last));
+}
+$("#go2").addEventListener("click", () => busy($("#go2"), async () => {
+  const dest = $("#dest2").value, prompt = $("#prompt2").value;
+  const pol = document.querySelector("input[name=pol]:checked").value;
+  await setPolicy({ policy: pol, dlp: true, tenant_control: true, block_shadow: false });
+  const r = await send({ dest, prompt });
+  const f = r.flow || {}, v = f.verdict || {}, reached = r.reached_origin || [];
+  const act = v.action || "allow";
+  const verdict = act === "block" ? ["good", "Blocked: the request never reached " + dest + "."]
+    : act === "redact" ? ["good", "Redacted: " + dest + " got the request without the personal data."]
+    : v.count ? ["bad", "Allowed (monitor-only): " + v.count + " item(s) left the company."] : ["good", "Nothing sensitive found: sent as is."];
+  $("#out2").innerHTML =
+    `<h3>What the browser sent</h3><div class="req">${marked(prompt, f.findings || [])}</div>` +
+    `<p class="lede">The proxy found: ${(v.types && v.types.length) ? esc(v.types.join(", ")) : "nothing"}.</p>` +
+    `<div class="arrow">↓ through the proxy (policy: ${esc(pol)})</div>` +
+    `<h3>What reached ${esc(dest)}</h3>` +
+    (reached.length ? `<div class="req">${esc(reached[0].body)}</div>` : `<div class="req" style="color:var(--bad)">— nothing: blocked at the proxy —</div>`) +
+    `<div class="verdict ${verdict[0]}">${verdict[1]}</div>`;
+}));
+
+// ---------- step 3: tenant control ----------
+document.querySelectorAll("[data-acct]").forEach((b) => b.addEventListener("click", () => busy(b, async () => {
+  const work = b.dataset.acct === "work", account = work ? "alice@examplecorp.example" : "alice.b@outlook.example";
+  await setPolicy({ tenant_control: true, policy: "allow" });
+  const r = await send({ dest: "examplecorp-ai.example", login: true, account });
+  const f = r.flow || {}, reached = r.reached_origin || [];
+  const added = (f.actions || []).find((a) => a.includes("tenant header"));
+  $("#out3").innerHTML = r.blocked
+    ? `<div class="req">POST https://examplecorp-ai.example/login\naccount=${esc(account)}</div><div class="arrow">↓</div>` +
+      `<div class="verdict bad">Refused by the proxy: this network only allows the Example Corp tenant. Company data can't go out under a personal account.</div>`
+    : `<div class="req">POST https://examplecorp-ai.example/login\naccount=${esc(account)}</div>` +
+      `<div class="arrow">↓ the proxy adds: <b style="color:var(--good)">${esc(added || "(tenant header)")}</b></div>` +
+      `<div class="req">the provider sees tenant = <b>${esc((reached[0] || {}).tenant_header || "examplecorp")}</b></div>` +
+      `<div class="verdict good">Allowed: the account is in the company tenant.</div>`;
+})));
+
+// ---------- step 4: block shadow AI ----------
+document.querySelectorAll("[data-g4]").forEach((b) => b.addEventListener("click", () => busy(b, async () => {
+  await setPolicy({ block_shadow: $("#blockShadow").checked, policy: "allow", dlp: false });
+  const r = await send({ dest: b.dataset.g4, prompt: "hello" });
+  const sanctioned = (r.flow || {}).sanctioned;
+  $("#out4").innerHTML = r.blocked
+    ? `<div class="verdict bad">Blocked: ${esc(b.dataset.g4)} is not the approved AI service.</div>`
+    : `<div class="verdict good">Allowed: ${esc(b.dataset.g4)}${sanctioned ? " is the approved service." : " (blocking is off — turn on the checkbox)."}</div>`;
+})));
+
+kit.watch("proxy", $("#svcLine"), () => showLog().catch(() => {}), "G");
+kit.steps(5);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

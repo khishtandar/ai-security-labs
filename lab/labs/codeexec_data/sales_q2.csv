@@ -1,0 +1,10 @@
+region,month,product,units,revenue
+East,April,Firewall X1,12,14400
+East,May,Firewall X1,9,10800
+East,June,VPN Pro,20,6000
+West,April,Firewall X1,7,8400
+West,May,VPN Pro,31,9300
+West,June,VPN Pro,25,7500
+North,April,Switch 48,4,6400
+North,May,Switch 48,6,9600
+North,June,Firewall X1,10,12000

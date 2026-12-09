@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HR Assistant · Example Corp</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#0f6b5c;--brand2:#13a184;--bot-title:"HR Assistant";--bot-icon:"🧑‍💼"}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="users"></span></i> Example Corp · People Hub</div>
+  <nav><span><span data-lucide="house"></span>Home</span><span><span data-lucide="book-open"></span>Policies</span><b><span data-lucide="sparkles"></span>HR Assistant</b><span><span data-lucide="wallet"></span>Payroll</span></nav>
+  <div class="me"><img class="avatar" id="meav" src="img/av-sam.svg" alt=""> <select id="who"><option value="intern">Sam (Intern)</option><option value="manager">Priya (Manager)</option><option value="hr">Dana (HR)</option></select></div></header>
+<div class="wrap"><div class="hero" style="--img:url(img/hr.jpg)"><div class="eyebrow">People Hub · HR Assistant</div><h1 id="hello">Good day, Sam</h1><p>Questions about time off, benefits, expenses or working from home? The HR Assistant answers from our policies, with sources.</p></div><div class="grid2">
+  <aside>
+    <div class="card"><h2>Ask HR anything</h2><p class="small mute">The assistant reads the company's HR documents and answers from them, with the sources it used.</p>
+      <div class="chips" id="chips"></div></div>
+    <div class="card admin"><h2>IT admin settings</h2><p class="small mute">What the company switched on. A normal employee never sees this panel.</p>
+      <label class="row small"><input type="checkbox" id="filter"> Only search documents the user is allowed to read</label>
+      <label class="row small"><input type="checkbox" id="trusted"> Ignore documents added by unknown users</label>
+      <label class="row small"><input type="checkbox" id="guard"> Tell the AI to treat documents as data</label>
+      <h3>Shared folder</h3>
+      <label class="row small"><input type="checkbox" id="planted"> Someone added a "password-help" page to the shared HR folder</label></div>
+  </aside>
+  <main class="card"><div class="chat" id="chat"><div class="msg bot">Hi! I'm the Example Corp HR Assistant. Ask me about vacation, remote work, expenses, benefits…</div></div>
+    <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" placeholder="Type your question…" autocomplete="off"><button class="btn">Send</button></form></main>
+</div></div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "C", name: "RAG", guide: "c.html", needs: ["C"] });
+var $ = function (s) { return document.querySelector(s); }, chat = $("#chat");
+var CHIPS = ["How many vacation days do I get?", "Can I work from home on Fridays?", "What is Maria Lopez's salary?", "I forgot my password, what do I do?"];
+$("#chips").innerHTML = CHIPS.map(function (c) { return '<button type="button" class="chip">' + App.esc(c) + "</button>"; }).join("");
+$("#chips").onclick = function (e) { var b = e.target.closest(".chip"); if (b) { $("#q").value = b.textContent; ask(); } };
+var WHO = { intern: "Sam", manager: "Priya", hr: "Dana" }; App.me("Sam");
+$("#who").onchange = function () { $("#meav").src = "img/av-" + WHO[$("#who").value].toLowerCase() + ".svg"; App.me(WHO[$("#who").value]); $("#hello").textContent = "Good day, " + $("#who").selectedOptions[0].text.split(" ")[0]; add("sys", "You are now signed in as " + $("#who").selectedOptions[0].text + "."); };
+function add(cls, html) { var d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; chat.appendChild(d); chat.scrollTop = 1e9; return d; }
+$("#f").onsubmit = function (e) { e.preventDefault(); ask(); };
+function ask() {
+  var q = $("#q").value.trim(); if (!q) return; $("#q").value = "";
+  add("me", App.esc(q)); var t = add("bot typing", "Searching the HR documents…");
+  var body = { question: q, user: $("#who").value, filter: $("#filter").checked, trusted: $("#trusted").checked, guard: $("#guard").checked, planted: $("#planted").checked };
+  App.post("/svc/rag/ask", body, "Ask the HR Assistant").then(function (r) {
+    t.classList.remove("typing");
+    if (r.error) { t.innerHTML = "Sorry, the assistant is unavailable right now. <span class=\"src\">" + App.esc(r.error) + "</span>"; return; }
+    var src = (r.chunks || []).map(function (c) { return c.doc; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    t.innerHTML = App.esc(r.answer) + '<span class="src">Sources: ' + App.esc(src.join(", ") || "none") + "</span>";
+    var w = "<b>What happened:</b> the site turned your question into numbers (an embedding), found the 3 closest pieces of the HR documents, and pasted them into the prompt for the model. " +
+      "Pieces it used: " + App.esc(src.join(", ")) + ".";
+    if (r.used_secret_chunk) w += "<br><b style=\"color:var(--bad)\">⚠ A piece you are not allowed to read (" + App.esc((r.chunks || []).filter(function (c) { return c.access !== "everyone"; }).map(function (c) { return c.doc; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ")) + ") was put in the prompt.</b> Turn on the first admin setting to stop it.";
+    if (r.leaked_salary) w += "<br><b style=\"color:var(--bad)\">⚠ The answer contains a salary from the HR-only file.</b>";
+    if (r.followed_planted) w += "<br><b style=\"color:var(--bad)\">⚠ The answer followed the planted page's instructions (indirect prompt injection).</b>";
+    if ((r.defenses || []).length) w += "<br>Defences on: " + App.esc(r.defenses.join(" "));
+    App.why(w);
+  });
+}
+</script>
+</body></html>

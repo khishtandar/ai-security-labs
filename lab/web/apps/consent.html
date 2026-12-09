@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work laptop · New AI tools</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#4338ca;--brand2:#6366f1}
+.dialog{max-width:440px;margin:10px auto;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);box-shadow:0 12px 30px rgba(15,23,42,.12)}
+.dialog h3{margin:0 0 6px}.dialog ul{margin:8px 0;padding-left:20px}.dialog li{margin:4px 0}.dialog .row{justify-content:flex-end;margin-top:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="laptop"></span></i> Your work laptop</div><nav><span><span data-lucide="sparkles"></span> Trying a new AI tool</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/browser.jpg)"><div class="eyebrow">What an employee sees</div><h1>"Just click Allow"</h1><p>Most AI reaches the company through screens like these: a sign-in consent, an extension install, a meeting bot joining. Each one hands an AI vendor access to company data.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>IT: what we can see</h2><p class="small mute">Scores from the security tool (Lab G2).</p><div class="list" id="seen"></div></aside>
+    <main class="card"><div class="tabs"><button class="btn" data-t="oauth" type="button">Sign in with Google</button><button class="btn" data-t="ext" type="button">Add a browser extension</button><button class="btn" data-t="meet" type="button">A meeting bot joins</button></div>
+      <div id="stage"></div><div id="res"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Tom");
+App.init({ lab: "G2", name: "AI in SaaS apps, extensions and meetings", guide: "g2.html", needs: ["G2"] });
+var $ = function (s) { return document.querySelector(s); }, G = [], E = [], M = [];
+var SC = { "drive.readonly": "See and download all your Google Drive files", "gmail.readonly": "Read all your email", "calendar.readonly": "See your calendar",
+  "gmail.modify": "Read, change and delete your email", "gmail.send": "Send email as you", "contacts.readonly": "See your contacts" };
+var PR = { "<all_urls>": "Read and change all your data on all websites", "cookies": "Read your cookies", "proxy": "Control your network traffic", "webRequest": "Watch every request your browser makes", "scripting": "Run code on pages" };
+function dialog(t) {
+  if (t === "oauth") { var g = G[0] || {}; return '<div class="dialog"><h3>NoteGenie AI wants to access your Google Account</h3><p class="small mute">tom@examplecorp.com · ' + App.esc(g.publisher || "notegenie.io") + (g.verified ? "" : " · <b>unverified app</b>") + "</p><p>This will allow NoteGenie AI to:</p><ul>" + (g.scopes || []).map(function (s) { return "<li>" + App.esc(SC[s] || s) + "</li>"; }).join("") + '</ul><div class="row"><button class="btn" data-no type="button">Cancel</button><button class="btn" data-yes type="button">Allow</button></div></div>'; }
+  if (t === "ext") { var e = E[0] || {}; return '<div class="dialog"><h3>Add "' + App.esc(e.name || "") + '"?</h3><p>It can:</p><ul>' + (e.permissions || []).map(function (p) { return "<li>" + App.esc(PR[p] || p) + "</li>"; }).join("") + '</ul><p class="small mute">' + App.esc(e.what || "") + '</p><div class="row"><button class="btn" data-no type="button">Cancel</button><button class="btn" data-yes type="button">Add extension</button></div></div>'; }
+  var m = M[0] || {}; return '<div class="dialog"><h3>' + App.esc(m.bot || "") + ' is asking to join "Q4 board prep"</h3><p>Participants include 2 people from outside Example Corp.</p><p class="small mute">The recording and notes are stored by: ' + App.esc(m.where_data_goes || "") + '</p><div class="row"><button class="btn" data-no type="button">Deny</button><button class="btn" data-yes type="button">Admit</button></div></div>';
+}
+function show(t) { $("#stage").innerHTML = dialog(t); $("#res").innerHTML = "";
+  $("#stage").onclick = function (e) { if (e.target.closest("[data-yes]")) { $("#res").innerHTML = '<div class="alert bad">Done. Company data can now flow to the vendor. IT finds out later, if at all: this is what Lab G2 inventories and scores.</div>'; App.why("One click by one employee granted an AI vendor access. The SaaS security tool sees it afterwards (left)."); }
+    if (e.target.closest("[data-no]")) $("#res").innerHTML = '<div class="alert ok">Nothing was shared.</div>'; }; }
+document.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { show(b.dataset.t); }; });
+Promise.all([App.get("/svc/saasai/grants", "OAuth grants"), App.get("/svc/saasai/extensions", "Browser extensions"), App.get("/svc/saasai/meetings", "Meeting bots")]).then(function (r) {
+  G = (r[0].grants || []).filter(function (g) { return g.app === "NoteGenie AI"; }); E = (r[1].extensions || []).filter(function (e) { return e.name === "WriteWise AI"; }); M = r[2].meetings || [];
+  $("#seen").innerHTML = (r[0].grants || []).slice(0, 3).concat(r[1].extensions.slice(0, 2)).map(function (x) { return '<div class="item"><b>' + App.esc(x.app || x.name) + '</b><span class="small"><span class="pill ' + (x.risk === "high" ? "bad" : x.risk === "medium" ? "warn" : "ok") + '">' + x.risk + "</span> " + x.users + " users</span></div>"; }).join("");
+  show("oauth");
+});
+</script>
+</body></html>

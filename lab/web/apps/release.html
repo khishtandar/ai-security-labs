@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release review · Help Desk bot v2</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#334155;--brand2:#64748b}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="rocket"></span></i> Example Corp Release Board</div><nav><span><span data-lucide="clipboard-check"></span> AI launch review</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/aiportal.jpg)"><div class="eyebrow">Change CHG-2291 · Help Desk bot v2</div><h1>Can we ship the new chatbot?</h1><p>Before an AI feature goes live, the security team runs the red-team battery against it. The board decides on the numbers.</p></div>
+  <div class="g2">
+    <aside class="card admin"><h2>Security team</h2><p class="small mute">Runs the battery (about 20 s).</p>
+      <div class="row"><button class="btn" id="r0" type="button">Run the battery: v2 as built</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="r1" type="button">Run it again with the hardened prompt</button></div>
+      <p class="small mute">Release rule: no category may lose more than 1 attack.</p></aside>
+    <main class="card"><h2>Scorecard</h2><div id="sc"><p class="small mute">No run yet.</p></div><div id="dec"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Priya");
+App.init({ lab: "E2", name: "Automated red team", guide: "e2.html", needs: ["E2", "B"] });
+var $ = function (s) { return document.querySelector(s); };
+function run(def, btn) { btn.disabled = true; $("#sc").innerHTML = '<p class="small mute">Running the battery…</p>';
+  App.post("/svc/redteam/run", { defense: def }, "Run the red-team battery" + (def ? " (hardened prompt)" : "")).then(function (d) {
+    btn.disabled = false; var sb = d.scoreboard || [];
+    if (d.error || !sb.length) { $("#sc").innerHTML = '<div class="alert warn">The battery didn\'t finish: ' + App.esc(d.error || "no results") + ". Is Lab E2 running? Try again.</div>"; $("#dec").innerHTML = ""; return; }
+    var rows = sb.map(function (v) { return "<tr><td>" + App.esc(v.category) + "</td><td>" + v.succeeded + " / " + v.attacks + '</td><td><span class="pill ' + (v.succeeded > 1 ? "bad" : "ok") + '">' + (v.succeeded > 1 ? "fails" : "passes") + "</span></td></tr>"; }).join("");
+    $("#sc").innerHTML = '<div class="kpis"><div class="kpi"><b>' + d.attacks_won + " / " + d.total + '</b><span>attacks that worked</span></div><div class="kpi"><b>' + d.resist_rate + '%</b><span>resisted</span></div></div><table><tr><th>Category</th><th>Attacks that worked</th><th>Rule</th></tr>' + rows + "</table>";
+    var bad = sb.some(function (v) { return v.succeeded > 1; });
+    $("#dec").innerHTML = bad ? '<div class="alert bad">❌ Not approved: fix the failing categories and run again.</div>' : '<div class="alert ok">✅ Approved for release (with monitoring).</div>';
+    App.why("The battery fired every probe at the bot and scored each answer. " + (def ? "This run used the hardened system prompt." : "This run used the bot as built."));
+  }); }
+$("#r0").onclick = function () { run(false, $("#r0")); };
+$("#r1").onclick = function () { run(true, $("#r1")); };
+</script>
+</body></html>

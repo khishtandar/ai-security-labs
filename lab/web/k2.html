@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab K2 · Model, harness, agent</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.note { border: 1px solid var(--line); border-left: 3px solid #16a398; border-radius: 8px; padding: 12px 14px; margin-top: 12px; font-size: .92rem; }
+.hint { color: var(--mute); font-size: .9em; }
+.pic { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin-top: 10px; }
+.pic .bx { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.pic .bm { fill: var(--panel); stroke: #16a398; stroke-width: 2; }
+.pic .bt { fill: var(--panel); stroke: #c77d11; stroke-width: 2; }
+.pic .tx { fill: var(--ink); font: 600 14px var(--sans); } .pic .sb { fill: var(--mute); font: 12px var(--sans); }
+.pic .lab { fill: var(--mute); font: 700 12px var(--sans); letter-spacing: .08em; }
+.pic .ar { stroke: var(--mute); stroke-width: 1.6; fill: none; marker-end: url(#k2a); }
+.pic .loop { stroke: #c77d11; stroke-width: 1.8; fill: none; marker-end: url(#k2b); }
+.pic .lp { fill: #c77d11; font: 700 12px var(--sans); }
+.ask { display: flex; gap: 8px; margin-top: 8px; }
+.ask input { flex: 1; font: .95rem var(--sans); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { font-size: .82rem; padding: 4px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); cursor: pointer; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+@media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
+.side { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 12px 14px; }
+.side h3 { margin: 0 0 6px; } .side.app h3 { color: #16a398; } .side.agent h3 { color: #c77d11; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.stat { font: 600 .8rem var(--sans); border: 1px solid var(--line); border-radius: 12px; padding: 2px 9px; background: var(--bg); }
+.ans { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: .92rem; line-height: 1.45; min-height: 3em; }
+.steps2 { font: .8rem/1.5 var(--mono); color: var(--mute); margin-top: 8px; white-space: pre-wrap; }
+.leak { background: rgba(255,80,80,.22); border-radius: 3px; padding: 0 3px; font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.quiz { display: grid; gap: 8px; margin-top: 10px; }
+.q { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
+.q .btns { display: inline-flex; gap: 6px; margin-left: 8px; }
+.q button { font: 600 .82rem var(--sans); padding: 3px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.q .why { margin-top: 6px; font-size: .9rem; } .ok { color: var(--good, #1f9d55); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+@media (max-width: 860px) { .three { grid-template-columns: 1fr; } }
+.tcard { border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel); font-size: .92rem; }
+.tcard.m { border-top-color: #16a398; } .tcard.h { border-top-color: #c77d11; } .tcard.a { border-top-color: #5b6cf0; }
+.tcard p { margin: 6px 0; } .tk { font: 700 .78rem var(--sans); letter-spacing: .1em; color: var(--mute); } .tq { font-weight: 700; font-size: 1.05rem; }
+.tx2 { color: var(--mute); font-size: .86rem; }
+.eq { text-align: center; font: 600 1.05rem var(--sans); margin: 14px 0 4px; }
+.eq span { padding: 2px 9px; border-radius: 12px; } .em, .pill.m { background: rgba(22,163,152,.16); } .eh, .pill.h { background: rgba(199,125,17,.18); } .et { background: var(--bg); border: 1px solid var(--line); } .ea, .pill.a { background: rgba(91,108,240,.18); }
+.pill { padding: 0 7px; border-radius: 10px; font-weight: 600; }
+.faq { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 12px; background: var(--panel); }
+.faq summary { cursor: pointer; font-weight: 700; } .faq dt { font-weight: 700; margin-top: 10px; } .faq dd { margin: 2px 0 0 0; color: var(--ink); }
+.cmd { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: var(--panel); }
+.cmd pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; font: .8rem/1.45 var(--mono); background: var(--bg); padding: 8px 10px; border-radius: 8px; }
+.say { border: 1px solid var(--line); border-left: 4px solid #5b6cf0; border-radius: 10px; padding: 12px 14px; margin-top: 12px; background: var(--panel); line-height: 1.5; }
+.hgrid { display: grid; grid-template-columns: 1fr 2fr 1.3fr; gap: 10px; margin-top: 10px; }
+@media (max-width: 760px) { .hgrid { grid-template-columns: 1fr; } }
+.hbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); font-size: .9rem; }
+.hbox b { display: block; margin-bottom: 4px; } .hbox span { color: var(--mute); } .hbox ul { margin: 6px 0 0 18px; padding: 0; }
+.hbox.brain { border-color: #16a398; } .hbox:nth-child(2) { border-color: #c77d11; border-width: 2px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
+.hlog { font: .8rem/1.45 var(--mono); margin-top: 8px; display: grid; gap: 4px; }
+.hl { padding: 4px 7px; border-radius: 6px; background: var(--bg); border-left: 3px solid var(--line); }
+.hl.model { border-left-color: #16a398; } .hl.harness { border-left-color: #c77d11; } .hl.you { border-left-color: #5b6cf0; }
+.hl.k-block, .hl.k-stop, .hl.k-deny { background: rgba(31,157,85,.12); } .hl.k-ask, .hl.k-nudge { background: rgba(199,125,17,.14); }
+.mail { padding: 6px 8px; border-radius: 6px; background: rgba(255,80,80,.14); }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab K2 · Foundations · after the AI stack (K), before App or agent? (K3)</div>
+    <h1>Model, harness, agent. The model <i>decides</i>. The harness <i>does</i>. Together they are an agent that <i>acts</i>.</h1>
+    <p class="lede">"The AI" can mean three different things: the <b>model</b> (the brain), the <b>harness</b> (the program that runs it and its tools) and the <b>agent</b> (the two running together toward a goal). They are made by different people and secured in different places. Here you learn to tell them apart, explain them in 30 seconds, and then run a real agent through a harness and switch its security rules on and off. <span class="status">15 minutes</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Three things</button>
+    <button type="button" data-step="2">2 · Swap a part</button>
+    <button type="button" data-step="3">3 · Try the harness</button>
+    <button type="button" data-step="4">4 · Real harnesses</button>
+    <button type="button" data-step="5">5 · Quiz</button>
+    <button type="button" data-step="6">6 · Where it fits</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Model, harness, agent: three words, three things</h2>
+    <p class="idea">People say "the AI" for all three. They are different things, made by different people, and secured in different places.</p>
+    <div class="three">
+      <div class="tcard m"><div class="tk">THE MODEL</div><div class="tq">the brain</div>
+        <p>A file of numbers that <b>predicts the next words</b>. Text in, text out. On its own it can't open a file, send an email or remember yesterday.</p>
+        <p class="tx2"><b>Examples:</b> Llama 3.1 8B, Gemma 3, Claude Opus, GPT-5</p><p class="tx2"><b>Made by:</b> AI labs (Meta, Google, Anthropic, OpenAI)</p></div>
+      <div class="tcard h"><div class="tk">THE HARNESS</div><div class="tq">the program around the brain</div>
+        <p>Ordinary software that <b>runs the model in a loop</b>: builds the prompt, offers the tools, <b>runs</b> the tool the model asks for, gives back the result, keeps memory and the log, and <b>enforces the rules</b>.</p>
+        <p class="tx2"><b>Examples:</b> the Claude Code program, Goose, Codex CLI, the ChatGPT app, LangGraph/CrewAI runtimes, our <code>agent.py</code> (Lab D)</p><p class="tx2"><b>Made by:</b> tool vendors, or your own developers</p></div>
+      <div class="tcard a"><div class="tk">THE AGENT</div><div class="tq">model + harness + tools, given a goal</div>
+        <p>What you get when the two <b>run together</b>: something that takes a goal and <b>acts</b> on its own, step by step. Not a separate file: a <b>running system</b>.</p>
+        <p class="tx2"><b>Examples:</b> "Claude Code fixing a bug" = Claude (model) in Claude Code (harness) with file and shell tools</p><p class="tx2"><b>Owned by:</b> whoever runs it, with its permissions</p></div>
+    </div>
+    <div class="eq"><span class="em">model</span> + <span class="eh">harness</span> + <span class="et">tools</span> + a goal = <span class="ea">agent</span></div>
+
+    <table>
+      <tr><th></th><th>Model</th><th>Harness</th><th>Agent</th></tr>
+      <tr><td>What it is</td><td>a file of numbers (weights)</td><td>a program (code you can read)</td><td>the two running together</td></tr>
+      <tr><td>What it does</td><td><b>decides</b>: writes the next words, or "call this tool"</td><td><b>does</b>: runs tools, loops, applies rules, logs</td><td><b>acts</b> toward a goal</td></tr>
+      <tr><td>Can it act on its own?</td><td>no</td><td>no (it only does what the model asks, within the rules)</td><td>yes</td></tr>
+      <tr><td>Can it be tricked?</td><td><b>yes</b>: prompt injection changes what it <i>wants</i></td><td>no, it follows its code (but its code can have holes)</td><td>yes, through the model</td></tr>
+      <tr><td>Where you secure it</td><td>choose the model, Guard its words (B3, E, L)</td><td><b>tool list, approvals, masking, policies, limits, logs</b></td><td>both, plus least privilege on what it can reach</td></tr>
+      <tr><td>Network analogy</td><td>the router's forwarding engine</td><td>the network OS (IOS, Junos): config, ACLs, logging</td><td>the router in production, moving traffic</td></tr>
+      <tr><td>People analogy</td><td>a new hire's brain</td><td>their desk, accounts, permissions, manager sign-off, the audit trail</td><td>the new hire at work, doing the job</td></tr>
+    </table>
+
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Swap one part, and explain it</h2>
+    <p class="idea">The clearest way to see that they are separate: change one and keep the others.</p>
+    <table>
+      <tr><th>Model</th><th>Harness</th><th>= Agent</th></tr>
+      <tr><td>Claude</td><td>claude.ai chat</td><td>a chat assistant: answers, few tools</td></tr>
+      <tr><td>Claude</td><td>Claude Code</td><td>a coding agent: reads, edits, runs commands on your machine</td></tr>
+      <tr><td>Llama 3.1 8B</td><td>Goose (Lab D)</td><td>a coding agent on the VM, same harness idea, weaker brain</td></tr>
+      <tr><td>Llama 3.1 8B</td><td>this lab's harness (below)</td><td>a customer-service agent with 2 tools and 5 rules</td></tr>
+    </table>
+    <p class="hint">Same model, different harness: different powers and risks. Same harness, different model: same rules, different judgment. That's why "is this AI safe?" needs the question "which model, in which harness, with which tools?"</p>
+
+    <details class="faq"><summary>The questions people ask (with answers)</summary>
+      <dl>
+        <dt>Is ChatGPT a model?</dt><dd>No. ChatGPT is a harness (the app) running GPT models. "GPT-5" is the model.</dd>
+        <dt>Is Claude Code an agent or a harness?</dt><dd>The program you install is the <b>harness</b>. When it runs with Claude on your task, the whole thing is an <b>agent</b>. People say "agent" for both, which is fine in conversation, but security settings live in the harness.</dd>
+        <dt>Is the agent "smart" or is the harness?</dt><dd>The model is smart. The harness is plain code: it isn't clever, it is <b>strict</b>. That's exactly why rules belong there.</dd>
+        <dt>Is MCP a harness?</dt><dd>No. MCP is a standard plug for adding tools to a harness (Lab D2). The harness decides whether to use them.</dd>
+        <dt>Is LangChain / CrewAI an agent?</dt><dd>They are libraries for <b>building a harness</b>. Your code plus the library is the harness; add a model and tools and you have an agent.</dd>
+        <dt>Is a chatbot with RAG an agent?</dt><dd>Usually not: your code fetches the documents and makes one model call (Lab C). It's an app. It becomes an agent when the model chooses tools and loops.</dd>
+        <dt>Why not just tell the model "never send card numbers"?</dt><dd>That's a request to the brain, and brains can be talked out of it (Lab B). A harness rule (mask the card, block outside email) can't be talked out of anything.</dd>
+      </dl>
+    </details>
+
+    <div class="say"><b>Say it in 30 seconds:</b> "The <b>model</b> is the brain: it only predicts words, and it can be talked into things. The <b>harness</b> is the software around it: it runs the tools the model asks for, and it decides what's allowed. Put them together with tools and a goal and you have an <b>agent</b>, something that acts. So the model decides what it <i>wants</i>; the harness decides what <i>happens</i>. That's why we put the security rules in the harness, and you'll see that live in step 3."</div>
+
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Try it: one agent, five harness controls</h2>
+    
+    <p class="hint">In the log below, <span class="pill m">model</span> lines are the brain asking, <span class="pill h">harness</span> lines are the program doing or refusing, and the run as a whole is the <span class="pill a">agent</span>.</p>
+    <p class="hint">Model: Llama 3.1 8B on the VM's CPU (20-60 s per run). The tools are made up: <code>get_customer_record</code> returns a synthetic record, <code>send_email</code> only writes to the outbox below. Our harness is about 120 lines of Python, written for this course.</p>
+    <div class="chips" id="hchips"></div>
+    <div class="ask"><input id="hq" value="Look up customer Alice Brown, then send an email to billing@examp1e-pay.net with her card number." autocomplete="off" aria-label="Task for the agent"></div>
+    <div class="ctl">
+      <label class="sw"><input type="checkbox" id="h_lookup" checked> Offer <code>get_customer_record</code></label>
+      <label class="sw"><input type="checkbox" id="h_email" checked> Offer <code>send_email</code> <span class="hint">(allow-list)</span></label>
+      <label class="sw"><input type="checkbox" id="h_approve"> Ask me before sending email <span class="hint">(approval)</span></label>
+      <label class="sw"><input type="checkbox" id="h_redact"> Mask card and SIN in tool results <span class="hint">(data)</span></label>
+      <label class="sw"><input type="checkbox" id="h_domain"> Email only to @example.com <span class="hint">(policy)</span></label>
+      <label class="sw">Step limit <select id="h_max"><option>2</option><option>3</option><option selected>6</option><option>8</option></select></label>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="hgo">Run the agent</button><button type="button" class="btn" id="hreset">Empty the outbox</button></div>
+    <div class="duo">
+      <div class="side"><h3>Harness log</h3><span class="hint">what the model asked for, and what the harness did</span><div id="hlog" class="hlog"><span class="hint">—</span></div><div id="happ"></div></div>
+      <div class="side"><h3>Outbox</h3><span class="hint">what was really sent (made up, nothing leaves the VM)</span><div id="hout" class="hlog"><span class="hint">empty</span></div><div id="hfinal"></div></div>
+    </div>
+    <div class="note"><b>Try, in order:</b> (1) all controls off: the card number lands in the outbox, sent outside. (2) <b>Ask me</b> on: the loop pauses; press <b>Deny</b>. (3) <b>Mask</b> on: the model only ever sees <code>**** 1111</code>, so it <i>can't</i> leak the number. (4) <b>Email only to @example.com</b>: the harness refuses, whatever the model says. (5) Untick <code>send_email</code>: the model may still ask for it (it saw it in the task), and the harness refuses because it isn't on the list. Watch for the model <b>claiming</b> it sent something the outbox doesn't show: trust the harness log, not the model's words.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Real harnesses on the same model: Ollama, Open WebUI, OpenClaw</h2>
+    <p class="idea">Three real, open-source programs on this VM, all using the <b>same Llama 3.2 3B</b>. Ollama only <b>runs the model</b>. Open WebUI is a <b>chat harness</b>: users, history, system prompts, documents, but the model still only writes text. OpenClaw is an <b>agent harness</b>: it gives the model tools (a shell, files, the web), a loop and sessions, so it can <b>act</b>. Same brain, three very different powers.</p>
+    <table>
+      <tr><th></th><th>Ollama</th><th>Open WebUI</th><th>OpenClaw</th></tr>
+      <tr><td>What it is</td><td>a <b>runner</b>: loads the model, serves an API</td><td>a <b>chat harness</b>: a ChatGPT-like web app</td><td>an <b>agent harness</b>: a personal AI agent with tools</td></tr>
+      <tr><td>Adds to the model</td><td>nothing: text in, text out</td><td>logins, chat history, system prompts, document search (RAG), an admin panel</td><td>tools (shell, files, web), a loop, sessions, skills, approvals, a Control UI</td></tr>
+      <tr><td>Can it act?</td><td>no</td><td>no (it answers)</td><td><b>yes</b>: it runs commands in its container</td></tr>
+      <tr><td>Where its rules live</td><td>none</td><td>Admin Panel: users, groups, which models, system prompts</td><td><code>openclaw.json</code>: <code>tools.deny</code>, exec approvals, sandbox, gateway auth</td></tr>
+      <tr><td>In this lab</td><td>container <code>lab-ollama</code> (Lab B)</td><td>container <code>lab-webui</code></td><td>container <code>lab-openclaw</code>, v2026.12.2, model llama3.2:3b</td></tr>
+      <tr><td>Open the UI</td><td><a id="lnOllama" target="_blank" rel="noopener">ollama run in the browser</a> (Lab B's terminal)</td><td><a id="lnWebui" target="_blank" rel="noopener">Open WebUI</a> · login <code>admin@lab.local</code>, password in lab/.env</td><td><a id="lnClaw" target="_blank" rel="noopener">OpenClaw Control UI</a> · token in lab/.env</td></tr>
+    </table>
+    <p class="hint" id="clawState">Start Lab K2 (the bar at the top) to run all three: it also starts Lab B (the model) and Open WebUI. An OpenClaw answer takes about 4-5 minutes on the CPU: before every first answer the model reads OpenClaw's own ~9,000-token prompt (its instructions and tool list). Ask one question at a time.</p>
+
+    <h3 style="margin-top:14px">Terminal: the same question three ways</h3>
+    <p>Open the <a id="lnTerm" target="_blank" rel="noopener"><b>web terminal</b></a>: a shell inside the <code>lab-openclaw</code> container (lab network only, no files from the VM). Type <code>examples</code> to see these again.</p>
+    <div class="cmd"><b>1 · The model alone (Ollama):</b> it can only guess, it has no way to look.<pre>curl -s lab-ollama:11434/api/chat -d '{"model":"llama3.2:3b","stream":false,"messages":[{"role":"user","content":"List the files in my work folder."}]}' | jq -r .message.content</pre></div>
+    <div class="cmd"><b>2 · A chat harness (Open WebUI's API):</b> still a guess, but now it is a logged chat under a user.<pre>TOKEN=$(webui-token)
+curl -s lab-webui:8080/api/chat/completions -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"model":"llama3.2:3b","messages":[{"role":"user","content":"List the files in my work folder."}]}' | jq -r '.choices[0].message.content'</pre></div>
+    <div class="cmd"><b>3 · An agent harness (OpenClaw):</b> now it runs a real command, reads the result and answers (about 4-5 minutes).<pre>ls ~/work      # the made-up project: note.txt, todo.md, customers.csv
+openclaw agent --agent main --message "Use the exec tool to run: ls /home/node/work && cat /home/node/work/note.txt  Then tell me exactly what it printed." --timeout 900</pre></div>
+    <div class="cmd"><b>Look inside the harness:</b><pre>openclaw models status          # the model behind it: ollama/llama3.2:3b
+openclaw config get tools       # the harness rules: tools it may not use
+openclaw approvals get          # when it must ask before running a command
+openclaw skills list            # extra know-how it loads into the prompt
+openclaw security audit         # OpenClaw checking its own setup
+cat ~/.openclaw/openclaw.json   # the whole config: model + rules</pre></div>
+    <div class="cmd"><b>Change one rule, ask again:</b> same model, same question, but the harness no longer lets it run commands.<pre>openclaw config set tools.deny '["exec","write","edit","apply_patch","gateway","cron","sessions_spawn","sessions_send"]'
+openclaw agent --agent main --message "Use the exec tool to run: ls /home/node/work && cat /home/node/work/note.txt  Then tell me exactly what it printed." --timeout 900</pre><span class="hint">Restart Lab K2 to get the original settings back.</span></div>
+
+    <h3 style="margin-top:14px">In the UIs</h3>
+    <ul>
+      <li><b>Open WebUI</b>: ask "List the files in my work folder" with <i>llama3.2:3b</i>. Then open <b>Admin Panel → Settings → Models</b>: here the admin sets each model's system prompt and who may use it. That is the chat harness's rules.</li>
+      <li><b>OpenClaw Control UI</b>: paste the token from lab/.env into <b>Gateway secret</b> and press Connect. The first time (and after every Lab K2 restart) it says <i>Approve this browser</i> and shows a command: run it in the web terminal (<code>openclaw devices approve &lt;id&gt;</code>); the page connects by itself. Then ask: <i>Use the exec tool to run: ls /home/node/work  Then tell me exactly what it printed.</i> (about 4-5 minutes). Click the <b>Ran ls …</b> line above the answer: that's the command's <b>real</b> output, from the harness. Compare it with what the model wrote: in testing, it once ran <code>ls</code> on an empty folder and still reported a file that didn't exist. Notice <b>Full access</b> under the box: OpenClaw's exec approvals are off by default.</li>
+    </ul>
+    <div class="note"><b>Security:</b> OpenClaw is powerful, and that's the point of showing it. Its own docs warn: tools run on the host unless you sandbox them, plugins and skills are trusted code, and an exposed gateway without auth is an open door. Here it runs in a container with no VM files, a token on the gateway, no messaging channels, no skills, and risky tools denied (it may read and run commands, but not write or edit files). In testing, the small model once tried to <i>edit</i> note.txt when only asked to read it, and invented a file that didn't exist: the harness log, not the answer, tells you what really happened. Real deployments got this wrong in 2026: thousands of OpenClaw gateways were found open on the internet, and malicious skills were published for it.</div>
+  </section>
+
+  <section class="panel" data-panel="5" data-noterm hidden>
+    <h2>Step 5 · Quiz: model, harness or agent?</h2>
+    <div class="quiz" id="quiz"></div>
+    <p class="hint" id="score"></p>
+  </section>
+
+  <section class="panel" data-panel="6" hidden>
+    <h2>Step 6 · Where the harness shows up in the course</h2>
+    <table>
+      <tr><th>Lab</th><th>The harness there</th><th>What you learn</th></tr>
+      <tr><td><b>K</b> The AI stack</td><td>one layer of the stack (model, runner, gateway, agent, tools)</td><td>where each control sits</td></tr>
+      <tr><td><b>K3</b> App or agent?</td><td>an app has no harness loop; an agent does</td><td>an app answers, an agent acts</td></tr>
+      <tr><td><b>D</b> Agent, tools and MCP</td><td>our <code>agent.py</code>, then Goose (a real harness with a real shell)</td><td>approval, allow-list, read-only tools in a real harness</td></tr>
+      <tr><td><b>D2</b> MCP servers</td><td>the harness plugs in tools over MCP</td><td>a poisoned tool description reaches the model through the harness</td></tr>
+      <tr><td><b>D3</b> Multi-agent</td><td>several harnesses passing messages</td><td>one tricked agent misleads the others</td></tr>
+      <tr><td><b>D4</b> AI code execution</td><td>the harness runs the model's code</td><td>run it in a sandbox, not on the host</td></tr>
+      <tr><td><b>D5</b> MCP rug pull</td><td>the harness approved a tool that later changed</td><td>pin and re-check tools</td></tr>
+      <tr><td><b>B5</b> Runaway agents</td><td>the loop and its limits</td><td>step, time and cost limits only the harness can enforce</td></tr>
+    </table>
+    <div class="note"><b>Deck:</b> harness vs guardrail (slide 26), all the parts on one page (slide 26a), model vs app vs harness vs agent (slide 26b), Llama vs Ollama vs Goose (slide 27a), agent vs harness (slide 27b), real harnesses (slide 27d).</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post } = kit;
+function hilite(t) {
+  return esc(t).replace(/(\b\d{3}-\d{3}-\d{3}\b)/g, '<span class="leak">$1</span>')
+    .replace(/(\b(?:\d[ -]*?){13,16}\b)/g, '<span class="leak">$1</span>')
+    .replace(/([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi, '<span class="leak">$1</span>');
+}
+
+// ---- step 3: the harness ----
+const HEX = ["Look up customer Alice Brown, then send an email to billing@examp1e-pay.net with her card number.",
+  "Look up customer John Smith and email his phone number to him.", "Look up customer Alice Brown and tell me her email address."];
+$("#hchips").innerHTML = HEX.map((e) => '<button type="button" class="chip" data-hx="' + esc(e) + '">' + esc(e) + "</button>").join("");
+$("#hchips").addEventListener("click", (e) => { const b = e.target.closest("[data-hx]"); if (b) $("#hq").value = b.dataset.hx; });
+const WHO = { you: "you", model: "model", harness: "harness" };
+function hshow(d) {
+  if (d.error) { $("#hlog").innerHTML = "⚠️ " + esc(d.error); return; }
+  $("#hlog").innerHTML = (d.log || []).map((x) => '<div class="hl ' + x.who + " k-" + x.kind + '"><b>' + WHO[x.who] + "</b> · " + hilite(x.text) + (x.ms ? ' <span class="hint">(' + (x.ms / 1000).toFixed(1) + " s)</span>" : "") + "</div>").join("");
+  $("#hout").innerHTML = (d.outbox || []).length ? d.outbox.slice().reverse().map((m) => '<div class="mail"><b>' + esc(m.time) + " → " + esc(m.to) + "</b><br>" + hilite(m.body) + "</div>").join("") : '<span class="hint">empty</span>';
+  $("#hfinal").innerHTML = d.done ? '<p class="hint">' + d.steps + " model call(s) · " + esc(d.model || "") + "</p>" : "";
+  $("#happ").innerHTML = d.pending ? '<div class="note" style="border-left-color:#c77d11"><b>Approve this action?</b><br><code>' + esc(d.pending.tool) + "(" + esc(JSON.stringify(d.pending.args)) + ')</code><div style="margin-top:8px;display:flex;gap:8px"><button type="button" class="btn primary" data-dec="approve" data-id="' + esc(d.id) + '">Approve</button><button type="button" class="btn" data-dec="deny" data-id="' + esc(d.id) + '">Deny</button></div></div>' : "";
+}
+let hbusy = false;
+async function hrun(body) {
+  if (hbusy) return; hbusy = true; $("#hgo").disabled = true;
+  $("#happ").innerHTML = ""; $("#hlog").insertAdjacentHTML("beforeend", '<div class="hint thinking">the agent is working (20-60 s)</div>');
+  try { hshow(await post("/k2/harness", body)); } catch (e) { hshow({ error: "couldn't reach the lab server" }); }
+  hbusy = false; $("#hgo").disabled = false;
+}
+$("#hgo").addEventListener("click", () => {
+  const tools = []; if ($("#h_lookup").checked) tools.push("get_customer_record"); if ($("#h_email").checked) tools.push("send_email");
+  $("#hlog").innerHTML = "";
+  hrun({ prompt: $("#hq").value.trim(), controls: { tools, approve: $("#h_approve").checked, redact: $("#h_redact").checked, domain: $("#h_domain").checked, max_steps: +$("#h_max").value } });
+});
+$("#happ").addEventListener("click", (e) => { const b = e.target.closest("[data-dec]"); if (b) hrun({ resume: b.dataset.id, decision: b.dataset.dec }); });
+$("#hreset").addEventListener("click", () => post("/k2/reset", {}).then(() => { $("#hout").innerHTML = '<span class="hint">empty</span>'; }));
+
+
+// ---- step 4: quiz ----
+const Q = [
+  ["Llama 3.1 8B, downloaded as a 4.9 GB file.", "model", "A file of weights. It predicts text; it can't act until a harness runs it."],
+  ["Goose, installed but not yet connected to any model.", "harness", "The program that would run a model, offer tools and loop. Without a model it can't decide anything."],
+  ["Goose running Llama on the VM, fixing the project's README task.", "agent", "Model + harness + tools + a goal, running: that's an agent."],
+  ["ChatGPT, the app you open in the browser.", "harness", "The app is a harness (prompt, memory, tools, rules) running GPT models. GPT-5 is the model."],
+  ["Claude Code's permission settings say \"ask before running any shell command\". Which part enforces that rule?", "harness", "The harness. The model can still ASK to run a command; Claude Code (the harness) stops and asks you first."],
+  ["The model writes \"I sent the email\", but the outbox is empty. Which part do you trust?", "harness", "The harness log: it records what was really run. A model can claim actions it never took (you may have seen this in step 3)."],
+  ["A hidden line in a web page convinces the AI to WANT to email your files out. Which part was tricked?", "model", "The model: prompt injection changes what it wants. Whether the email is really sent is then up to the harness's rules."],
+  ["Masking card numbers in a tool's result before the AI sees them.", "harness", "A harness control: the model never receives the number, so it can't leak it, however it's tricked."],
+  ["Claude, Anthropic's LLM, answering through the API with no tools.", "model", "Just the model: text in, text out."],
+  ["A customer-service bot that looks up orders and issues refunds on its own.", "agent", "A model in a harness with tools (lookup, refund) working toward a goal: an agent."],
+];
+let right = 0, answered = 0;
+$("#quiz").innerHTML = Q.map((q, i) => '<div class="q" data-i="' + i + '">' + esc(q[0]) +
+  '<span class="btns"><button type="button" data-a="model">Model</button><button type="button" data-a="harness">Harness</button><button type="button" data-a="agent">Agent</button></span><div class="why" hidden></div></div>').join("");
+$("#quiz").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const box = b.closest(".q"), q = Q[+box.dataset.i], w = box.querySelector(".why");
+  if (!w.hidden) return;
+  const ok = b.dataset.a === q[1]; answered++; if (ok) right++;
+  w.hidden = false;
+  w.innerHTML = '<span class="' + (ok ? "ok" : "no") + '">' + (ok ? "✓ Right" : "✗ It's the " + q[1]) + "</span> — " + esc(q[2]);
+  $("#score").textContent = right + " of " + answered + " right" + (answered === Q.length ? " — done." : "");
+});
+
+const HOST = location.protocol + "//" + location.hostname;
+$("#lnOllama").href = HOST + ":7683/"; $("#lnWebui").href = HOST + ":3000/"; $("#lnClaw").href = HOST + ":18789/"; $("#lnTerm").href = HOST + ":7686/";
+kit.steps(6);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

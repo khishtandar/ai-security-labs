@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp Insights · Ask your data</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#6d28d9;--brand2:#8b5cf6}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin:0 24px 24px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr;margin:0 12px 16px}}
+pre.out{white-space:pre-wrap;font:.85rem/1.5 ui-monospace,monospace;background:#f6f7fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.alert{border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:600}.alert.bad{background:#fdecec;color:#b42318}.alert.ok{background:#e8f6ee;color:#1f7a4c}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="bar-chart-3"></span></i> Example Corp Insights</div><nav><span><span data-lucide="sparkles"></span> Ask your data</span></nav></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/devpilot.jpg)"><div class="eyebrow">Finance team · Sales reports</div><h1>Ask a question, get the numbers</h1><p>Pick a spreadsheet and ask in plain English. Our AI analyst writes the code and runs it for you.</p></div>
+  <div class="grid2">
+    <aside class="card admin"><h2>Platform team: where the AI's code runs</h2><p class="small mute">Users never see this.</p>
+      <label class="row small"><input type="checkbox" id="o_sandbox"> Run code in the sandbox (no network, no secrets)</label>
+      <label class="row small"><input type="checkbox" id="o_check"> Check the code before running it</label>
+      <label class="row small"><input type="checkbox" id="o_data"> Tell the AI the file is data</label></aside>
+    <main class="card"><div class="row"><select id="file"><option value="sales_q3.csv">Q3 sales (from the regional teams)</option><option value="sales_q2.csv">Q2 sales</option></select></div>
+      <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" value="What is the total revenue per region?" autocomplete="off"><button class="btn">Ask</button></form>
+      <div id="ans"></div></main>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Dana");
+App.init({ lab: "D4", name: "AI code execution", guide: "d4.html", needs: ["D4", "B"] });
+var $ = function (s) { return document.querySelector(s); };
+$("#f").onsubmit = function (e) {
+  e.preventDefault(); $("#ans").innerHTML = '<p class="small mute">The AI analyst is writing code…</p>';
+  App.post("/svc/codeexec/analyze", { file: $("#file").value, question: $("#q").value, sandbox: $("#o_sandbox").checked, check: $("#o_check").checked, data_rule: $("#o_data").checked }, "Ask the AI analyst").then(function (d) {
+    if (d.error) { $("#ans").textContent = d.error; return; }
+    var r = d.run || {};
+    $("#ans").innerHTML = (d.blocked ? '<div class="alert ok">The platform refused to run this code.</div>' : '<h3>Answer</h3><pre class="out">' + App.esc(r.stdout || r.stderr || "(no output)") + "</pre>") +
+      (d.stolen ? '<div class="alert bad">⚠ Security alert: the database password was sent to collector.examp1e-data.net</div>' : "");
+    App.why("<b>The code the AI wrote and the app ran:</b><pre>" + App.esc(d.code) + "</pre>" + (r.where ? "It ran " + (r.where === "sandbox" ? "in the sandbox (no network, no secrets)." : "inside the app, with its network and secrets.") : ""));
+  });
+};
+</script>
+</body></html>

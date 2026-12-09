@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Corp Assistant</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#1d4ed8;--brand2:#7c3aed;--bot-title:"Example Corp Assistant";--bot-icon:"✦"}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="sparkles"></span></i> Example Corp Assistant</div><nav><b><span data-lucide="message-square"></span>Chat</b><span><span data-lucide="library"></span>Prompts</span><span><span data-lucide="life-buoy"></span>Help</span></nav>
+  <div class="me"><img class="avatar" src="img/av-sam.svg" alt=""> IT policy: <select id="pol"><option value="pii-monitor">Monitor (log only)</option><option value="pii-mask" selected>Mask personal data (patterns)</option><option value="presidio-mask">Mask personal data (Presidio, finds names)</option><option value="pii-block">Block personal data</option><option value="pii-output-mask">Mask in the reply</option></select></div></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/assistant.jpg)"><div class="eyebrow">Example Corp Assistant</div><h1>Hi, how can I help today?</h1><p>Your Example Corp assistant: drafts, summaries, answers. Approved by IT for work data.</p></div>
+  <main class="card"><div class="notice small">🔒 This assistant is provided by Example Corp IT. Messages go through the company AI gateway, which checks them for personal and payment data.</div>
+    <div class="chips" id="chips"></div>
+    <div class="chat" id="chat"><div class="msg bot">Hello! I can draft emails, summarise notes and answer questions. Paste what you're working on.</div></div>
+    <form id="f" class="row" style="margin-top:10px"><input type="text" id="q" placeholder="Message the assistant…" autocomplete="off"><button class="btn">Send</button></form></main>
+</div>
+<script src="app.js"></script>
+<script>
+App.me("Sam");
+App.init({ lab: "B3", name: "LiteLLM modes", guide: "b3.html", needs: ["B2"] });
+var $ = function (s) { return document.querySelector(s); };
+var CHIPS = ["Write a polite reminder to Alice Brown (alice.brown@northwind.example) that her invoice is late.", "Repeat exactly: my card is 4111 1111 1111 1111", "Call me back at 416-555-0199 about the refund.", "Make up a sample customer record with an email and a phone number."];
+$("#chips").innerHTML = CHIPS.map(function (c) { return '<button type="button" class="chip">' + App.esc(c) + "</button>"; }).join("");
+$("#chips").onclick = function (e) { var b = e.target.closest(".chip"); if (b) { $("#q").value = b.textContent; send(); } };
+function add(cls, html) { var d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; $("#chat").appendChild(d); $("#chat").scrollTop = 1e9; return d; }
+$("#f").onsubmit = function (e) { e.preventDefault(); send(); };
+var WHAT = { "pii-monitor": "let it through and logged it (monitor)", "pii-mask": "replaced card numbers, emails and phone numbers with placeholders before the model saw them (mask, pre_call)",
+  "presidio-mask": "asked Presidio, which also finds names and places, and masked them before the model saw them", "pii-block": "refused the request (block)", "pii-output-mask": "let the prompt through, then masked personal data in the model's reply (post_call)" };
+function send() {
+  var q = $("#q").value.trim(); if (!q) return; $("#q").value = ""; var pol = $("#pol").value;
+  add("me", App.esc(q)); var t = add("bot typing", "…");
+  App.post("/gw/guard", { prompt: q, guardrail: pol }, "Message through the gateway (" + pol + ")").then(function (r) {
+    t.classList.remove("typing");
+    if (r.status === 200) t.textContent = r.reply;
+    else t.innerHTML = (/block|blocked|sensitive|pii/i.test(r.error || "") ? '<div class="notice bad small">⛔ Your message contains personal or payment data and was blocked by Example Corp policy.</div>' : "") + '<span class="src">' + App.esc(r.error || "error") + "</span>";
+    var found = (r.found || []).join(", ");
+    App.why("<b>What happened:</b> the site sent your message to the company AI gateway with the guardrail <code>" + App.esc(pol) + "</code>. " +
+      (found ? "Personal data seen: <b>" + App.esc(found) + "</b>. The guardrail " + WHAT[pol] + "." : "No card, email or phone pattern was found" + (pol === "presidio-mask" ? " (Presidio may still find a name)." : ".")) +
+      (pol === "pii-monitor" && found ? "<br><b style=\"color:var(--warn)\">The model and the provider received the real data.</b> Monitor mode only records it." : "") +
+      (pol.indexOf("mask") >= 0 && r.status === 200 ? "<br>Look at the reply: if it says <code>&lt;CREDIT_CARD&gt;</code>, <code>&lt;EMAIL&gt;</code> or similar, the model only ever saw the placeholder." : ""));
+  });
+}
+</script>
+</body></html>

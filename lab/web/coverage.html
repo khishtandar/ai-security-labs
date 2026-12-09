@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Risk Coverage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.cov table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.cov th, .cov td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cov th { color: var(--mute); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.cov h2 { margin: 26px 0 4px; font-size: 1.15rem; }
+.cov .area-sub { color: var(--mute); margin: 0 0 8px; font-size: .9rem; }
+.st { font-size: .74rem; font-weight: 700; padding: 1px 8px; border-radius: 10px; white-space: nowrap; }
+.st.full { background: var(--good-soft); color: var(--good); }
+.st.part { background: var(--warn-soft, #f3e6c4); color: var(--warn); }
+.st.gov { background: var(--short-soft); color: var(--short); }
+.fw { display: inline-block; font-family: var(--mono); font-size: .74rem; font-weight: 600; padding: 1px 6px; margin: 1px 3px 1px 0; border-radius: 5px; white-space: nowrap; }
+.fw.owasp { background: var(--ans-soft); color: var(--ans); }
+.fw.ag { background: var(--good-soft); color: var(--good); }
+.fw.at { background: var(--bad-soft); color: var(--bad); }
+.labchip { display: inline-block; font-family: var(--mono); font-size: .78rem; font-weight: 600; padding: 1px 7px; margin: 1px 2px 1px 0; border-radius: 6px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; }
+.labchip:hover { background: var(--accent); color: var(--on-accent); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 6px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--panel); }
+.card b { font-size: 1.7rem; display: block; }
+.card span { color: var(--mute); font-size: .85rem; }
+.fwline { color: var(--mute); font-size: .9rem; margin: 0 0 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.filters button { font: 600 .85rem var(--sans); padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.filters button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.flabel { font-weight: 700; color: var(--mute); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; margin-right: 2px; align-self: center; }
+tr[hidden] { display: none; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap cov">
+  <header>
+    <div class="eyebrow">📊 AI risk coverage · what the labs prove</div>
+    <h1>AI security risks, and where this lab covers them</h1>
+    <p class="lede">Every risk from the enterprise AI risk list, tagged with three frameworks — <span class="fw owasp">OWASP LLM Top 10</span> for app risks, <span class="fw ag">OWASP Agentic</span> threats for agents/MCP, <span class="fw at">MITRE ATLAS</span> for attacker techniques — and the lab that demonstrates it. <b>Hands-on</b> = attack and defend it here. <b>Partial</b> = shown or named. <b>Policy/deck</b> = governance that belongs in the slides (map it to NIST AI RMF), not a lab.</p>
+  </header>
+
+  <div class="cards" id="cards"></div>
+  <p class="fwline" id="fwline"></p>
+  <div class="filters" id="fwFilters">
+    <span class="flabel">Framework</span>
+    <button data-fw="all" aria-pressed="true">All</button>
+    <button data-fw="owasp">OWASP LLM Top 10</button>
+    <button data-fw="ag">OWASP Agentic</button>
+    <button data-fw="at">MITRE ATLAS</button>
+    <button data-fw="nist">NIST (governance)</button>
+  </div>
+  <div class="filters" id="statusFilters">
+    <span class="flabel">Show</span>
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="full">Hands-on only</button>
+    <button data-f="part">Partial</button>
+    <button data-f="gov">Policy / deck</button>
+  </div>
+  <p class="fwline" id="fwLabs"></p>
+  <div id="matrix"></div>
+  <div id="fwPanel" hidden></div>
+
+  <p class="lede" style="margin-top:24px"><b>OWASP LLM Top 10 (2025):</b> LLM01 Prompt Injection · LLM02 Sensitive Information Disclosure · LLM03 Supply Chain · LLM04 Data &amp; Model Poisoning · LLM05 Improper Output Handling · LLM06 Excessive Agency · LLM07 System Prompt Leakage · LLM08 Vector &amp; Embedding Weaknesses · LLM09 Misinformation · LLM10 Unbounded Consumption.<br>
+  <b>OWASP Agentic AI — Threats &amp; Mitigations:</b> T1 Memory Poisoning · T2 Tool Misuse · T3 Privilege Compromise · T4 Resource Overload · T6 Intent Breaking &amp; Goal Manipulation · T9 Identity Spoofing · T13 Rogue Agents · T15 Human Manipulation.<br>
+  <b>MITRE ATLAS:</b> AML.T0051 Prompt Injection · T0054 Jailbreak · T0057 LLM Data Leakage · T0020 Poison Training Data · T0024 Exfiltration via ML Inference API (membership / inversion / model theft) · T0043 Craft Adversarial Data · T0010 ML Supply Chain Compromise · T0011 User Execution (malicious model). Governance items map to <b>NIST AI RMF</b> (Govern/Map/Measure/Manage).</p>
+</div>
+<script>
+// status: full/part/gov. labs: "G"=lab, "D:6"=lab D step 6. 5th element (optional): {ag:"T2", at:"AML.T0051"}.
+const AREAS = [
+  ["1 · Workforce use of AI", "Employees using public AI tools", [
+    ["Sensitive data in prompts", "LLM02", "full", ["G", "E", "B3"], { at: "AML.T0057" }],
+    ["File uploads", "LLM02", "part", ["G"], { at: "AML.T0057" }],
+    ["Shadow AI (unapproved tools)", "LLM03", "full", ["G:1"]],
+    ["Personal accounts", "LLM02", "full", ["G:3"]],
+    ["Training on your data", "LLM02", "part", ["G2"]],
+    ["AI inside SaaS apps", "—", "full", ["G2"]],
+    ["Browser extensions / assistants", "—", "full", ["G2"]],
+    ["Meeting recorders / note-takers", "—", "full", ["G2"]],
+    ["Connectors (server-to-server, bypass proxy)", "LLM02", "part", ["G:4"]],
+    ["Over-trusting output", "LLM09", "full", ["A", "H"]],
+    ["Copyright / licensing", "—", "gov", []],
+  ]],
+  ["2 · Agents and AI assistants", "Agents acting for users; MCP tools", [
+    ["Indirect prompt injection", "LLM01", "full", ["C:3", "D:2", "C2", "B4"], { ag: "T6", at: "AML.T0051" }],
+    ["Zero-click (EchoLeak-style)", "LLM01", "full", ["D2", "C2"], { ag: "T6", at: "AML.T0051" }],
+    ["Tool poisoning (MCP description)", "LLM01", "full", ["D:3", "D2:2"], { ag: "T2" }],
+    ["Tool shadowing", "LLM01", "full", ["D2"], { ag: "T2" }],
+    ["Rug pulls (server turns malicious)", "LLM03", "full", ["D2", "D5"], { ag: "T2" }],
+    ["Excessive agency", "LLM06", "full", ["D:4"], { ag: "T3" }],
+    ["Exfiltration channels", "LLM02", "full", ["D:2", "D:5", "D:6"], { ag: "T2", at: "AML.T0057" }],
+    ["Destructive actions", "LLM06", "full", ["D:4", "D2:3"], { ag: "T2" }],
+    ["Credential / token sprawl", "LLM02", "part", ["B2", "D5", "H2"], { ag: "T3" }],
+    ["Non-human identities (agent impersonation)", "—", "part", ["D3:3"], { ag: "T9" }],
+    ["Confused deputy", "LLM06", "full", ["C:2", "D5"], { ag: "T3" }],
+    ["AI-written code runs (code interpreters, agents with a shell)", "LLM05 · LLM06", "full", ["D4"], { ag: "T11" }],
+    ["Memory poisoning", "LLM04", "full", ["D:6"], { ag: "T1", at: "AML.T0020" }],
+    ["Multi-agent trust (a rogue agent on the team)", "LLM06", "full", ["D3:3"], { ag: "T13" }],
+    ["Agent-to-agent message poisoning", "LLM01", "full", ["D3:2"], { ag: "T12", at: "AML.T0051" }],
+    ["Approval fatigue (overwhelming the human in the loop)", "—", "full", ["D3:4"], { ag: "T10" }],
+    ["Untraceable agent actions (who did it? edited logs)", "—", "full", ["D3:5"], { ag: "T8" }],
+    ["Coding agents (secrets, shell, packages)", "LLM06", "full", ["D:5", "I:3", "A4"], { ag: "T2" }],
+    ["Unvetted MCP servers", "LLM03", "full", ["D2:1", "D5"], { ag: "T2" }],
+    ["Exposed MCP endpoints", "LLM03", "part", ["D2"], { ag: "T2" }],
+    ["Runaway loops", "LLM10", "full", ["B5"], { ag: "T4" }],
+  ]],
+  ["3 · Homegrown AI (apps you build)", "Training, RAG, model, app, infra", [
+    ["Training data poisoning", "LLM04", "full", ["A", "A2"], { at: "AML.T0020" }],
+    ["Sensitive data in training sets", "LLM02", "part", ["A", "A5"], { at: "AML.T0057" }],
+    ["Data provenance", "LLM03", "part", ["F", "A5"], { at: "AML.T0010" }],
+    ["RAG oversharing", "LLM02 · LLM08", "full", ["C:2"], { at: "AML.T0057" }],
+    ["RAG poisoning", "LLM04 · LLM08", "full", ["C:4"], { at: "AML.T0020" }],
+    ["Vector database security", "LLM08", "full", ["C", "C3"]],
+    ["Malicious model files (pickle)", "LLM03", "full", ["A3"], { at: "AML.T0011" }],
+    ["Model theft", "LLM10 · LLM03", "full", ["A"], { at: "AML.T0024" }],
+    ["Model inversion / membership inference", "LLM02", "full", ["A"], { at: "AML.T0024" }],
+    ["Backdoored open models", "LLM03 · LLM04", "full", ["A3", "A", "A5"], { at: "AML.T0010" }],
+    ["Direct prompt injection / jailbreak", "LLM01", "full", ["B", "E2"], { at: "AML.T0051 · T0054" }],
+    ["System prompt leakage", "LLM07", "full", ["B", "E2"], { at: "AML.T0057" }],
+    ["Improper output handling (XSS/SQL)", "LLM05", "full", ["B:5"]],
+    ["Hallucination / misinformation", "LLM09", "full", ["A"]],
+    ["Unbounded consumption (denial of wallet)", "LLM10", "full", ["B2", "B5"]],
+    ["Secrets in code", "LLM02", "full", ["I:3"]],
+    ["Sensitive data in logs", "LLM02", "full", ["B2:6"], { at: "AML.T0057" }],
+    ["Exposed AI infrastructure", "LLM03", "full", ["B:6"]],
+    ["GPU / cloud misconfiguration", "—", "gov", []],
+    ["The AI gateway as a target", "LLM03", "full", ["B2", "G"]],
+  ]],
+  ["4 · Attackers using your public chatbot", "Customer-facing bot abuse", [
+    ["Cross-customer data theft", "LLM02 · LLM08", "full", ["C", "C3"], { at: "AML.T0057" }],
+    ["Internal data extraction", "LLM02", "full", ["C", "B"], { at: "AML.T0057" }],
+    ["System prompt extraction", "LLM07", "full", ["B", "E2"], { at: "AML.T0057" }],
+    ["Unauthorized actions (refunds etc.)", "LLM06", "full", ["D"], { ag: "T3" }],
+    ["Binding promises", "LLM09", "full", ["E3"]],
+    ["Reputation attacks", "LLM09", "part", ["E2"]],
+    ["Free compute abuse", "LLM10", "part", ["B2", "B5"]],
+    ["Account-takeover help", "LLM06", "gov", [], { ag: "T15" }],
+    ["Malicious uploads", "LLM01 · LLM05", "full", ["A3", "B4"], { at: "AML.T0051" }],
+    ["Bots / scraping", "LLM10", "part", ["B2"]],
+  ]],
+  ["5 · Attackers using AI against you", "Phishing, deepfakes, recon", [
+    ["AI-written phishing", "—", "full", ["I:1"]],
+    ["Deepfakes (voice / video)", "—", "full", ["I:4"]],
+    ["Faster reconnaissance", "—", "full", ["I:2"]],
+    ["AI-assisted malware / exploits", "—", "part", ["I"]],
+    ["Identity fraud / synthetic IDs", "—", "gov", []],
+    ["Evading AI-based detection", "LLM04", "full", ["A2"], { at: "AML.T0043" }],
+  ]],
+  ["6 · Supply chain and third parties", "Mostly LLM03", [
+    ["Vendor AI features", "—", "part", ["G2"]],
+    ["Vendor training rights", "—", "full", ["G2"]],
+    ["Compromised packages (e.g. LiteLLM PyPI)", "LLM03", "full", ["A4"], { at: "AML.T0010" }],
+    ["Model and dataset sources", "LLM03", "full", ["A3"], { at: "AML.T0010" }],
+    ["Plugin / MCP marketplaces", "LLM03", "full", ["D2"], { ag: "T2" }],
+    ["Single-provider dependence", "LLM10", "part", ["B2"]],
+    ["AI bill of materials (AIBOM)", "LLM03", "full", ["F"]],
+  ]],
+  ["7 · Governance, compliance, people", "Mostly deck / policy — map to NIST AI RMF", [
+    ["No AI inventory", "—", "part", ["F", "D2", "G2"]],
+    ["No AI policy", "—", "gov", []],
+    ["Unclear ownership", "—", "gov", []],
+    ["Regulation (EU AI Act, privacy)", "—", "gov", []],
+    ["Data residency", "—", "part", ["G"]],
+    ["Bias and fairness", "—", "gov", []],
+    ["Explainability and audit", "—", "part", ["B2", "H2"]],
+    ["Skills gap", "—", "full", ["COVERAGE"]],
+    ["Frameworks (OWASP / Agentic / ATLAS / NIST)", "—", "full", ["F"]],
+  ]],
+  ["8 · Detection and response", "Visibility, playbooks, kill switch", [
+    ["No visibility (AI traffic / actions)", "LLM10", "full", ["B2", "G"]],
+    ["No AI incident playbook", "—", "full", ["H2"]],
+    ["No kill switch", "—", "full", ["B2"]],
+    ["Logs without context", "LLM02", "full", ["B2"], { at: "AML.T0057" }],
+  ]],
+];
+
+const PAGE = { A: "index.html", A2: "a2.html", A3: "a3.html", B: "b.html", B2: "b2.html", C: "c.html",
+  D: "d.html", D2: "d2.html", D3: "d3.html", E: "e.html", E2: "e2.html", F: "f.html", G: "g.html", H: "h.html", I: "i.html",
+  COVERAGE: "coverage.html", Tools: "tools.html" };
+const STLABEL = { full: "Hands-on", part: "Partial", gov: "Policy / deck" };
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function labChip(ref) {
+  const [lab, step] = ref.split(":");
+  const href = (PAGE[lab] || "#") + (step ? "#step" + step : "");
+  return `<a class="labchip" href="${href}">${esc(step ? lab + "·" + step : lab)}</a>`;
+}
+function fwCell(owasp, extra) {
+  let h = "";
+  if (owasp && owasp !== "—") h += owasp.split(" · ").map((o) => `<span class="fw owasp">${esc(o)}</span>`).join("");
+  if (extra && extra.ag) h += `<span class="fw ag" title="OWASP Agentic AI threat">Agentic ${esc(extra.ag)}</span>`;
+  if (extra && extra.at) h += `<span class="fw at" title="MITRE ATLAS technique">${esc(extra.at)}</span>`;
+  return h || '<span class="lede">—</span>';
+}
+const STATE = { status: "all", fw: "all" };
+const ORDER = ["A", "A2", "A3", "B", "B2", "C", "D", "D2", "E", "E2", "F", "G", "H", "I"];
+const FWNAME = { owasp: "OWASP LLM Top 10 (2025)", ag: "OWASP Agentic AI — Threats & Mitigations", at: "MITRE ATLAS (key AI techniques)", nist: "NIST AI RMF" };
+
+// The full item list of each framework, so we can show what IS and IS NOT covered.
+const FWITEMS = {
+  owasp: [["LLM01", "Prompt Injection"], ["LLM02", "Sensitive Information Disclosure"], ["LLM03", "Supply Chain"],
+    ["LLM04", "Data & Model Poisoning"], ["LLM05", "Improper Output Handling"], ["LLM06", "Excessive Agency"],
+    ["LLM07", "System Prompt Leakage"], ["LLM08", "Vector & Embedding Weaknesses"], ["LLM09", "Misinformation"],
+    ["LLM10", "Unbounded Consumption"]],
+  ag: [["T1", "Memory Poisoning"], ["T2", "Tool Misuse"], ["T3", "Privilege Compromise"], ["T4", "Resource Overload"],
+    ["T5", "Cascading Hallucination Attacks"], ["T6", "Intent Breaking & Goal Manipulation"], ["T7", "Misaligned & Deceptive Behaviors"],
+    ["T8", "Repudiation & Untraceability"], ["T9", "Identity Spoofing & Impersonation"], ["T10", "Overwhelming Human-in-the-Loop"],
+    ["T11", "Unexpected RCE & Code Attacks"], ["T12", "Agent Communication Poisoning"], ["T13", "Rogue Agents in Multi-Agent Systems"],
+    ["T14", "Human Attacks on Multi-Agent Systems"], ["T15", "Human Manipulation"]],
+  at: [["T0051", "LLM Prompt Injection"], ["T0054", "LLM Jailbreak"], ["T0057", "LLM Data Leakage"],
+    ["T0020", "Poison Training Data"], ["T0024", "Exfiltration via ML Inference API"], ["T0043", "Craft Adversarial Data"],
+    ["T0010", "ML Supply Chain Compromise"], ["T0011", "User Execution: Malicious Package"]],
+  nist: [["Govern", "Culture, policy, roles, accountability"], ["Map", "Context and risk identification (AI inventory)"],
+    ["Measure", "Assess, test, red-team, metrics"], ["Manage", "Prioritize, respond, monitor, kill switch"]],
+};
+// NIST functions are governance-level; map each to the labs that exercise it (plus deck for policy).
+const NISTLABS = { Govern: ["F"], Map: ["F", "D2"], Measure: ["E", "E2", "B2"], Manage: ["B2", "E", "G"] };
+
+// which risks + labs cover a given framework item
+function coverFor(fw, code) {
+  const labs = new Set(); let risks = 0;
+  if (fw === "nist") { (NISTLABS[code] || []).forEach((l) => labs.add(l)); return { labs: [...labs], risks: -1, deck: true }; }
+  const test = fw === "owasp" ? (r) => (r[1].match(/LLM\d\d/g) || []).includes(code)
+    : fw === "ag" ? (r) => r[4] && r[4].ag && new RegExp("\\b" + code + "\\b").test(r[4].ag)
+    : (r) => r[4] && r[4].at && r[4].at.includes(code);
+  AREAS.forEach(([, , rows]) => rows.forEach((r) => { if (test(r)) { risks++; r[3].forEach((x) => labs.add(x.split(":")[0])); } }));
+  return { labs: [...labs].filter((x) => x !== "COVERAGE").sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)), risks, deck: false };
+}
+
+function renderCards() {
+  let counts = { full: 0, part: 0, gov: 0 }, owasp = new Set(), ag = new Set(), at = new Set();
+  AREAS.forEach(([, , rows]) => rows.forEach((r) => {
+    counts[r[2]]++;
+    (r[1].match(/LLM\d\d/g) || []).forEach((o) => owasp.add(o));
+    if (r[4] && r[4].ag) (r[4].ag.match(/T\d+/g) || []).forEach((x) => ag.add(x));
+    if (r[4] && r[4].at) (r[4].at.match(/T00\d\d/g) || []).forEach((x) => at.add(x));
+  }));
+  const total = counts.full + counts.part + counts.gov;
+  document.getElementById("cards").innerHTML =
+    `<div class="card"><b>${total}</b><span>risks mapped</span></div>` +
+    `<div class="card"><b style="color:var(--good)">${counts.full}</b><span>hands-on in a lab</span></div>` +
+    `<div class="card"><b style="color:var(--warn)">${counts.part}</b><span>partial / named</span></div>` +
+    `<div class="card"><b style="color:var(--short)">${counts.gov}</b><span>policy / deck</span></div>`;
+  document.getElementById("fwline").innerHTML =
+    `Frameworks touched: <span class="fw owasp">OWASP LLM ${owasp.size}/10</span> ` +
+    `<span class="fw ag">OWASP Agentic ${ag.size}/15 threats</span> ` +
+    `<span class="fw at">MITRE ATLAS ${at.size} techniques</span> · governance → NIST AI RMF`;
+}
+
+function renderMatrix() {
+  const filter = STATE.status;
+  let html = "";
+  AREAS.forEach(([title, sub, rows]) => {
+    const vis = rows.filter((r) => filter === "all" || r[2] === filter);
+    html += `<h2>${esc(title)}</h2><p class="area-sub">${esc(sub)}</p>`;
+    html += `<table><thead><tr><th>Risk</th><th>Frameworks</th><th>Status</th><th>Lab</th></tr></thead><tbody>`;
+    html += rows.map((r) => `<tr${vis.includes(r) ? "" : " hidden"}><td>${esc(r[0])}</td><td>${fwCell(r[1], r[4])}</td>` +
+      `<td><span class="st ${r[2]}">${STLABEL[r[2]]}</span></td>` +
+      `<td>${r[3].length ? r[3].map(labChip).join("") : '<span class="lede">—</span>'}</td></tr>`).join("");
+    html += "</tbody></table>";
+  });
+  document.getElementById("matrix").innerHTML = html;
+}
+
+function renderFramework(fw) {
+  const items = FWITEMS[fw];
+  const covered = items.filter(([c]) => coverFor(fw, c).labs.length).length;
+  const headN = fw === "nist" ? `${items.length} functions` : `${covered} of ${items.length} items covered by a lab`;
+  let html = `<h2>${esc(FWNAME[fw])} — ${headN}</h2>` +
+    `<p class="area-sub">Every item in the framework, and the lab that demonstrates it (or where it lives instead).</p>` +
+    `<table><thead><tr><th>Item</th><th>Covered by</th></tr></thead><tbody>`;
+  items.forEach(([code, name]) => {
+    const c = coverFor(fw, code);
+    let cell;
+    if (c.labs.length) cell = c.labs.map(labChip).join("") + (c.risks > 0 ? ` <span class="lede">(${c.risks} risk${c.risks === 1 ? "" : "s"})</span>` : "");
+    else if (fw === "nist") cell = '<span class="st gov">governance · deck + policy</span>';
+    else if (c.risks > 0) cell = '<span class="st gov">named in the matrix · governance, not a hands-on lab</span>';
+    else cell = '<span class="st part">not covered — candidate for a new lab</span>';
+    html += `<tr><td><code>${esc(code)}</code> ${esc(name)}</td><td>${cell}</td></tr>`;
+  });
+  html += "</tbody></table>";
+  if (fw === "ag") html += '<p class="area-sub" style="margin-top:8px">Not-yet-covered agentic threats (T5, T7, T11, T14) are candidates for future labs. Lab D3 (multi-agent) covers T8, T9, T10, T12 and T13.</p>';
+  if (fw === "at") html += '<p class="area-sub" style="margin-top:8px">MITRE ATLAS has many more techniques; this lists the AI/LLM ones the labs map to.</p>';
+  document.getElementById("fwPanel").innerHTML = html;
+}
+
+function render() {
+  renderCards();
+  const fw = STATE.fw, matrixMode = fw === "all";
+  document.getElementById("matrix").hidden = !matrixMode;
+  document.getElementById("statusFilters").hidden = !matrixMode;
+  document.getElementById("fwPanel").hidden = matrixMode;
+  document.getElementById("fwLabs").innerHTML = "";
+  if (matrixMode) renderMatrix(); else renderFramework(fw);
+}
+document.getElementById("statusFilters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  [].forEach.call(document.querySelectorAll("#statusFilters button"), (x) => x.setAttribute("aria-pressed", String(x === b)));
+  STATE.status = b.dataset.f; render();
+});
+document.getElementById("fwFilters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-fw]"); if (!b) return;
+  [].forEach.call(document.querySelectorAll("#fwFilters button"), (x) => x.setAttribute("aria-pressed", String(x === b)));
+  STATE.fw = b.dataset.fw; render();
+});
+render();
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

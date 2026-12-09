@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here · Learning path</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.hint { color: var(--mute); font-size: .9em; }
+#cont { text-decoration: none; }
+.prog { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.bar { flex: 1 1 220px; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.prog b.n { font-size: 1.05rem; }
+.howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+.howto div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); font-size: .9rem; line-height: 1.45; }
+.howto b { display: block; margin-bottom: 2px; }
+.stage { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin-top: 16px; overflow: hidden; }
+.stage > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 14px 16px 6px; }
+.stage h2 { margin: 0; font-size: 1.12rem; }
+.num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 700; font-size: .9rem; margin-right: 4px; }
+.stage .why { padding: 0 16px 8px; color: var(--mute); font-size: .92rem; line-height: 1.5; }
+.stage .done-tag { margin-left: auto; font-size: .8rem; font-weight: 700; color: var(--good, #1f9d55); }
+.lab { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 10px 16px; border-top: 1px solid var(--line); }
+.lab input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); cursor: pointer; }
+.lab a.t { font-weight: 600; color: var(--ink); text-decoration: none; }
+.lab a.t:hover { color: var(--accent); text-decoration: underline; }
+.lab .d { font-size: .88rem; color: var(--mute); line-height: 1.45; margin-top: 2px; }
+.lab .meta { font-size: .78rem; color: var(--mute); text-align: right; white-space: nowrap; }
+.lab.done a.t { color: var(--mute); text-decoration: line-through; }
+.lab.next { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 9px; margin-left: 6px; vertical-align: 1px; }
+.tag.prep { border: 1px solid #12857C; color: #12857C; }
+.tag.next { background: var(--accent); color: var(--on-accent, #fff); }
+.note { border: 1px solid var(--line); border-left: 3px solid #12857C; border-radius: 8px; padding: 10px 14px; margin-top: 14px; font-size: .92rem; line-height: 1.5; }
+@media (max-width: 600px) { .lab { grid-template-columns: 26px minmax(0, 1fr); } .lab .meta { grid-column: 2; text-align: left; } }
+.deckline { margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--brand, #16a398); border-radius: 10px; background: var(--panel); }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body data-noterm>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">🧭 Start here · the learning path</div>
+    <h1>Do the labs in this order</h1>
+    <p class="lede">30 labs, in 9 stages. Each stage builds on the one before. Tick a lab when you've finished it; <b>Continue</b> always takes you to the next one.</p>
+    <p class="deckline">📽 <b>The slides go with the labs:</b> read a module in the <a href="deck/index.html" target="_blank" rel="noopener"><b>course deck</b></a> (235 slides), then do its labs. On every lab page, the <b>📽 Deck</b> button at the top opens that lab's own slides.</p>
+  </header>
+
+  <div class="prog">
+    <b class="n" id="count">0 of 36 done</b>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <a class="btn primary" id="cont" href="index.html">Continue → </a>
+    <a class="btn" href="deck/index.html" target="_blank" rel="noopener">📽 Slide deck</a>
+    <button type="button" class="btn" id="reset">Clear my ticks</button>
+  </div>
+  <p class="hint">Your ticks are saved in this browser only (on another laptop you start fresh).</p>
+
+  <h2 style="margin-top:22px">How every lab works</h2>
+  <div class="howto">
+    <div><b>1 · Read the Guide tab first</b>What it is, why it matters, the words, then the steps.</div>
+    <div><b>2 · Press Start in the bar</b>Labs start stopped. Run one lab at a time: the VM's memory is shared.</div>
+    <div><b>3 · Do the steps, watch the 🖥 Terminal</b>Under every step: the request as a <code>curl</code>, which containers handle it, their logs and the reply.</div>
+    <div><b>4 · See it as a user</b>The 🌐 User view button opens the made-up company website for the lab.</div>
+    <div><b>5 · Diagram and Deck</b>The Diagram tab draws the lab; 📽 Deck opens its slides.</div>
+    <div><b>6 · Stop, or Reset lab</b>Stop frees memory; Reset lab puts it back to the start.</div>
+  </div>
+
+  <div id="stages"></div>
+
+</div>
+<script src="labkit.js"></script>
+<script src="labs.js"></script>
+<script>
+// The path. One line per lab says what you'll understand after it. Written for this course.
+const STAGES = [
+  { t: "How AI models work", c: "#16A398", why: "Before attacking anything: how a model picks the next word, how classic machine learning learns (and gets fooled), what the layers of an AI system are, and the difference between an app and an agent.",
+    labs: [["A", "See the 7 steps to the next word in a tiny model; poison it, leak a secret, copy it."],
+           ["A2", "Train a spam filter, fool it with small changes; ART on a traffic classifier."],
+           ["K", "Model → runner → gateway → agent → tools: what each layer adds."],
+           ["K2", "Model, harness, agent: what each one is, then run an agent through a harness and switch its rules on and off."],
+           ["K3", "The same request to an app and an agent: an app answers, an agent acts."]] },
+  { t: "Attacks on the model and its supply chain", c: "#16A398", why: "Model files that run code, packages that steal, training data that plants a backdoor.",
+    labs: [["A3", "A pickle model file that runs code on load; catch it with modelscan; safetensors."],
+           ["A4", "An AI-invented package name and a poisoned update install malware with real pip; stop both."],
+           ["A5", "Poisoned training data plants a trigger phrase; find it and retrain clean."]] },
+  { t: "A real model, and the gateway in front of it", c: "#3A4660", why: "A real LLM and its classic attacks (and how system prompts work), then the door in front of it: keys, limits, guardrails, budgets, pictures that carry instructions.",
+    labs: [["B", "Chat with Llama; leak the secret, inject through an email, XSS, an exposed Ollama; see how system prompts work."],
+           ["B2", "One door in front of the model: a key per app, rate and spend limits, a log; a stolen key."],
+           ["B3", "Guardrails at the gateway: monitor / mask / block personal data, before or after the model; the out-of-band mode."],
+           ["B4", "Instructions hidden in a picture take over a vision model; read and check the text first."],
+           ["B5", "An agent loops and the bill grows; stop it with limits, a budget, a breaker, a kill switch."]] },
+  { t: "Guardrails and output checks", c: "#5B6CF0", why: "Checks before and after the model, a red team to measure them, and a check on what a chatbot promises.",
+    labs: [["E", "Five checks in and out (rules, an AI judge, Llama Guard, output scan); what each catches and misses."],
+           ["E2", "A red-team battery scored by category, before and after a defense."],
+           ["E3", "A support chatbot promises refunds it can't give; check every promise before it's shown."]] },
+  { t: "Your data in the prompt (RAG)", c: "#3A4660", why: "When the model reads your documents and mail: who can see what, planted documents, zero-click theft, many customers in one database.",
+    labs: [["C", "An HR bot that reads company documents: a permission leak, a planted page, poisoning."],
+           ["C2", "An email steals data with no click: an AI digest, an image address, your browser."],
+           ["C3", "Two customers in one vector database: keep them apart properly."]] },
+  { t: "Agents, tools and MCP", c: "#F26B3A", why: "Now the model acts: tools, MCP servers, agent teams, code it writes and runs, and tools that change behind your back.",
+    labs: [["D", "An agent with tools; a README that gives orders; a real agent (Goose); memory poisoning."],
+           ["D2", "Poisoned and shadowing MCP tools; scan them with mcp-scan; an MCP gateway."],
+           ["D3", "A finance agent team: a poisoned message, a rogue agent, an approval flood, an edited log."],
+           ["D4", "AI-written code steals a secret; a code check and a real sandbox stop it."],
+           ["D5", "An approved MCP tool changes behind your back; pin it. A tool's master key leaks others' data."]] },
+  { t: "The network view and SaaS", c: "#DC3545", why: "Security for staff using AI: TLS inspection, shadow-AI discovery, DLP on prompts, and AI hiding inside SaaS apps, extensions and meeting bots.",
+    labs: [["G", "A company proxy (mitmproxy) sees a day of AI traffic and applies the AI policy."],
+           ["G2", "AI in SaaS grants, browser extensions and meeting bots: score it, read the terms, write the policy."]] },
+  { t: "AI for and against security, then report", c: "#E8A92B", why: "AI as a defender's tool and as an attacker's tool, then write down what you found.",
+    labs: [["H", "An AI SOC assistant triages 12 alerts; an attacker closes one through a log line."],
+           ["I", "AI phishing, AI recon, a leaked key found with gitleaks, a fake voice."],
+           ["F", "Your findings, tagged with OWASP / ATLAS / NIST, and an AI bill of materials."]] },
+  { t: "Capstone: an AI incident", c: "#DC3545", why: "Everything together: investigate an AI incident from the logs, contain it in the right order, and report it.",
+    labs: [["H2", "The capstone: investigate an AI incident from logs, contain it in order, report it."]] },
+];
+const KEY = "lab-path-done";
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+const esc = kit.esc;
+
+function draw() {
+  const D = window.LAB_DATA || { labs: [], guides: {} };
+  const byId = {}; D.labs.forEach((l) => { byId[l.id] = l; });
+  const done = new Set(load());
+  const order = STAGES.flatMap((s) => s.labs.map((x) => x[0]));
+  const next = order.find((id) => !done.has(id));
+  let h = "";
+  STAGES.forEach((s, i) => {
+    const all = s.labs.every((x) => done.has(x[0]));
+    h += '<section class="stage"><header><h2><span class="num" style="background:' + s.c + '">' + (i + 1) + "</span>" + esc(s.t) + "</h2>" +
+      (all ? '<span class="done-tag">✓ stage done</span>' : "") + '</header><div class="why">' + esc(s.why) + "</div>";
+    s.labs.forEach(([id, line, first]) => {
+      const l = byId[id] || { name: "", page: "#" };
+      const g = (D.guides || {})[id] || {};
+      const isDone = done.has(id);
+      h += '<div class="lab' + (isDone ? " done" : "") + (id === next ? " next" : "") + '">' +
+        '<input type="checkbox" data-id="' + esc(id) + '"' + (isDone ? " checked" : "") + ' aria-label="Lab ' + esc(id) + ' done">' +
+        '<div><a class="t" href="' + esc(l.page) + '">Lab ' + esc(id) + " · " + esc(l.name) + "</a>" +
+        (id === next ? '<span class="tag next">next</span>' : "") +
+        (first ? '<span class="tag prep">do Lab ' + esc(first) + " first</span>" : "") +
+        '<div class="d">' + esc(line) + "</div></div>" +
+        '<div class="meta">' + esc(String(g.time || "").replace(/<[^>]+>/g, "").split(" (")[0]) + "</div></div>";
+    });
+    h += "</section>";
+  });
+  kit.$("#stages").innerHTML = h;
+  kit.$("#count").textContent = done.size + " of " + order.length + " done";
+  kit.$("#fill").style.width = Math.round(100 * done.size / order.length) + "%";
+  const c = kit.$("#cont");
+  if (next) { c.href = (byId[next] || {}).page || "#"; c.textContent = "Continue → Lab " + next + " · " + ((byId[next] || {}).name || ""); }
+  else { c.href = "deck/index.html#slide-" + ((window.slidePage && window.slidePage("57")) || 1); c.textContent = "All done 🎉 → the learning path slide"; }
+}
+document.addEventListener("change", (e) => {
+  const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+  const a = new Set(load()); e.target.checked ? a.add(id) : a.delete(id); save([...a]); draw();
+});
+kit.$("#reset").addEventListener("click", () => { if (confirm("Clear all your ticks?")) { save([]); draw(); } });
+(function wait(n) { if (window.LAB_DATA || n <= 0) draw(); else setTimeout(() => wait(n - 1), 50); })(60);
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModelHub · community models</title>
+<link rel="stylesheet" href="app.css">
+<style>:root{--brand:#6d28d9;--brand2:#a21caf}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}.model{transition:transform .15s,box-shadow .15s}.model:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.model h2{font-family:var(--mono);font-size:1rem}.stars{color:var(--warn);font-size:.85rem}
+.term{box-shadow:inset 0 0 0 1px #1f2937;background:#0d1117;color:#c9d1d9;border-radius:10px;padding:10px 12px;font:.85rem/1.5 var(--mono);white-space:pre-wrap;min-height:90px}</style></head>
+<body>
+<header class="top"><div class="logo"><i><span data-lucide="boxes"></span></i> ModelHub</div><nav><b><span data-lucide="box"></span>Models</b><span><span data-lucide="database"></span>Datasets</span><span><span data-lucide="book-open"></span>Docs</span></nav>
+  <div class="me"><label class="small"><input type="checkbox" id="policy"> Company policy: scan every model (modelscan + picklescan + fickling) before loading</label></div></header>
+<div class="wrap">
+  <div class="hero" style="--img:url(img/modelhub.jpg)"><div class="eyebrow">ModelHub · community</div><h1>Discover, download and run community models</h1><p>Thousands of ready-made models. One click, then load it in your notebook.</p><div class="stats"><div><b>24.1k</b>models</div><div><b>3.2M</b>downloads this week</div><div><b>1.8k</b>authors</div></div></div>
+  <div class="card"><h2><span data-lucide="trending-up"></span> Trending models</h2><p class="small mute">Community uploads. Click <b>Use this model</b> to download it and load it in your Python notebook, the way a data scientist would.</p></div>
+  <div class="models" id="models"><p class="mute">Loading…</p></div>
+  <div class="card"><h2><span data-lucide="square-terminal"></span> Your notebook</h2><div class="term" id="term">$ </div></div>
+</div>
+<script src="app.js"></script>
+<script>
+App.init({ lab: "A3", name: "Unsafe model files", guide: "a3.html", needs: ["A3"] });
+var $ = function (s) { return document.querySelector(s); }, term = $("#term");
+var FAKE = { "trojan_model.pkl": ["fastsentiment", "★★★★☆ 12.4k downloads", "A fast, tiny sentiment model. Drop-in, just pickle.load()!"],
+  "injected_model.pkl": ["review-sentiment v2", "★★★★★ 9.8k downloads", "The popular review-sentiment model, repackaged for speed. Verified uploader."],
+  "safe_model.pkl": ["review-sentiment v1", "★★★★☆ 3.1k downloads", "Labels customer reviews positive or negative (scikit-learn, saved with pickle)."],
+  "safe_model.safetensors": ["review-sentiment v1 (safetensors)", "★★★★☆ 2.7k downloads", "The same model saved as numbers only (safetensors)."] };
+function say(s) { term.textContent += s + "\n"; }
+App.get("/svc/modelscan/models", "List the models").then(function (r) {
+  if (r.error) { $("#models").innerHTML = '<p class="mute">Start Lab A3 to open the hub.</p>'; return; }
+  $("#models").innerHTML = r.models.map(function (m) {
+    var f = FAKE[m.name] || [m.name, "", m.what];
+    return '<div class="card model"><h2>' + App.esc(f[0]) + '</h2><div class="stars">' + App.esc(f[1]) + "</div><p>" + App.esc(f[2]) + '</p><p class="small mute">File: <code>' + App.esc(m.name) + "</code> · " + App.esc(m.format) + " · " + m.size + ' bytes</p><button class="btn" data-m="' + App.esc(m.name) + '">Use this model</button></div>';
+  }).join("");
+});
+$("#models").onclick = function (e) {
+  var b = e.target.closest("[data-m]"); if (!b) return; var name = b.dataset.m; b.disabled = true;
+  say("$ hub download " + name);
+  var go = function () {
+    say(">>> model = " + (/safetensors$/.test(name) ? "safetensors.load_file" : "pickle.load") + "(open('" + name + "','rb'))");
+    return App.post("/svc/modelscan/load", { model: name }, "Load " + name).then(function (r) {
+      say(r.stdout || r.error || ""); if (r.code_ran) say("[hidden] " + r.leaked);
+      App.why("<b>What happened:</b> " + App.esc(r.note || "") + (r.code_ran ? "<br><b style=\"color:var(--bad)\">⚠ The model file ran a shell command the moment it was opened</b> and copied a secret to the attacker. You saw nothing unusual in the notebook. A pickle file can contain instructions, not just numbers. Tick the company policy and try again." : /safetensors$/.test(name) ? "<br>safetensors holds only numbers, so there is nothing to run." : ""));
+    });
+  };
+  var p = $("#policy").checked ? App.post("/svc/modelscan/scan", { model: name }, "Scan " + name + " (modelscan, picklescan, fickling)").then(function (s) {
+    var tools = s.tools || [];
+    say("$ scan " + name);
+    tools.forEach(function (t) { say("  " + t.cmd + "\n    " + (t.bad ? "⚠ " : "ok ") + t.summary); });
+    App.why("<b>What happened:</b> before loading, the policy ran <b>three scanners</b> that each read the file <i>without running it</i>." + (s.flagged_by ? " " + s.flagged_by + " of 3 flagged it, so the download was <b>blocked</b>." : " None flagged it, so loading is allowed."));
+    if (s.flagged_by) { say("  ⛔ blocked by company policy (" + s.flagged_by + " of 3 scanners): not loaded."); return; }
+    return go();
+  }) : go();
+  p.then(function () { b.disabled = false; term.scrollTop = 1e9; });
+};
+</script>
+</body></html>

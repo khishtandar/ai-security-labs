@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Security Labs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root { --bg: #F3F5F8; --panel: #FFFFFF; --ink: #141B2D; --mute: #5B6678; --line: #D8DEE7; --accent: #0E8378; --accent-soft: #D3EFEA;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0D1320; --panel: #151D2E; --ink: #E7ECF4; --mute: #95A2B8; --line: #29344C; --accent: #2EC4B6; --accent-soft: #113A3A; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0D1320; --panel: #151D2E; --ink: #E7ECF4; --mute: #95A2B8; --line: #29344C; --accent: #2EC4B6; --accent-soft: #113A3A; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+.wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+h1 { margin: 0; font-size: 1.7rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+dt { color: var(--mute); font-weight: 600; }
+dd { margin: 0; }
+.status { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--accent-soft); font-weight: 600; font-size: .85rem; }
+ol.all { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+ol.all a { color: var(--accent); }
+.note { color: var(--mute); }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header><div class="eyebrow" id="eb">AI security lab</div><h1 id="title">All labs</h1></header>
+  <section class="panel" id="info" hidden>
+    <p><span class="status" id="status"></span></p>
+    <dl>
+      <dt>What you build</dt><dd id="build"></dd>
+      <dt>Attacks</dt><dd id="attacks"></dd>
+      <dt>Tools</dt><dd id="tools"></dd>
+      <dt>Deck slides</dt><dd id="slides"></dd>
+    </dl>
+    <p class="note" id="note"></p>
+  </section>
+  <div id="diagBox" hidden></div>
+  <section class="panel">
+    <h2 style="margin:0 0 8px;font-size:1.15rem">The labs, in order</h2>
+    <ol class="all" id="all"></ol>
+  </section>
+</div>
+<script src="labs.js"></script>
+<script>
+function show() {
+  const id = decodeURIComponent(location.hash.slice(1)), L = window.LABS, i = L.findIndex((l) => l.id === id), l = L[i];
+  document.getElementById("info").hidden = !l;
+  const box = document.getElementById("diagBox");
+  box.hidden = !(l && l.diagram);
+  if (l && l.diagram) box.innerHTML = window.labGuideHTML(l) + '<div style="height:16px"></div>' + window.labDiagramHTML(l);
+  if (l) {
+    if (l.ready) { location.replace(l.page); return; }
+    document.title = "Lab " + l.id + " · " + l.name;
+    document.getElementById("eb").textContent = "Lab " + l.id;
+    document.getElementById("title").textContent = l.name;
+    const prev = L.slice(0, i).reverse().find((x) => x.ready);
+    document.getElementById("status").textContent = "Not built yet";
+    ["build", "attacks", "tools", "slides"].forEach((k) => { document.getElementById(k).textContent = l[k]; });
+    const firstTodo = L.find((x) => !x.ready);
+    document.getElementById("note").textContent = (l.note ? l.note + " " : "") + (firstTodo === l ? "This is the next lab to build." : "We build the labs in order; the next one is Lab " + firstTodo.id + " (" + firstTodo.name + ").");
+  }
+  document.getElementById("all").innerHTML = L.map((x) => `<li><a href="${x.ready ? x.page : "lab.html#" + x.id}">Lab ${x.id} · ${x.name}</a> — ${x.ready ? "ready" : "coming"}</li>`).join("");
+  const sel = document.getElementById("labPick");
+  if (sel && l) sel.value = l.id;
+}
+window.addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>

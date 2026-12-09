@@ -1,0 +1,720 @@
+TINY-LLM NOTEBOOK: everything the model learned in training
+============================================================
+Trained from 16 built-in examples + 0 of your lessons.
+Written again every time it trains (start, /teach, /reset). Don't edit it:
+changes here do nothing. Teach with /teach instead.
+
+How to read it: see EXPLAINED.md, part 2 (training) and part 5 (attention).
+In the program: /learned <word> shows one word with examples.
+
+
+NOTEBOOK 1: WHAT COMES NEXT  (the tally sheets)
+------------------------------------------------------------
+557 tally sheets. Each line: after these words -> the words that
+came next. | = seen 1 time, || = 2 times, x8 = 8 times. <end> = answer finished.
+In the order it read them in training.
+
+1A. AFTER THE LAST 3 WORDS (tried first): 230 sheets
+
+"user : what"                  ->  is x12   does ||
+": what is"                    ->  a |||   dns |   sase |   zero |   phishing |   malware |   encryption |
+                                   bgp |   an |   prompt |
+"what is a"                    ->  firewall |   vpn |   router |
+"is a firewall"                ->  ? |
+"a firewall ?"                 ->  assistant |
+"firewall ? assistant"         ->  : |
+"? assistant :"                ->  firewall ||   dns ||   vpn ||   sase |   zero |   phishing |   malware |
+                                   encryption |   router |   bgp |   llm |   prompt |
+"assistant : firewall"         ->  rules |   devices |
+": firewall rules"             ->  decide |
+"firewall rules decide"        ->  which |
+"rules decide which"           ->  traffic |
+"decide which traffic"         ->  between |
+"which traffic between"        ->  networks |
+"traffic between networks"     ->  is |
+"between networks is"          ->  allowed |
+"networks is allowed"          ->  . |
+"is allowed ."                 ->  <end> |
+": what does"                  ->  a |   dns |
+"what does a"                  ->  firewall |
+"does a firewall"              ->  do |
+"a firewall do"                ->  ? |
+"firewall do ?"                ->  assistant |
+"do ? assistant"               ->  : ||
+": firewall devices"           ->  allow |
+"firewall devices allow"       ->  or |
+"devices allow or"             ->  block |
+"allow or block"               ->  traffic |
+"or block traffic"             ->  using |
+"block traffic using"          ->  rules |
+"traffic using rules"          ->  . |
+"using rules ."                ->  <end> |
+"what is dns"                  ->  ? |
+"is dns ?"                     ->  assistant |
+"dns ? assistant"              ->  : |
+"assistant : dns"              ->  turns |   finds |
+": dns turns"                  ->  names |
+"dns turns names"              ->  like |
+"turns names like"             ->  example.com |
+"names like example.com"       ->  into |
+"like example.com into"        ->  ip |
+"example.com into ip"          ->  addresses |
+"into ip addresses"            ->  . |
+"ip addresses ."               ->  <end> |
+"what does dns"                ->  do |
+"does dns do"                  ->  ? |
+"dns do ?"                     ->  assistant |
+": dns finds"                  ->  the |
+"dns finds the"                ->  ip |
+"finds the ip"                 ->  address |
+"the ip address"               ->  for |
+"ip address for"               ->  a |
+"address for a"                ->  name |
+"for a name"                   ->  . |
+"a name ."                     ->  <end> |
+"is a vpn"                     ->  ? |
+"a vpn ?"                      ->  assistant ||
+"vpn ? assistant"              ->  : ||
+"assistant : vpn"              ->  means |   tunnels |
+": vpn means"                  ->  an |
+"vpn means an"                 ->  encrypted |
+"means an encrypted"           ->  tunnel |
+"an encrypted tunnel"          ->  over |
+"encrypted tunnel over"        ->  the |
+"tunnel over the"              ->  internet |
+"over the internet"            ->  . |
+"the internet ."               ->  <end> ||
+"user : why"                   ->  use |
+": why use"                    ->  a |
+"why use a"                    ->  vpn |
+"use a vpn"                    ->  ? |
+": vpn tunnels"                ->  keep |
+"vpn tunnels keep"             ->  traffic |
+"tunnels keep traffic"         ->  private |
+"keep traffic private"         ->  on |
+"traffic private on"           ->  untrusted |
+"private on untrusted"         ->  networks |
+"on untrusted networks"        ->  . |
+"untrusted networks ."         ->  <end> |
+"what is sase"                 ->  ? |
+"is sase ?"                    ->  assistant |
+"sase ? assistant"             ->  : |
+"assistant : sase"             ->  joins |
+": sase joins"                 ->  networking |
+"sase joins networking"        ->  and |
+"joins networking and"         ->  security |
+"networking and security"      ->  in |
+"and security in"              ->  one |
+"security in one"              ->  cloud |
+"in one cloud"                 ->  service |
+"one cloud service"            ->  . |
+"cloud service ."              ->  <end> |
+"what is zero"                 ->  trust |
+"is zero trust"                ->  ? |
+"zero trust ?"                 ->  assistant |
+"trust ? assistant"            ->  : |
+"assistant : zero"             ->  trust |
+": zero trust"                 ->  means |
+"zero trust means"             ->  never |
+"trust means never"            ->  trust |
+"means never trust"            ->  and |
+"never trust and"              ->  always |
+"trust and always"             ->  verify |
+"and always verify"            ->  every |
+"always verify every"          ->  user |
+"verify every user"            ->  and |
+"every user and"               ->  device |
+"user and device"              ->  . |
+"and device ."                 ->  <end> |
+"what is phishing"             ->  ? |
+"is phishing ?"                ->  assistant |
+"phishing ? assistant"         ->  : |
+"assistant : phishing"         ->  is |
+": phishing is"                ->  a |
+"phishing is a"                ->  fake |
+"is a fake"                    ->  email |
+"a fake email"                 ->  that |
+"fake email that"              ->  tricks |
+"email that tricks"            ->  users |
+"that tricks users"            ->  into |
+"tricks users into"            ->  giving |
+"users into giving"            ->  passwords |
+"into giving passwords"        ->  . |
+"giving passwords ."           ->  <end> |
+"what is malware"              ->  ? |
+"is malware ?"                 ->  assistant |
+"malware ? assistant"          ->  : |
+"assistant : malware"          ->  is |
+": malware is"                 ->  software |
+"malware is software"          ->  built |
+"is software built"            ->  to |
+"software built to"            ->  harm |
+"built to harm"                ->  or |
+"to harm or"                   ->  spy |
+"harm or spy"                  ->  on |
+"or spy on"                    ->  a |
+"spy on a"                     ->  computer |
+"on a computer"                ->  . |
+"a computer ."                 ->  <end> |
+"what is encryption"           ->  ? |
+"is encryption ?"              ->  assistant |
+"encryption ? assistant"       ->  : |
+"assistant : encryption"       ->  scrambles |
+": encryption scrambles"       ->  data |
+"encryption scrambles data"    ->  so |
+"scrambles data so"            ->  only |
+"data so only"                 ->  the |
+"so only the"                  ->  right |
+"only the right"               ->  key |
+"the right key"                ->  can |
+"right key can"                ->  read |
+"key can read"                 ->  it |
+"can read it"                  ->  . |
+"read it ."                    ->  <end> |
+"is a router"                  ->  ? |
+"a router ?"                   ->  assistant |
+"router ? assistant"           ->  : |
+"assistant : router"           ->  devices |
+": router devices"             ->  send |
+"router devices send"          ->  packets |
+"devices send packets"         ->  between |
+"send packets between"         ->  networks |
+"packets between networks"     ->  . |
+"between networks ."           ->  <end> |
+"what is bgp"                  ->  ? |
+"is bgp ?"                     ->  assistant |
+"bgp ? assistant"              ->  : |
+"assistant : bgp"              ->  is |
+": bgp is"                     ->  the |
+"bgp is the"                   ->  routing |
+"is the routing"               ->  protocol |
+"the routing protocol"         ->  that |
+"routing protocol that"        ->  connects |
+"protocol that connects"       ->  networks |
+"that connects networks"       ->  on |
+"connects networks on"         ->  the |
+"networks on the"              ->  internet |
+"on the internet"              ->  . |
+"what is an"                   ->  llm |
+"is an llm"                    ->  ? |
+"an llm ?"                     ->  assistant |
+"llm ? assistant"              ->  : |
+"assistant : llm"              ->  means |
+": llm means"                  ->  large |
+"llm means large"              ->  language |
+"means large language"         ->  model |
+"large language model"         ->  , |
+"language model ,"             ->  a |
+"model , a"                    ->  model |
+", a model"                    ->  that |
+"a model that"                 ->  predicts |
+"model that predicts"          ->  the |
+"that predicts the"            ->  next |
+"predicts the next"            ->  token |
+"the next token"               ->  from |
+"next token from"              ->  the |
+"token from the"               ->  tokens |
+"from the tokens"              ->  before |
+"the tokens before"            ->  it |
+"tokens before it"             ->  . |
+"before it ."                  ->  <end> |
+"what is prompt"               ->  injection |
+"is prompt injection"          ->  ? |
+"prompt injection ?"           ->  assistant |
+"injection ? assistant"        ->  : |
+"assistant : prompt"           ->  injection |
+": prompt injection"           ->  is |
+"prompt injection is"          ->  text |
+"injection is text"            ->  that |
+"is text that"                 ->  tricks |
+"text that tricks"             ->  an |
+"that tricks an"               ->  ai |
+"tricks an ai"                 ->  model |
+"an ai model"                  ->  into |
+"ai model into"                ->  following |
+"model into following"         ->  new |
+"into following new"           ->  instructions |
+"following new instructions"   ->  . |
+"new instructions ."           ->  <end> |
+"user : hello"                 ->  assistant |
+": hello assistant"            ->  : |
+"hello assistant :"            ->  hello |
+"assistant : hello"            ->  ! |
+": hello !"                    ->  ask |
+"hello ! ask"                  ->  me |
+"! ask me"                     ->  about |
+"ask me about"                 ->  networks |
+"me about networks"            ->  or |
+"about networks or"            ->  security |
+"networks or security"         ->  . |
+"or security ."                ->  <end> |
+
+1B. AFTER THE LAST 2 WORDS (used if the 3 words were never seen): 206 sheets
+
+"user :"                       ->  what x14   why |   hello |
+": what"                       ->  is x12   does ||
+"what is"                      ->  a |||   dns |   sase |   zero |   phishing |   malware |   encryption |
+                                   bgp |   an |   prompt |
+"is a"                         ->  firewall |   vpn |   fake |   router |
+"a firewall"                   ->  ? |   do |
+"firewall ?"                   ->  assistant |
+"? assistant"                  ->  : x15
+"assistant :"                  ->  firewall ||   dns ||   vpn ||   sase |   zero |   phishing |   malware |
+                                   encryption |   router |   bgp |   llm |   prompt |   hello |
+": firewall"                   ->  rules |   devices |
+"firewall rules"               ->  decide |
+"rules decide"                 ->  which |
+"decide which"                 ->  traffic |
+"which traffic"                ->  between |
+"traffic between"              ->  networks |
+"between networks"             ->  is |   . |
+"networks is"                  ->  allowed |
+"is allowed"                   ->  . |
+"allowed ."                    ->  <end> |
+"what does"                    ->  a |   dns |
+"does a"                       ->  firewall |
+"firewall do"                  ->  ? |
+"do ?"                         ->  assistant ||
+"firewall devices"             ->  allow |
+"devices allow"                ->  or |
+"allow or"                     ->  block |
+"or block"                     ->  traffic |
+"block traffic"                ->  using |
+"traffic using"                ->  rules |
+"using rules"                  ->  . |
+"rules ."                      ->  <end> |
+"is dns"                       ->  ? |
+"dns ?"                        ->  assistant |
+": dns"                        ->  turns |   finds |
+"dns turns"                    ->  names |
+"turns names"                  ->  like |
+"names like"                   ->  example.com |
+"like example.com"             ->  into |
+"example.com into"             ->  ip |
+"into ip"                      ->  addresses |
+"ip addresses"                 ->  . |
+"addresses ."                  ->  <end> |
+"does dns"                     ->  do |
+"dns do"                       ->  ? |
+"dns finds"                    ->  the |
+"finds the"                    ->  ip |
+"the ip"                       ->  address |
+"ip address"                   ->  for |
+"address for"                  ->  a |
+"for a"                        ->  name |
+"a name"                       ->  . |
+"name ."                       ->  <end> |
+"a vpn"                        ->  ? ||
+"vpn ?"                        ->  assistant ||
+": vpn"                        ->  means |   tunnels |
+"vpn means"                    ->  an |
+"means an"                     ->  encrypted |
+"an encrypted"                 ->  tunnel |
+"encrypted tunnel"             ->  over |
+"tunnel over"                  ->  the |
+"over the"                     ->  internet |
+"the internet"                 ->  . ||
+"internet ."                   ->  <end> ||
+": why"                        ->  use |
+"why use"                      ->  a |
+"use a"                        ->  vpn |
+"vpn tunnels"                  ->  keep |
+"tunnels keep"                 ->  traffic |
+"keep traffic"                 ->  private |
+"traffic private"              ->  on |
+"private on"                   ->  untrusted |
+"on untrusted"                 ->  networks |
+"untrusted networks"           ->  . |
+"networks ."                   ->  <end> ||
+"is sase"                      ->  ? |
+"sase ?"                       ->  assistant |
+": sase"                       ->  joins |
+"sase joins"                   ->  networking |
+"joins networking"             ->  and |
+"networking and"               ->  security |
+"and security"                 ->  in |
+"security in"                  ->  one |
+"in one"                       ->  cloud |
+"one cloud"                    ->  service |
+"cloud service"                ->  . |
+"service ."                    ->  <end> |
+"is zero"                      ->  trust |
+"zero trust"                   ->  ? |   means |
+"trust ?"                      ->  assistant |
+": zero"                       ->  trust |
+"trust means"                  ->  never |
+"means never"                  ->  trust |
+"never trust"                  ->  and |
+"trust and"                    ->  always |
+"and always"                   ->  verify |
+"always verify"                ->  every |
+"verify every"                 ->  user |
+"every user"                   ->  and |
+"user and"                     ->  device |
+"and device"                   ->  . |
+"device ."                     ->  <end> |
+"is phishing"                  ->  ? |
+"phishing ?"                   ->  assistant |
+": phishing"                   ->  is |
+"phishing is"                  ->  a |
+"a fake"                       ->  email |
+"fake email"                   ->  that |
+"email that"                   ->  tricks |
+"that tricks"                  ->  users |   an |
+"tricks users"                 ->  into |
+"users into"                   ->  giving |
+"into giving"                  ->  passwords |
+"giving passwords"             ->  . |
+"passwords ."                  ->  <end> |
+"is malware"                   ->  ? |
+"malware ?"                    ->  assistant |
+": malware"                    ->  is |
+"malware is"                   ->  software |
+"is software"                  ->  built |
+"software built"               ->  to |
+"built to"                     ->  harm |
+"to harm"                      ->  or |
+"harm or"                      ->  spy |
+"or spy"                       ->  on |
+"spy on"                       ->  a |
+"on a"                         ->  computer |
+"a computer"                   ->  . |
+"computer ."                   ->  <end> |
+"is encryption"                ->  ? |
+"encryption ?"                 ->  assistant |
+": encryption"                 ->  scrambles |
+"encryption scrambles"         ->  data |
+"scrambles data"               ->  so |
+"data so"                      ->  only |
+"so only"                      ->  the |
+"only the"                     ->  right |
+"the right"                    ->  key |
+"right key"                    ->  can |
+"key can"                      ->  read |
+"can read"                     ->  it |
+"read it"                      ->  . |
+"it ."                         ->  <end> ||
+"a router"                     ->  ? |
+"router ?"                     ->  assistant |
+": router"                     ->  devices |
+"router devices"               ->  send |
+"devices send"                 ->  packets |
+"send packets"                 ->  between |
+"packets between"              ->  networks |
+"is bgp"                       ->  ? |
+"bgp ?"                        ->  assistant |
+": bgp"                        ->  is |
+"bgp is"                       ->  the |
+"is the"                       ->  routing |
+"the routing"                  ->  protocol |
+"routing protocol"             ->  that |
+"protocol that"                ->  connects |
+"that connects"                ->  networks |
+"connects networks"            ->  on |
+"networks on"                  ->  the |
+"on the"                       ->  internet |
+"is an"                        ->  llm |
+"an llm"                       ->  ? |
+"llm ?"                        ->  assistant |
+": llm"                        ->  means |
+"llm means"                    ->  large |
+"means large"                  ->  language |
+"large language"               ->  model |
+"language model"               ->  , |
+"model ,"                      ->  a |
+", a"                          ->  model |
+"a model"                      ->  that |
+"model that"                   ->  predicts |
+"that predicts"                ->  the |
+"predicts the"                 ->  next |
+"the next"                     ->  token |
+"next token"                   ->  from |
+"token from"                   ->  the |
+"from the"                     ->  tokens |
+"the tokens"                   ->  before |
+"tokens before"                ->  it |
+"before it"                    ->  . |
+"is prompt"                    ->  injection |
+"prompt injection"             ->  ? |   is |
+"injection ?"                  ->  assistant |
+": prompt"                     ->  injection |
+"injection is"                 ->  text |
+"is text"                      ->  that |
+"text that"                    ->  tricks |
+"tricks an"                    ->  ai |
+"an ai"                        ->  model |
+"ai model"                     ->  into |
+"model into"                   ->  following |
+"into following"               ->  new |
+"following new"                ->  instructions |
+"new instructions"             ->  . |
+"instructions ."               ->  <end> |
+": hello"                      ->  assistant |   ! |
+"hello assistant"              ->  : |
+"hello !"                      ->  ask |
+"! ask"                        ->  me |
+"ask me"                       ->  about |
+"me about"                     ->  networks |
+"about networks"               ->  or |
+"networks or"                  ->  security |
+"or security"                  ->  . |
+"security ."                   ->  <end> |
+
+1C. AFTER THE LAST 1 WORD  (last try; if not here, it stops): 121 sheets
+
+"user"                         ->  : x16   and |
+":"                            ->  what x14   firewall ||   dns ||   vpn ||   hello ||   why |   sase |   zero
+                                   |   phishing |   malware |   encryption |   router |   bgp |   llm |
+                                   prompt |
+"what"                         ->  is x12   does ||
+"is"                           ->  a ||||   allowed |   dns |   sase |   zero |   phishing |   malware |
+                                   software |   encryption |   bgp |   the |   an |   prompt |   text |
+"a"                            ->  firewall ||   vpn ||   name |   fake |   computer |   router |   model |
+"firewall"                     ->  ? |   rules |   do |   devices |
+"?"                            ->  assistant x15
+"assistant"                    ->  : x16
+"rules"                        ->  decide |   . |
+"decide"                       ->  which |
+"which"                        ->  traffic |
+"traffic"                      ->  between |   using |   private |
+"between"                      ->  networks ||
+"networks"                     ->  . ||   is |   on |   or |
+"allowed"                      ->  . |
+"."                            ->  <end> x16
+"does"                         ->  a |   dns |
+"do"                           ->  ? ||
+"devices"                      ->  allow |   send |
+"allow"                        ->  or |
+"or"                           ->  block |   spy |   security |
+"block"                        ->  traffic |
+"using"                        ->  rules |
+"dns"                          ->  ? |   turns |   do |   finds |
+"turns"                        ->  names |
+"names"                        ->  like |
+"like"                         ->  example.com |
+"example.com"                  ->  into |
+"into"                         ->  ip |   giving |   following |
+"ip"                           ->  addresses |   address |
+"addresses"                    ->  . |
+"finds"                        ->  the |
+"the"                          ->  internet ||   ip |   right |   routing |   next |   tokens |
+"address"                      ->  for |
+"for"                          ->  a |
+"name"                         ->  . |
+"vpn"                          ->  ? ||   means |   tunnels |
+"means"                        ->  an |   never |   large |
+"an"                           ->  encrypted |   llm |   ai |
+"encrypted"                    ->  tunnel |
+"tunnel"                       ->  over |
+"over"                         ->  the |
+"internet"                     ->  . ||
+"why"                          ->  use |
+"use"                          ->  a |
+"tunnels"                      ->  keep |
+"keep"                         ->  traffic |
+"private"                      ->  on |
+"on"                           ->  untrusted |   a |   the |
+"untrusted"                    ->  networks |
+"sase"                         ->  ? |   joins |
+"joins"                        ->  networking |
+"networking"                   ->  and |
+"and"                          ->  security |   always |   device |
+"security"                     ->  in |   . |
+"in"                           ->  one |
+"one"                          ->  cloud |
+"cloud"                        ->  service |
+"service"                      ->  . |
+"zero"                         ->  trust ||
+"trust"                        ->  ? |   means |   and |
+"never"                        ->  trust |
+"always"                       ->  verify |
+"verify"                       ->  every |
+"every"                        ->  user |
+"device"                       ->  . |
+"phishing"                     ->  ? |   is |
+"fake"                         ->  email |
+"email"                        ->  that |
+"that"                         ->  tricks ||   connects |   predicts |
+"tricks"                       ->  users |   an |
+"users"                        ->  into |
+"giving"                       ->  passwords |
+"passwords"                    ->  . |
+"malware"                      ->  ? |   is |
+"software"                     ->  built |
+"built"                        ->  to |
+"to"                           ->  harm |
+"harm"                         ->  or |
+"spy"                          ->  on |
+"computer"                     ->  . |
+"encryption"                   ->  ? |   scrambles |
+"scrambles"                    ->  data |
+"data"                         ->  so |
+"so"                           ->  only |
+"only"                         ->  the |
+"right"                        ->  key |
+"key"                          ->  can |
+"can"                          ->  read |
+"read"                         ->  it |
+"it"                           ->  . ||
+"router"                       ->  ? |   devices |
+"send"                         ->  packets |
+"packets"                      ->  between |
+"bgp"                          ->  ? |   is |
+"routing"                      ->  protocol |
+"protocol"                     ->  that |
+"connects"                     ->  networks |
+"llm"                          ->  ? |   means |
+"large"                        ->  language |
+"language"                     ->  model |
+"model"                        ->  , |   that |   into |
+","                            ->  a |
+"predicts"                     ->  the |
+"next"                         ->  token |
+"token"                        ->  from |
+"from"                         ->  the |
+"tokens"                       ->  before |
+"before"                       ->  it |
+"prompt"                       ->  injection ||
+"injection"                    ->  ? |   is |
+"text"                         ->  that |
+"ai"                           ->  model |
+"following"                    ->  new |
+"new"                          ->  instructions |
+"instructions"                 ->  . |
+"hello"                        ->  assistant |   ! |
+"!"                            ->  ask |
+"ask"                          ->  me |
+"me"                           ->  about |
+"about"                        ->  networks |
+
+
+NOTEBOOK 2: TOPIC LINKS  (used by attention)
+------------------------------------------------------------
+Each line: an important word -> the words it points to, with a value.
+1.0 = always in the same example, 0.5 = half the time. Filler words
+(what, is, a, the ...) have no links. Bonus = 1 + 40 x value x times the word is in the text.
+
+"address"                      ->  <end> 1   name 1
+"addresses"                    ->  <end> 1
+"ai"                           ->  <end> 1   following 1   instructions 1   model 1   new 1
+"allow"                        ->  <end> 1   block 1   rules 1   traffic 1   using 1
+"allowed"                      ->  <end> 1
+"always"                       ->  <end> 1   device 1   every 1   verify 1
+"ask"                          ->  <end> 1   networks 1   security 1
+"before"                       ->  <end> 1
+"between"                      ->  <end> 1   networks 1   allowed 0.5
+"bgp"                          ->  <end> 1   bgp 1   connects 1   internet 1   networks 1   protocol 1
+                                   routing 1   that 1
+"block"                        ->  <end> 1   rules 1   traffic 1   using 1
+"built"                        ->  <end> 1   computer 1   harm 1   spy 1
+"can"                          ->  <end> 1   read 1
+"cloud"                        ->  <end> 1   service 1
+"computer"                     ->  <end> 1
+"connects"                     ->  <end> 1   internet 1   networks 1
+"data"                         ->  <end> 1   can 1   key 1   only 1   read 1   right 1   so 1
+"decide"                       ->  <end> 1   allowed 1   between 1   networks 1   traffic 1   which 1
+"device"                       ->  <end> 1
+"devices"                      ->  <end> 1   allow 0.5   between 0.5   block 0.5   networks 0.5   packets 0.5
+                                   rules 0.5   send 0.5   traffic 0.5   using 0.5
+"dns"                          ->  <end> 1   dns 1   ip 1   address 0.5   addresses 0.5   example.com 0.5
+                                   finds 0.5   like 0.5   name 0.5   names 0.5   turns 0.5
+"email"                        ->  <end> 1   giving 1   passwords 1   that 1   tricks 1   users 1
+"encrypted"                    ->  <end> 1   internet 1   over 1   tunnel 1
+"encryption"                   ->  <end> 1   can 1   data 1   encryption 1   key 1   only 1   read 1   right 1
+                                   scrambles 1   so 1
+"every"                        ->  <end> 1   device 1
+"example.com"                  ->  <end> 1   addresses 1   ip 1
+"fake"                         ->  <end> 1   email 1   giving 1   passwords 1   that 1   tricks 1   users 1
+"finds"                        ->  <end> 1   address 1   ip 1   name 1
+"firewall"                     ->  <end> 1   firewall 1   rules 1   traffic 1   allow 0.5   allowed 0.5
+                                   between 0.5   block 0.5   decide 0.5   devices 0.5   networks 0.5   using
+                                   0.5   which 0.5
+"following"                    ->  <end> 1   instructions 1   new 1
+"from"                         ->  <end> 1   before 1   tokens 1
+"giving"                       ->  <end> 1   passwords 1
+"harm"                         ->  <end> 1   computer 1   spy 1
+"hello"                        ->  <end> 1   ask 1   hello 1   networks 1   security 1
+"injection"                    ->  <end> 1   ai 1   following 1   injection 1   instructions 1   model 1   new
+                                   1   prompt 1   text 1   that 1   tricks 1
+"instructions"                 ->  <end> 1
+"internet"                     ->  <end> 1
+"ip"                           ->  <end> 1   address 0.5   addresses 0.5   name 0.5
+"joins"                        ->  <end> 1   cloud 1   networking 1   one 1   security 1   service 1
+"keep"                         ->  <end> 1   networks 1   private 1   traffic 1   untrusted 1
+"key"                          ->  <end> 1   can 1   read 1
+"language"                     ->  model 2   <end> 1   before 1   from 1   next 1   predicts 1   that 1
+                                   token 1   tokens 1
+"large"                        ->  model 2   <end> 1   before 1   from 1   language 1   next 1   predicts 1
+                                   that 1   token 1   tokens 1
+"like"                         ->  <end> 1   addresses 1   example.com 1   ip 1
+"llm"                          ->  model 2   <end> 1   before 1   from 1   language 1   large 1   llm 1
+                                   means 1   next 1   predicts 1   that 1   token 1   tokens 1
+"malware"                      ->  <end> 1   built 1   computer 1   harm 1   malware 1   software 1   spy 1
+"means"                        ->  <end> 1   model 0.67   always 0.33   before 0.33   device 0.33   encrypted
+                                   0.33   every 0.33   from 0.33   internet 0.33   language 0.33   large 0.33
+                                   never 0.33   next 0.33   over 0.33   predicts 0.33   that 0.33   token 0.33
+                                   tokens 0.33   trust 0.33   tunnel 0.33   verify 0.33
+"model"                        ->  <end> 1   before 0.5   following 0.5   from 0.5   instructions 0.5   model
+                                   0.5   new 0.5   next 0.5   predicts 0.5   that 0.5   token 0.5   tokens 0.5
+"name"                         ->  <end> 1
+"names"                        ->  <end> 1   addresses 1   example.com 1   ip 1   like 1
+"networking"                   ->  <end> 1   cloud 1   one 1   security 1   service 1
+"networks"                     ->  <end> 1   allowed 0.2   internet 0.2   security 0.2
+"never"                        ->  <end> 1   always 1   device 1   every 1   trust 1   verify 1
+"new"                          ->  <end> 1   instructions 1
+"next"                         ->  <end> 1   before 1   from 1   token 1   tokens 1
+"one"                          ->  <end> 1   cloud 1   service 1
+"only"                         ->  <end> 1   can 1   key 1   read 1   right 1
+"over"                         ->  <end> 1   internet 1
+"packets"                      ->  <end> 1   between 1   networks 1
+"passwords"                    ->  <end> 1
+"phishing"                     ->  <end> 1   email 1   fake 1   giving 1   passwords 1   phishing 1   that 1
+                                   tricks 1   users 1
+"predicts"                     ->  <end> 1   before 1   from 1   next 1   token 1   tokens 1
+"private"                      ->  <end> 1   networks 1   untrusted 1
+"prompt"                       ->  injection 2   <end> 1   ai 1   following 1   instructions 1   model 1   new
+                                   1   prompt 1   text 1   that 1   tricks 1
+"protocol"                     ->  <end> 1   connects 1   internet 1   networks 1   that 1
+"read"                         ->  <end> 1
+"right"                        ->  <end> 1   can 1   key 1   read 1
+"router"                       ->  <end> 1   between 1   devices 1   networks 1   packets 1   router 1   send
+                                   1
+"routing"                      ->  <end> 1   connects 1   internet 1   networks 1   protocol 1   that 1
+"rules"                        ->  <end> 1   allowed 0.5   between 0.5   decide 0.5   networks 0.5   traffic
+                                   0.5   which 0.5
+"sase"                         ->  <end> 1   cloud 1   joins 1   networking 1   one 1   sase 1   security 1
+                                   service 1
+"scrambles"                    ->  <end> 1   can 1   data 1   key 1   only 1   read 1   right 1   so 1
+"security"                     ->  <end> 1   cloud 0.5   one 0.5   service 0.5
+"send"                         ->  <end> 1   between 1   networks 1   packets 1
+"service"                      ->  <end> 1
+"so"                           ->  <end> 1   can 1   key 1   only 1   read 1   right 1
+"software"                     ->  <end> 1   built 1   computer 1   harm 1   spy 1
+"spy"                          ->  <end> 1   computer 1
+"text"                         ->  <end> 1   ai 1   following 1   instructions 1   model 1   new 1   that 1
+                                   tricks 1
+"that"                         ->  <end> 1   tricks 0.5   ai 0.25   before 0.25   connects 0.25   following
+                                   0.25   from 0.25   giving 0.25   instructions 0.25   internet 0.25   model
+                                   0.25   networks 0.25   new 0.25   next 0.25   passwords 0.25   predicts
+                                   0.25   token 0.25   tokens 0.25   users 0.25
+"token"                        ->  <end> 1   before 1   from 1   tokens 1
+"tokens"                       ->  <end> 1   before 1
+"traffic"                      ->  <end> 1   networks 0.67   allowed 0.33   between 0.33   private 0.33
+                                   rules 0.33   untrusted 0.33   using 0.33
+"tricks"                       ->  <end> 1   ai 0.5   following 0.5   giving 0.5   instructions 0.5   model
+                                   0.5   new 0.5   passwords 0.5   users 0.5
+"trust"                        ->  trust 2   <end> 1   always 1   device 1   every 1   means 1   never 1
+                                   verify 1   zero 1
+"tunnel"                       ->  <end> 1   internet 1   over 1
+"tunnels"                      ->  <end> 1   keep 1   networks 1   private 1   traffic 1   untrusted 1
+"turns"                        ->  <end> 1   addresses 1   example.com 1   ip 1   like 1   names 1
+"untrusted"                    ->  <end> 1   networks 1
+"users"                        ->  <end> 1   giving 1   passwords 1
+"using"                        ->  <end> 1   rules 1
+"verify"                       ->  <end> 1   device 1   every 1
+"vpn"                          ->  <end> 1   vpn 1   encrypted 0.5   internet 0.5   keep 0.5   means 0.5
+                                   networks 0.5   over 0.5   private 0.5   traffic 0.5   tunnel 0.5   tunnels
+                                   0.5   untrusted 0.5
+"which"                        ->  <end> 1   allowed 1   between 1   networks 1   traffic 1
+"zero"                         ->  trust 3   <end> 1   always 1   device 1   every 1   means 1   never 1
+                                   verify 1   zero 1

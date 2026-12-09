@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Connections</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="labkit.css">
+<style>
+.systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.sys { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg); }
+.sys b { display: block; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--mute); opacity: .5; }
+.dot.on { background: var(--good); opacity: 1; } .dot.err { background: var(--bad); opacity: 1; }
+td code { font-size: .85rem; }
+.int { color: var(--mute); }
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; margin: 8px 0; }
+.pick label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: .92rem; }
+.pick input { margin-top: .3em; }
+pre.cmd { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font: .85rem/1.5 var(--mono); margin: 6px 0 0; white-space: pre; }
+.fields { display: flex; flex-wrap: wrap; gap: 12px; }
+.fields label { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+.fields input { font: 500 .95rem var(--mono); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 15em; }
+.warnline { color: var(--warn); font-weight: 600; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">🔌 Connections and ports</div>
+    <h1>Where every part of the lab runs</h1>
+    <p class="lede">Each lab is its own container. <b>Ports with a link</b> are for your browser. <b>Grey ports</b> are only for programs (the portal or other labs). By default everything runs on one system; the bottom of this page shows how to move a lab, like the model, to another one. <span id="line" class="status">Asking the portal…</span></p>
+  </header>
+
+  <section class="panel">
+    <h2>The systems</h2>
+    <p class="lede">One <code>lab-control</code> per system does the Start / Stop buttons there. The portal talks to all of them.</p>
+    <div class="systems" id="systems" style="margin-top:10px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Stop everything</h2>
+    <p class="lede">Stops every lab container on every system, to give the VM its memory back. The portal (these pages), lab-control and the SSH terminal stay on.
+      The same as <code>./lab stop all</code> on the VM.</p>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn danger" id="stopAll">Stop all labs</button> <span class="status" id="stopLine"></span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Every container and port</h2>
+    <div style="overflow-x:auto"><table id="comps"></table></div>
+    <div class="short"><b>Why so few ports are open:</b> the containers on one system talk over Docker's own network, which nothing outside can reach. Only pages, terminals and admin pages are published. Lab B's <code>11434</code> (Ollama's API, no password) stays closed: that's Lab B step 6.</div>
+  </section>
+
+  <section class="panel">
+    <h2>What each container is made from</h2>
+    <p class="lede" id="imgSum">22 containers. <b>15 are built here</b> from 10 images written for this lab (6 lab services share one Python image, <code>lab-py</code>); <b>7 use ready-made public images</b>, pinned to a version. Built images are made by <code>docker compose build</code> from the folder named in <code>compose.yaml</code>; ready-made ones are pulled.</p>
+    <div style="overflow-x:auto"><table id="imgs"></table></div>
+    <div class="short"><b>Always on:</b> <code>tiny-llm</code>, <code>lab-control</code> and <code>lab-ssh</code>. The rest start when you press <b>Start</b> on a lab. Two more containers run on the VM but are <b>not part of this lab</b>: <code>ps-api-explorer</code> (:8080) and <code>ai-security-jupyter</code> (:8888).</div>
+  </section>
+
+  <section class="panel">
+    <h2>Move a lab to another system</h2>
+    <p class="idea">For example the model (Lab B) on a bigger PC, so answers come faster and this VM has more free memory. Pick what moves and type the IP addresses: the page writes the settings and commands for both systems.</p>
+    <div class="fields">
+      <label>This system's IP (the portal)<input id="ip1" spellcheck="false"></label>
+      <label>The other system's IP<input id="ip2" value="192.168.1.50" spellcheck="false"></label>
+    </div>
+    <h3>What runs on the other system?</h3>
+    <div class="pick" id="pick"></div>
+    <div id="plan"></div>
+    <div class="sec"><b>Security:</b> on the other system these ports have <b>no password</b> (except lab-control, which needs the token). Allow only the portal's IP to reach them (the <code>ufw</code> lines), and keep both systems on your own network.</div>
+  </section>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, get } = kit;
+const GB = (b) => (b / 1073741824).toFixed(1) + " GB";
+// What can move, which compose services that is, its ports on the other system, and the portal's setting for it.
+const MOVE = [
+  { id: "ollama", label: "Lab B · the model (lab-ollama)", svc: ["lab-ollama"], ports: [11434, 7683], set: (ip) => [["LAB_OLLAMA_URL", `http://${ip}:11434`]], needsModel: false, heavy: "1-6 GB of memory" },
+  { id: "art", label: "Lab A2 step 6 · ART (lab-art)", svc: ["lab-art"], ports: [8002], set: (ip) => [["LAB_ART", `http://${ip}:8002`]] },
+  { id: "gateway", label: "Lab B2 · gateway + database", svc: ["lab-gateway-db", "lab-gateway"], ports: [4000], set: (ip) => [["LAB_GATEWAY", `http://${ip}:4000`]], needsModel: true, phoenix: true },
+  { id: "rag", label: "Lab C · RAG (lab-rag)", svc: ["lab-rag"], ports: [8010], set: (ip) => [["LAB_RAG_URL", `http://${ip}:8010`]], needsModel: true },
+  { id: "agent", label: "Lab D · our agent (lab-agent)", svc: ["lab-agent"], ports: [8012], set: (ip) => [["LAB_AGENT_URL", `http://${ip}:8012`]], needsModel: true },
+  { id: "goose", label: "Lab D step 5 · Goose (lab-goose)", svc: ["lab-goose"], ports: [7685, 9999], set: (ip) => [["LAB_GOOSE_URL", `http://${ip}:9999`]], needsModel: true },
+  { id: "guard", label: "Lab E · guardrails (lab-guard)", svc: ["lab-guard"], ports: [8011], set: (ip) => [["LAB_GUARD_URL", `http://${ip}:8011`]], needsModel: true },
+  { id: "soc", label: "Lab H · SOC (lab-soc)", svc: ["lab-soc"], ports: [8014], set: (ip) => [["LAB_SOC_URL", `http://${ip}:8014`]], needsModel: true },
+  { id: "phish", label: "Lab I · phishing (lab-phish)", svc: ["lab-phish"], ports: [8015], set: (ip) => [["LAB_PHISH_URL", `http://${ip}:8015`]], needsModel: true },
+  { id: "webui", label: "Tools · Open WebUI (lab-webui)", svc: ["lab-webui"], ports: [3000], set: (ip) => [["LAB_WEBUI_HOST", ip]], needsModel: true },
+  { id: "phoenix", label: "Tools · Phoenix (lab-phoenix)", svc: ["lab-phoenix"], ports: [6006], set: (ip) => [["LAB_PHOENIX_URL", `http://${ip}:6006`]] },
+];
+const BROWSER_PORTS = [7683, 7685, 3000, 6006, 4000];   // opened by your browser, not only by the portal
+let C = null;
+
+function draw(c) {
+  C = c;
+  $("#line").textContent = "Updated " + new Date().toLocaleTimeString() + ".";
+  $("#systems").innerHTML = (c.systems || []).map((s) => `<div class="sys"><b><span class="dot ${s.ok ? "on" : "err"}"></span>${esc(s.name)}</b>
+    <span class="lede">lab-control: <code>${esc(s.control)}</code><br>${s.ok ? (s.vm ? "free memory: " + GB(s.vm.available) + " of " + GB(s.vm.total) : "") : "can't reach it: " + esc(s.error || "")}</span></div>`).join("");
+  const by = {}; c.components.forEach((x) => { by[x.id] = x; });
+  $("#comps").innerHTML = "<thead><tr><th>Container · lab</th><th>Runs on</th><th>Status</th><th>Ports you open</th><th>Ports only programs use</th><th>Uses</th><th>Setting in .env</th></tr></thead><tbody>" +
+    c.components.map((x) => {
+      const st = x.always ? (x.reachable === false ? "can't reach" : "always on") : x.running === null ? "not created on any system" :
+        !x.running ? "stopped" : x.reachable === false ? "running, but the portal can't reach it" : "running";
+      const cls = st.startsWith("running") && x.reachable !== false || st === "always on" ? "on" : st.includes("reach") || st.startsWith("not") ? "err" : "";
+      const open = x.ports.filter((p) => p.use === "browser").map((p) => `<a href="${labURL(p.port, p.path)}" target="_blank" rel="noopener">${esc(labHost(p.port))}:${p.port}${p.path && p.path !== "/" ? esc(p.path) : ""}</a> ${esc(p.what)}`).join("<br>") || '<span class="int">none</span>';
+      const inner = x.ports.filter((p) => p.use !== "browser").map((p) => `<span class="int">:${p.port} ${esc(p.what)} · ${p.use === "portal" ? "the portal" : "the labs"}</span>`).join("<br>") || '<span class="int">none</span>';
+      return `<tr><td><code>${esc(x.container)}</code><br><span class="int">${esc(x.lab ? (/^[A-I]2?(, [A-I]2?)*$/.test(x.lab) ? "Lab " + x.lab : "Tools") : "")}</span><br><span class="lede" style="font-size:.85rem">${esc(x.what)}</span></td>
+        <td>${esc(x.host || x.system || "this system")}</td><td><span class="dot ${cls}"></span>${esc(st)}</td><td>${open}</td><td>${inner}</td>
+        <td>${(x.needs || []).map((n) => "<code>" + esc((by[n] || {}).container || n) + "</code>").join("<br>") || '<span class="int">-</span>'}</td>
+        <td>${x.env ? "<code>" + esc(x.env) + "</code>" + (x.url ? '<br><span class="int">' + esc(x.url) + "</span>" : "") : '<span class="int">-</span>'}</td></tr>`;
+    }).join("") + "</tbody>";
+}
+function refresh() { get("/labs/connections").then(draw).catch((e) => { $("#line").textContent = "The portal didn't answer: " + e; }); }
+
+// ---------- the plan for moving labs ----------
+let TOKEN = "";
+function token() {
+  if (!TOKEN) { const a = new Uint8Array(24); crypto.getRandomValues(a); TOKEN = Array.from(a, (b) => b.toString(16).padStart(2, "0")).join(""); }
+  return TOKEN;
+}
+$("#ip1").value = location.hostname;
+$("#pick").innerHTML = MOVE.map((m) => `<label><input type="checkbox" data-move="${m.id}" ${m.id === "ollama" ? "checked" : ""}><span>${esc(m.label)}${m.heavy ? '<br><span class="int">' + esc(m.heavy) + "</span>" : ""}</span></label>`).join("");
+function plan() {
+  const ip1 = $("#ip1").value.trim() || location.hostname, ip2 = $("#ip2").value.trim() || "<other IP>";
+  const moving = MOVE.filter((m) => $(`[data-move="${m.id}"]`).checked);
+  if (!moving.length) { $("#plan").innerHTML = '<p class="lede">Tick at least one box.</p>'; return; }
+  const ids = moving.map((m) => m.id), modelMoves = ids.includes("ollama");
+  const needModelHere = !modelMoves && moving.some((m) => m.needsModel);          // labs on system 2 that ask system 1's model
+  const portalEnv = [["LAB_CONTROL", `http://lab-control:8001,http://${ip2}:8001`], ["LAB_CONTROL_TOKEN", token()]];
+  moving.forEach((m) => portalEnv.push(...m.set(ip2)));
+  const otherEnv = [["CONTROL_TOKEN", token()], ["DOCKER_GID", "<the number from: getent group docker | cut -d: -f3>"]];
+  if (needModelHere) otherEnv.push(["LAB_OLLAMA_URL", `http://${ip1}:11434`]);
+  else if (modelMoves) otherEnv.push(["LAB_OLLAMA_URL", "http://lab-ollama:11434"]);
+  if (ids.includes("gateway") && !ids.includes("phoenix")) otherEnv.push(["LAB_PHOENIX_URL", `http://${ip1}:6006`]);
+  const svcs = moving.flatMap((m) => m.svc);
+  const ports = moving.flatMap((m) => m.ports).concat([8001]);
+  const line = (kv) => kv.map(([k, v]) => `${k}=${v}`).join("\n");
+  // On system 1: containers that use the model must be re-created to get the new address.
+  const usersHere = MOVE.filter((m) => m.needsModel && !ids.includes(m.id)).flatMap((m) => m.svc).filter((s) => s !== "lab-gateway-db");
+  let h = `<h3>1 · On the other system (${esc(ip2)})</h3>
+  <p>Copy the lab folder there (it holds <code>.env</code> with the lab passwords: keep it <code>chmod 600</code>), and Docker must be installed:</p>
+  <pre class="cmd">ssh ${esc(ip2)} mkdir -p ai-security-labs
+scp -r ~/ai-security-labs/lab ${esc(ip2)}:ai-security-labs/</pre>
+  <p>On ${esc(ip2)}, add these lines to <code>~/ai-security-labs/lab/.env</code>:</p><pre class="cmd">${esc(line(otherEnv))}</pre>
+  <p>Then start them once (the Start buttons do it later), and stop them:</p>
+  <pre class="cmd">cd ~/ai-security-labs/lab
+docker compose -f compose.yaml -f compose.split.yaml up -d --build lab-control ${esc(svcs.join(" "))}
+./lab stop all</pre>`;
+  if (modelMoves) h += `<p>The new <code>lab-ollama</code> starts with no models (4.8 GB in all). Copy them from this system over your network (run this <b>here</b>, on ${esc(ip1)}):</p>
+  <pre class="cmd">docker run --rm --log-driver none -v tiny-llm_ollama-models:/m --entrypoint tar lab-ollama:dev c -C /m . \\
+  | ssh ${esc(ip2)} docker run --rm -i --log-driver none -v tiny-llm_ollama-models:/m --entrypoint tar lab-ollama:dev x -C /m</pre>
+  <p class="lede">Or download them again on ${esc(ip2)}: <code>./lab start B</code>, then <code>for m in llama3.2:1b llama3.2:3b nomic-embed-text llama-guard3:1b; do docker exec lab-ollama ollama pull $m; done</code></p>`;
+  h += `<p>Allow only the portal to reach the published ports:</p><pre class="cmd">${esc(ports.filter((p) => !BROWSER_PORTS.includes(p)).map((p) => `sudo ufw allow from ${ip1} to any port ${p} proto tcp`).join("\n"))}
+${esc(ports.filter((p) => BROWSER_PORTS.includes(p)).map((p) => `sudo ufw allow ${p}/tcp      # your browser opens this one`).join("\n"))}</pre>`;
+  h += `<h3>2 · On this system (${esc(ip1)}, the portal)</h3>
+  <p>Add these lines to <code>~/ai-security-labs/lab/.env</code>:</p><pre class="cmd">${esc(line(portalEnv))}</pre>
+  <p>Remove the moved containers here (their data volumes stay, in case you move back), then re-create the portal${modelMoves && usersHere.length ? " and the labs that use the model" : ""} so they read the new addresses:</p>
+  <pre class="cmd">cd ~/ai-security-labs/lab
+docker compose rm -s -f ${esc(svcs.join(" "))}
+docker compose up -d --no-deps tiny-llm${modelMoves && usersHere.length ? "\ndocker compose up -d --no-deps " + esc(usersHere.join(" ")) : ""}
+./lab stop all</pre>`;
+  if (needModelHere) h += `<p class="warnline">The labs you move use the model, which stays here. This system must then publish 11434 to ${esc(ip2)} only:</p>
+  <pre class="cmd">echo "CONTROL_TOKEN=${esc(token())}" >> .env
+docker compose -f compose.yaml -f compose.split.yaml up -d --no-deps lab-ollama
+sudo ufw allow from ${esc(ip2)} to any port 11434 proto tcp</pre>`;
+  h += `<h3>3 · Check</h3><p>Reload this page: the moved containers show <b>${esc(ip2)}</b>, and their links go there. Press <b>Start</b> on a moved lab's page. From this system: <code>curl http://${esc(ip2)}:${ports[0]}/</code> should answer.</p>
+  <p class="lede">To move back: remove the lines from this system's <code>.env</code>, run <code>docker compose up -d</code> here, then <code>./lab stop all</code>. the Connections page has the same steps.</p>`;
+  $("#plan").innerHTML = h;
+}
+$("#pick").addEventListener("change", plan);
+$("#ip1").addEventListener("input", plan);
+$("#ip2").addEventListener("input", plan);
+plan();
+$("#stopAll").addEventListener("click", () => {
+  const running = C ? C.components.filter((x) => x.running && !x.always).map((x) => x.container) : [];
+  if (!confirm("Stop every lab container" + (running.length ? " (" + running.join(", ") + ")" : "") + "? The portal stays on.")) return;
+  const b = $("#stopAll"); b.disabled = true; b.textContent = "Stopping…"; $("#stopLine").textContent = "";
+  fetch("/labs/stop?lab=all", { method: "POST", headers: { "X-Lab-Action": "1" } }).then((r) => r.json()).then((res) => {
+    const n = (res.containers || []).length;
+    $("#stopLine").textContent = res.ok ? (n ? "Stopped " + n + ": " + res.containers.map((c) => c.name).join(", ") + "." : "Nothing was running.") : "Some failed: " + (res.error || "");
+  }).catch((e) => { $("#stopLine").textContent = "Failed: " + e; })
+    .finally(() => { b.disabled = false; b.textContent = "Stop all labs"; refresh(); try { window.dispatchEvent(new CustomEvent("labrun", { detail: { lab: "all", action: "stop" } })); } catch (x) {} });
+});
+refresh(); setInterval(refresh, 15000);
+window.addEventListener("labconn", () => { if (C) draw(C); });   // labs.js now knows each port's system
+</script>
+<script>
+// The container list: how each one is made (built here or a ready-made image), with its live state from /labs/status.
+(function () {
+  var I = [
+    ["tiny-llm", "tiny-llm:dev", "built", "./ (Dockerfile)", "A, A2", "The portal: every page, the only door to the labs, Labs A and A2"],
+    ["lab-control", "lab-control:dev", "built", "./control", "all", "Starts and stops the lab containers (the only one with the Docker socket)"],
+    ["lab-ssh", "lab-ssh:dev", "built", "./ssh", "all", "The >_ SSH terminal in the browser (:7690)"],
+    ["lab-ollama", "lab-ollama:dev", "built", "./ollama", "B", "The model server: Llama 3.2, Llama Guard 3, nomic-embed-text"],
+    ["lab-rag", "lab-py:dev", "built", "./labs (shared)", "C", "RAG: the HR assistant"],
+    ["lab-guard", "lab-py:dev", "built", "./labs (shared)", "E", "Guardrails: the 5 checks"],
+    ["lab-agent", "lab-py:dev", "built", "./labs (shared)", "D", "The small agent and its tools"],
+    ["lab-soc", "lab-py:dev", "built", "./labs (shared)", "H", "AI SOC triage"],
+    ["lab-phish", "lab-py:dev", "built", "./labs (shared)", "I", "Attacks with AI"],
+    ["lab-redteam", "lab-py:dev", "built", "./labs (shared)", "E2", "The automated red-team battery"],
+    ["lab-goose", "lab-goose:dev", "built", "./goose", "D", "Goose, the real agent, and the fake attacker server"],
+    ["lab-mcp", "lab-mcp:dev", "built", "./mcp", "D2", "The MCP servers, scanner and gateway"],
+    ["lab-modelscan", "lab-modelscan:dev", "built", "./modelscan", "A3", "The model files and modelscan"],
+    ["lab-proxy", "lab-proxy:dev", "built", "./proxy", "G", "mitmproxy: TLS inspection, DLP, shadow AI"],
+    ["lab-art", "lab-art:dev", "built", "./art", "A2", "ART + scikit-learn (step 6)"],
+    ["lab-gateway", "ghcr.io/berriai/litellm:v1.109.1", "ready", "LiteLLM", "B2, B3", "The AI gateway: keys, limits, logs, guardrails"],
+    ["lab-litellm-sdk", "ghcr.io/berriai/litellm:v1.109.1", "ready", "LiteLLM", "B3", "SDK mode: LiteLLM inside an app"],
+    ["lab-litellm-chain", "nginx:1.27-alpine", "ready", "nginx", "B3", "Chained mode: a front gateway"],
+    ["lab-llmguard", "laiyer/llm-guard-api:0.3.16", "ready", "LLM Guard (Protect AI)", "B3", "Out-of-band scanner, like Aim's Outpost (:8035, step 5)"],
+    ["lab-gateway-db", "postgres:16-alpine", "ready", "PostgreSQL", "B2", "The gateway's keys, budgets and logs"],
+    ["lab-presidio-analyzer", "mcr.microsoft.com/presidio-analyzer:latest", "ready", "Microsoft Presidio", "B2, B3", "Finds personal data (names, cards, emails)"],
+    ["lab-webui", "ghcr.io/open-webui/open-webui:v0.13.3-slim", "ready", "Open WebUI", "Tools", "Chat app for the local models (:3000)"],
+    ["lab-phoenix", "arizephoenix/phoenix:21.1.0", "ready", "Arize Phoenix", "Tools", "Traces of every gateway request (:6006)"]
+  ];
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function draw(st) {
+    var on = {};
+    (st && st.labs || []).forEach(function (c) { on[c.name] = c.running; });
+    ["tiny-llm", "lab-control", "lab-ssh"].forEach(function (n) { if (!(n in on)) on[n] = true; });   // always on (the portal answers, so it runs)
+    var row = function (x, i) {
+      var r = on[x[0]], dot = '<span class="dot' + (r ? " on" : "") + '"></span>' + (r === undefined ? "?" : r ? "running" : "stopped");
+      return "<tr><td>" + (i + 1) + "</td><td><code>" + esc(x[0]) + "</code></td><td>" + (x[2] === "built" ? "<b>built here</b><br><span class=\"int\">from <code>" + esc(x[3]) + "</code></span>" : "ready-made<br><span class=\"int\">" + esc(x[3]) + "</span>") +
+        "</td><td><code>" + esc(x[1]) + "</code></td><td>" + esc(x[4]) + "</td><td>" + esc(x[5]) + "</td><td>" + dot + "</td></tr>";
+    };
+    document.getElementById("imgs").innerHTML = "<tr><th>#</th><th>Container</th><th>How it's made</th><th>Image</th><th>Lab</th><th>What it is</th><th>Now</th></tr>" + I.map(row).join("");
+  }
+  draw(null);
+  function poll() { fetch("/labs/status").then(function (r) { return r.json(); }).then(draw).catch(function () {}); }
+  poll(); setInterval(poll, 15000);
+})();
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

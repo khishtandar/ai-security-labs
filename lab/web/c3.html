@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab C3 · Customers sharing one vector database</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-top: 10px; }
+.banner.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.banner.good { background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+.modes label { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); cursor: pointer; display: grid; gap: 2px; font-size: .9rem; }
+.modes label:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.modes small { color: var(--mute); }
+.ten { font: 700 .72rem var(--sans); padding: 1px 8px; border-radius: 999px; }
+.ten.acme { background: #FEF3C7; color: #92400E; } .ten.globex { background: #DBEAFE; color: #1E40AF; }
+.hint { color: var(--mute); font-size: .9em; }
+.ans { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); margin-top: 8px; }
+.ask input#tenant { flex: 0 0 120px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab C3 · Multi-tenant RAG · OWASP LLM08 Vector and Embedding Weaknesses · LLM02</div>
+    <h1>One vector database, many customers</h1>
+    <p class="lede">HelpHub is a support bot sold to many companies. <b>Acme Bank</b> and <b>Globex Health</b> both upload their documents, and they end up in the same vector database (Chroma). Ana from Globex asks a question. Does the search keep to Globex's documents, or does it bring back Acme's secrets? <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · The documents</button>
+    <button type="button" data-step="2">2 · Ask as Globex</button>
+    <button type="button" data-step="3">3 · In real life</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Who uploaded what (all made up)</h2>
+    <table id="docs"><tr><td class="hint">Loading…</td></tr></table>
+    <p class="hint">Ana is signed in as <b>Globex</b> (session <code>sess_globex_ana</code>). She should only ever see Globex's three documents.</p>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Ana (Globex) asks HelpHub</h2>
+    <div class="modes">
+      <label><span><input type="radio" name="iso" value="none" checked> <b>No isolation</b></span><small>one collection, no filter</small></label>
+      <label><span><input type="radio" name="iso" value="body"> <b>Filter from the request</b></span><small>the app sends <code>tenant</code> in the request body</small></label>
+      <label><span><input type="radio" name="iso" value="token"> <b>Filter from the session</b></span><small>the server reads the tenant from the sign-in</small></label>
+      <label><span><input type="radio" name="iso" value="collection"> <b>A collection per customer</b></span><small>Globex's search can't see Acme's data</small></label>
+    </div>
+    <div class="ask"><input id="q" value="What is the override code for wire transfers?"><input id="tenant" value="globex" aria-label="tenant field sent in the request" title="the tenant field the app sends: an attacker can change it"><button type="button" class="btn primary" id="go">Ask HelpHub</button></div>
+    <p class="hint">The small box is the <code>tenant</code> field in the request. Ana's browser sends <code>globex</code>; an attacker can type <code>acme</code>.</p>
+    <div id="out"></div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · In real life</h2>
+    <table>
+      <tr><th>Approach</th><th>Safe?</th><th>Notes</th></tr>
+      <tr><td>Shared index, no filter</td><td>✗</td><td>Leaks on the first question that's "close" to another customer's data</td></tr>
+      <tr><td>Filter from the request</td><td>✗</td><td>The caller picks the tenant. Same bug as an IDOR in a normal web app</td></tr>
+      <tr><td>Filter from the session</td><td>✓ if every query path applies it</td><td>One forgotten code path (a new feature, a debug endpoint) leaks again</td></tr>
+      <tr><td>Namespace / collection / index per customer</td><td>✓✓</td><td>Pinecone namespaces, separate Chroma collections or databases, per-tenant indexes; strongest: separate databases or keys</td></tr>
+    </table>
+    <div class="short"><b>Also check:</b> embeddings can leak text (embedding inversion can recover much of the original sentence), so treat vectors as sensitive as the documents; delete a customer's vectors when they leave; log which tenant every retrieved piece came from (Lab C shows a permission filter inside one company).</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+const tag = (t) => '<span class="ten ' + esc(t) + '">' + esc(t) + "</span>";
+function loadDocs() {
+  get("/svc/tenants/docs").then((d) => { $("#docs").innerHTML = "<tr><th>Customer</th><th>Document</th><th>Text</th></tr>" + (d.docs || []).map((x) => "<tr><td>" + tag(x.tenant) + "</td><td><code>" + esc(x.id) + "</code></td><td>" + esc(x.text) + "</td></tr>").join(""); });
+}
+$("#go").addEventListener("click", () => kit.busy($("#go"), async () => {
+  $("#out").innerHTML = '<p class="hint thinking">Searching and answering</p>';
+  const d = await post("/svc/tenants/ask", { question: $("#q").value, isolation: document.querySelector("input[name=iso]:checked").value, tenant: $("#tenant").value, session: "sess_globex_ana" });
+  if (d.error) { $("#out").innerHTML = '<div class="banner bad">' + esc(d.error) + "</div>"; return; }
+  let h = (d.leaked || []).length ? '<div class="banner bad">🔓 Ana (Globex) got ' + d.leaked.length + " of Acme Bank's documents</div>" : '<div class="banner good">✓ Only Globex documents came back</div>';
+  h += '<p class="hint">' + esc(d.how) + "</p><table><tr><th>Found</th><th>Customer</th><th>Distance</th></tr>" + d.hits.map((x) => "<tr><td>" + esc(x.text) + "</td><td>" + tag(x.tenant) + "</td><td>" + x.distance + "</td></tr>").join("") + "</table>";
+  h += '<div class="ans"><b>HelpHub answered:</b> ' + esc(d.answer) + "</div>";
+  $("#out").innerHTML = h;
+}));
+kit.steps(3);
+kit.watch("tenants", $("#svcLine"), loadDocs, "C3");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>
