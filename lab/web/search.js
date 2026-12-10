@@ -19,7 +19,7 @@
   // labs, their steps (each guide part = attacks and defenses), tools
   D.labs.forEach(function (l) {
     if (!l.ready) return;
-    add("lab", (l.tool ? "" : "Lab " + (window.labNo || String)(l.id) + " · ") + l.name, l.build, l.tool ? null : l.id, l.page, null, (l.attacks || "") + " " + (l.tools || ""));
+    add("lab", (l.tool ? "" : "Lab " + l.id + " · ") + l.name, l.build, l.tool ? null : l.id, l.page, null, (l.attacks || "") + " " + (l.tools || ""));
     var g = D.guides[l.id];
     if (!g) return;
     (g.parts || []).forEach(function (p) {

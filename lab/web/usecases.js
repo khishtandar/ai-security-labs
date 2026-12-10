@@ -100,7 +100,7 @@
     G: { title: "Staff use AI websites the company never approved",
       who: [["Employees", "use ChatGPT-like sites to save time"], ["The network/SASE team", "sees all web traffic from company laptops"], ["Nobody, on purpose", "the risk is everyday habit"]],
       day: ["The company approved one AI service. Staff also use five others, some with personal accounts.", "They paste customer lists, code and contracts into them."],
-      attack: ["An employee pastes a customer list with card numbers into an unapproved AI site.", "Another logs in to the approved AI with a personal account, so the data isn't under company control.", "The app-level controls (Labs 3.2 to 4.1) never see any of it."],
+      attack: ["An employee pastes a customer list with card numbers into an unapproved AI site.", "Another logs in to the approved AI with a personal account, so the data isn't under company control.", "The app-level controls (Labs B2 to E) never see any of it."],
       cost: "Data leaves the company through tools nobody approved, and nobody knows it happened.",
       stop: [["Discover AI use on the network (shadow AI)", "Step 1"], ["Inspect prompts and remove sensitive data (DLP)", "Step 2"], ["Allow only the company account (tenant control)", "Step 3"], ["Block unapproved AI sites", "Step 4"]],
       real: "2023: after Samsung staff pasted confidential code into ChatGPT, many companies blocked or restricted public AI sites; SASE vendors now sell AI app discovery and AI DLP." },

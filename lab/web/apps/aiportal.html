@@ -23,7 +23,7 @@ var $ = function (s) { return document.querySelector(s); }, KEYS = [];
 function load(quiet) {
   var get = quiet ? fetch("/gw/keys").then(function (r) { return r.json(); }) : App.get("/gw/keys", "Read my key and its limits");
   return get.then(function (r) {
-    if (r.error) { $("#key").textContent = "Start Lab 3.2 (the gateway)."; return; }
+    if (r.error) { $("#key").textContent = "Start Lab B2 (the gateway)."; return; }
     if (!r.ready) { $("#key").textContent = "Creating keys…"; return App.post("/gw/setup", {}, "First visit: the gateway makes the demo keys").then(load); }
     KEYS = r.keys; var cur = $("#who").value;
     $("#who").innerHTML = KEYS.map(function (k) { return '<option value="' + App.esc(k.alias) + '">' + App.esc(k.who) + "</option>"; }).join("");
@@ -51,7 +51,7 @@ function ask(q) {
     else t.innerHTML = '<b style="color:var(--bad)">Refused by the gateway (' + r.status + ")</b><span class=\"src\">" + App.esc(r.error || "") + "</span>";
     App.why("<b>What happened:</b> the site sent your question with <b>" + App.esc(who) + "</b>'s key to the gateway (LiteLLM). The gateway checked the key, its rate limit and its budget, " +
       (r.status === 200 ? "then forwarded it to the model, counted the tokens, added the cost to that key and wrote it to the log." : "and <b>refused</b> it: " + App.esc(r.error || "") + ". The model never saw the request.") +
-      ($("#stolen").value.trim() && r.status === 200 ? "<br><b style=\"color:var(--bad)\">⚠ The stolen key worked.</b> A gateway can't tell who holds a key; the HR app now pays for you. The fix: block or rotate the key (Lab 3.2 step 5), and set a budget." : ""));
+      ($("#stolen").value.trim() && r.status === 200 ? "<br><b style=\"color:var(--bad)\">⚠ The stolen key worked.</b> A gateway can't tell who holds a key; the HR app now pays for you. The fix: block or rotate the key (Lab B2 step 5), and set a budget." : ""));
     load(true);
   });
 }

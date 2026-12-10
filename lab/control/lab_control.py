@@ -17,7 +17,7 @@ network), and it only does a fixed list of things, all described in compose.json
   POST /update/check          is there a newer version? (reads the signed version file; see below)
   POST /update/apply          install it        POST /update/rollback   go back to the previous version
   GET  /update/status         what the update is doing
-  POST /clear-gateway-log     empty LiteLLM's request log tables (Reset of Labs 3.2/3.3)
+  POST /clear-gateway-log     empty LiteLLM's request log tables (Reset of Labs B2/B3)
 
 Images come only from compose.json, pinned by digest (name@sha256:...), so a changed image on Docker Hub is refused.
 Updates: the version file (versions.json) must carry a valid Ed25519 signature from the release key (its public half
@@ -648,7 +648,7 @@ CLEAR_LOG = ("for t in $(psql -U litellm -d litellm -Atc \"SELECT tablename FROM
 def clear_gateway_log():
     c = container("lab-gateway-db")
     if not c or not c["State"]["Running"]:
-        return 200, {"ok": False, "skipped": "lab-gateway-db is not running (start Lab 3.2)"}
+        return 200, {"ok": False, "skipped": "lab-gateway-db is not running (start Lab B2)"}
     st, ex = docker("POST", "/containers/%s/exec" % c["Id"], {"Cmd": ["sh", "-c", CLEAR_LOG], "AttachStdout": True, "AttachStderr": True})
     if st != 201:
         return 500, {"ok": False, "error": str(ex)[:300]}

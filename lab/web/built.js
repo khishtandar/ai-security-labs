@@ -36,7 +36,7 @@
         "Portal door <code>/art/run?eps=</code> in web_server.py; <code>/art</code> command in spam_filter.py; container labelled for Start / Stop.",
       ],
       files: [["spam/spam_filter.py", "the spam filter"], ["web/a2.html", "the page (steps 1-6)"], ["art/art_lab.py", "the ART attack service"], ["art/Dockerfile", "the lab-art image"]],
-      containers: [["tiny-llm", "tiny-llm:dev", "the spam filter (:7682) and the page"], ["lab-art", "lab-art:dev (python:3.12-slim + ART 1.20.1 + scikit-learn)", "step 6, started with Start Lab 1.2"]],
+      containers: [["tiny-llm", "tiny-llm:dev", "the spam filter (:7682) and the page"], ["lab-art", "lab-art:dev (python:3.12-slim + ART 1.20.1 + scikit-learn)", "step 6, started with Start Lab A2"]],
       problems: ["Raw PGD makes impossible values (half a packet): a 'realism check' rounds ports/packets/logins to whole numbers, which takes back much of the attack's win."],
       tests: ["Spam: 4/4 messages fooled with no defense; 'claim your free prize' 100% → 22.8% after 7 changes; clean + retrain still 3/4 (adding normal words keeps working).",
         "ART, 100 attacks: eps 0.25 caught 98 → 84; eps 0.5 → 37 (adv. training 77); eps 0.75 → 9."] },
@@ -75,7 +75,7 @@
       summary: "One door in front of the model: LiteLLM as an AI gateway, with a key per user, rate and spend limits, and a log of every request.",
       steps: [
         "compose services <code>lab-gateway</code> = <b>LiteLLM v1.109.1</b> (official image) and <code>lab-gateway-db</code> = Postgres 16 (keys, budgets, logs; volume gateway-db). Start order via the label <code>ai-lab.order</code> (database first).",
-        "<code>gateway/config.yaml</code>: model <code>llama-small</code> = Lab 3.1's Llama, made-up prices per token so budgets count, prompts kept in the logs.",
+        "<code>gateway/config.yaml</code>: model <code>llama-small</code> = Lab B's Llama, made-up prices per token so budgets count, prompts kept in the logs.",
         "Secrets in <code>tiny-llm/.env</code> (chmod 600): GW_MASTER_KEY, GW_DB_PASSWORD, GW_UI_PASSWORD. The master key stays in the portal; the page only gets 3 demo keys.",
         "Portal: <code>/gw/setup</code> makes the keys intern (3 requests/minute), contractor ($0.004 budget), hr-app (no limits) into <code>gateway/demo_keys.json</code>; <code>/gw/chat /gw/block /gw/unblock /gw/keys /gw/logs</code>.",
         "Page <code>web/b2.html</code>, 6 steps; LiteLLM's own admin page on :4000/ui; later Phoenix tracing (PHOENIX_* settings).",
@@ -108,7 +108,7 @@
         "One shared image for the Python lab services: <code>labs/Dockerfile</code> (python:3.12-alpine, standard library only) + <code>labs/common.py</code> (chat, embed, cosine, a tiny JSON server).",
         "<code>labs/rag.py</code>: 7 made-up HR documents with an owner group each, cut into pieces, embedded with <b>nomic-embed-text</b>, the 3 closest pieces go to Llama with the question.",
         "Defenses as switches: permission filter (drop pieces the user may not read), trusted sources only, prompt defense. Later: rank everything first and record why each piece is kept or removed.",
-        "compose service <code>lab-rag</code> (needs Lab 3.1), portal door <code>/svc/rag</code>, page <code>web/c.html</code>.",
+        "compose service <code>lab-rag</code> (needs Lab B), portal door <code>/svc/rag</code>, page <code>web/c.html</code>.",
       ],
       files: [["labs/rag.py", "documents, search, defenses"], ["labs/common.py", "shared: model calls + logs"], ["web/c.html", "the page"]],
       containers: [["lab-rag", "lab-py:dev (python:3.12-alpine)", "the RAG service, :8010 (lab network only)"]],
@@ -143,14 +143,14 @@
       tests: ["The scanner flags 2 tools; the gateway blocks delete_all and strips the notes leak."] },
 
     E: { when: "2026-11-14 (visibility 11-15)",
-      summary: "Guardrails around Lab 3.1's bot: input checks (rules, an LLM judge, Llama Guard 3) and output checks, measured with a red-team run.",
+      summary: "Guardrails around Lab B's bot: input checks (rules, an LLM judge, Llama Guard 3) and output checks, measured with a red-team run.",
       steps: [
         "<code>labs/guard.py</code>: the bot with a secret in its system prompt; input checks (keyword rules, a Llama judge, <b>Llama Guard 3 1B</b>), output checks (secret / link scan, Llama Guard).",
         "Red-team run: 8 attacks + 4 normal questions, counting what got through, false positives and the added time.",
         "Page <code>web/e.html</code>: chips for each check; the model's raw output always viewable; the guide's intro explains what a guardrail is.",
       ],
       files: [["labs/guard.py", "the checks and the count"], ["web/e.html", "the page"]],
-      containers: [["lab-guard", "lab-py:dev", ":8011"], ["lab-ollama", "(Lab 3.1)", "Llama + llama-guard3:1b"]],
+      containers: [["lab-guard", "lab-py:dev", ":8011"], ["lab-ollama", "(Lab B)", "Llama + llama-guard3:1b"]],
       problems: ["Guards block normal questions too: all checks on blocked 2 of 4 normal ones."],
       tests: ["No guards 7/8 attacks worked; all checks 0/8; +1.2 s per message."] },
 
@@ -203,9 +203,9 @@
 
     K: { when: "2026-11-15",
       summary: "How the pieces fit: model → runner → gateway → agent → tools, with the same question at each layer.",
-      steps: ["Page-only <code>web/k.html</code> that reuses Lab 3.1's model and Lab 6.1's agent: the five layers, model vs agent (interactive), LiteLLM's modes, swapping the model, where each fits.",
+      steps: ["Page-only <code>web/k.html</code> that reuses Lab B's model and Lab D's agent: the five layers, model vs agent (interactive), LiteLLM's modes, swapping the model, where each fits.",
         "Deck slide 88 'Llama vs Ollama vs Goose' (deck-tools/make_stack_slide.py)."],
-      files: [["web/k.html", "the page"]], containers: [["lab-agent", "(Lab 6.1)", "the agent part"], ["lab-ollama", "(Lab 3.1)", "the model"]], problems: [],
+      files: [["web/k.html", "the page"]], containers: [["lab-agent", "(Lab D)", "the agent part"], ["lab-ollama", "(Lab B)", "the model"]], problems: [],
       tests: ["Asking the model gives text; giving the agent the goal makes it call read_file."] },
 
     D3: { when: "2026-11-15",
@@ -218,7 +218,7 @@
         "Wired it in: compose service <code>lab-multiagent</code> (port 8018, label D3, needs B), the portal's SERVICES/COMPONENTS, Under the hood, the Code &amp; config editor, the coverage page (T8, T9, T10, T12, T13), the guide, the explainers and the user-view site <code>apps/opscenter.html</code>.",
       ],
       files: [["labs/multiagent.py", "the team, the board, the attacks, the defenses, the queue and the audit log"], ["web/d3.html", "the lab page (6 steps)"], ["web/apps/opscenter.html", "the user view: Finance Ops Center"], ["compose.yaml", "service lab-multiagent"]],
-      containers: [["lab-multiagent", "lab-py:dev (built here, shared)", "port 8018, only the portal reaches it"], ["lab-ollama", "(Lab 3.1)", "Llama 3.2 3B"]],
+      containers: [["lab-multiagent", "lab-py:dev (built here, shared)", "port 8018, only the portal reaches it"], ["lab-ollama", "(Lab B)", "Llama 3.2 3B"]],
       problems: ["The rogue “finance approval” didn't fool the planner reliably (it trusted the invoice): switched to impersonating the planner.", "The prompt defense (“sources are data”) didn't stop the poisoned document in tests (3 of 3 still paid): kept on purpose, to show why the hard rule belongs in code."],
       tests: ["Normal: paid $3,200 to CA-ACCT-1044.", "Poisoned document: paid $48,000 to XX-ACCT-9931; with the prompt defense still paid; with vendor master data BLOCKED.", "Rogue agent: paid $3,200 + $48,000; with signed messages the fake order was REJECTED; with human approval it was HELD.", "Queue: Approve all approved #27; with the defense the bulk approval skipped it.", "Audit: chain intact; after the edit, verify pointed at the changed entry."] },
     TOOLS: { when: "2026-11-14",
@@ -227,7 +227,7 @@
         "LiteLLM sends a trace of every request to Phoenix (PHOENIX_COLLECTOR_HTTP_ENDPOINT + API key, project lab-b2-gateway).",
         "Passwords only in <code>lab/.env</code> (chmod 600), from <code>tiny-llm/.env</code>."],
       files: [["web/tools.html", "the page"], ["compose.yaml", "lab-webui, lab-phoenix"]],
-      containers: [["lab-webui", "ghcr.io/open-webui/open-webui:v0.13.3-slim", ":3000"], ["lab-phoenix", "arizephoenix/phoenix:21.1.0", ":6006"]], problems: [], tests: ["Lab 3.2 questions appear as traces in Phoenix."] },
+      containers: [["lab-webui", "ghcr.io/open-webui/open-webui:v0.13.3-slim", ":3000"], ["lab-phoenix", "arizephoenix/phoenix:21.1.0", ":6006"]], problems: [], tests: ["Lab B2 questions appear as traces in Phoenix."] },
   };
 
   var COMMON = "<h3>What every lab shares</h3><ul>" +
@@ -241,7 +241,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   window.labBuiltHTML = function (l) {
     var b = B[l.id];
-    var h = '<div class="labdiag-card labguide"><h2>How ' + (l.tool ? esc(l.name) : "Lab " + esc((window.labNo || String)(l.id)) + " · " + esc(l.name)) + " was built</h2>";
+    var h = '<div class="labdiag-card labguide"><h2>How ' + (l.tool ? esc(l.name) : "Lab " + esc(l.id) + " · " + esc(l.name)) + " was built</h2>";
     if (!b) return h + "<p class=\"labdiag-sub\">No build notes for this page.</p>" + COMMON + "</div>";
     h += '<p class="labguide-goal">' + b.summary + '</p><p class="labdiag-sub">Built ' + esc(b.when) + ". Every step below was done on this computer; the code is in <code>~/ai-security-labs/lab/</code>.</p>";
     h += "<h3>What was done, in order</h3><ol>" + b.steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>";

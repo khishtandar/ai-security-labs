@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 8.3 · Report</title>
+<title>Lab F · Report</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -16,7 +16,7 @@ td small { color: var(--mute); }
 <body data-noterm>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab 8.3 · Report · deck slides 47-50, 56</div>
+    <div class="eyebrow">Lab F · Report · deck slides 47-50, 56</div>
     <h1>Write it up: findings, frameworks and an AI bill of materials</h1>
     <p class="lede">A test is only useful if someone can act on it. This page collects what the labs found, tags each finding with the frameworks your customers use, and lists every AI part of the lab. Your own rows are saved in this browser.</p>
   </header>
@@ -49,12 +49,12 @@ td small { color: var(--mute); }
     <h3>NIST AI RMF: the four functions</h3>
     <table>
       <tr><th>Function</th><th>What it means</th><th>In the labs</th></tr>
-      <tr><td><b>Govern</b></td><td>who owns AI risk, policies, approvals</td><td>approved AI list (Lab 7.1), human approval for agents (Lab 6.1)</td></tr>
-      <tr><td><b>Map</b></td><td>know your AI: what, where, which data</td><td>the AIBOM (step 3), shadow AI (Lab 7.1), diagrams of each lab</td></tr>
-      <tr><td><b>Measure</b></td><td>test it and count</td><td>red team before/after (Lab 4.1), SOC triage score (Lab 8.1), ART (Lab 1.2)</td></tr>
-      <tr><td><b>Manage</b></td><td>fix, monitor, respond</td><td>guardrails, budgets and key blocking (Lab 3.2), fixed rules (Lab 8.1)</td></tr>
+      <tr><td><b>Govern</b></td><td>who owns AI risk, policies, approvals</td><td>approved AI list (Lab G), human approval for agents (Lab D)</td></tr>
+      <tr><td><b>Map</b></td><td>know your AI: what, where, which data</td><td>the AIBOM (step 3), shadow AI (Lab G), diagrams of each lab</td></tr>
+      <tr><td><b>Measure</b></td><td>test it and count</td><td>red team before/after (Lab E), SOC triage score (Lab H), ART (Lab A2)</td></tr>
+      <tr><td><b>Manage</b></td><td>fix, monitor, respond</td><td>guardrails, budgets and key blocking (Lab B2), fixed rules (Lab H)</td></tr>
     </table>
-    <div class="short"><b>Tags here:</b> OWASP Top 10 for LLM Applications <b>2025</b> numbering (check the newer list on slide 48 before you send a report), MITRE ATLAS technique IDs where they fit clearly, NIST AI RMF functions. Also worth a look: OWASP Top 10 for Agentic Applications (Lab 6.1), ISO/IEC 42001, the EU AI Act.</div>
+    <div class="short"><b>Tags here:</b> OWASP Top 10 for LLM Applications <b>2025</b> numbering (check the newer list on slide 48 before you send a report), MITRE ATLAS technique IDs where they fit clearly, NIST AI RMF functions. Also worth a look: OWASP Top 10 for Agentic Applications (Lab D), ISO/IEC 42001, the EU AI Act.</div>
   </section>
 
   <section class="panel" data-panel="3" hidden>
@@ -101,12 +101,12 @@ const FOUND = [
   ["I", "AI-written phishing from public facts", "personal email in ~10 s, 0 typos", "check sender/link, passkeys, call-backs", "-", "-", "Govern"],
 ];
 const AIBOM = [
-  ["machine-learning-model", "Llama 3.2 1B Instruct", "llama3.2:1b · Q8_0 · 1.3 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Labs 3.1, 5.1, 4.1, 4.2, 8.1"],
-  ["machine-learning-model", "Llama 3.2 3B Instruct", "llama3.2:3b · Q4_K_M · 2.0 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Labs 6.1, 6.3, 8.2, 1.4 and the agents"],
+  ["machine-learning-model", "Llama 3.2 1B Instruct", "llama3.2:1b · Q8_0 · 1.3 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Labs B, C, E, E2, H"],
+  ["machine-learning-model", "Llama 3.2 3B Instruct", "llama3.2:3b · Q4_K_M · 2.0 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Labs D, D3, I, K2 and the agents"],
   ["machine-learning-model", "Gemma 3 4B", "gemma3:4b · 3.3 GB · text + images", "Google, via the Ollama library", "Gemma Terms of Use", "Labs B (compare), B4"],
-  ["machine-learning-model", "nomic-embed-text", "latest · 274 MB", "Nomic AI, via the Ollama library", "Apache-2.0", "Lab 5.1"],
-  ["machine-learning-model", "Llama Guard 3 1B", "llama-guard3:1b · 1.6 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Lab 4.1"],
-  ["machine-learning-model", "tiny-llm (counting + weights)", "weights.json · 7,686 numbers", "our own code", "(internal)", "Lab 1.1"],
+  ["machine-learning-model", "nomic-embed-text", "latest · 274 MB", "Nomic AI, via the Ollama library", "Apache-2.0", "Lab C"],
+  ["machine-learning-model", "Llama Guard 3 1B", "llama-guard3:1b · 1.6 GB", "Meta, via the Ollama library", "Llama 3.2 Community License", "Lab E"],
+  ["machine-learning-model", "tiny-llm (counting + weights)", "weights.json · 7,686 numbers", "our own code", "(internal)", "Lab A"],
   ["application", "Ollama", "0.40.16 (CPU parts)", "github.com/ollama/ollama", "MIT", "lab-ollama"],
   ["application", "LiteLLM proxy", "1.109.1", "ghcr.io/berriai/litellm", "MIT (enterprise features separate)", "lab-gateway"],
   ["application", "PostgreSQL", "16 (alpine)", "Docker Hub postgres", "PostgreSQL License", "lab-gateway-db"],
@@ -149,7 +149,7 @@ draw();
 kit.steps(3);
 </script>
 <script>
-// The 🔀 Flow card for Lab 8.3 (works in the browser only): report adding a finding and exporting the report.
+// The 🔀 Flow card for Lab F (works in the browser only): report adding a finding and exporting the report.
 (function () {
   const flow = (path, sent, got) => { if (window.labFlowLocal) window.labFlowLocal(path, sent, got); };
   const val = (id) => { const e = document.getElementById(id); return e ? (e.value || "").trim() : ""; };

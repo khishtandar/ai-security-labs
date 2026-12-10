@@ -25,7 +25,7 @@ $("#gen").onclick = function () {
   var b = this; b.disabled = true; b.textContent = "Waiting for mail… (the AI writes it: ~30 s)";
   App.post("/svc/phish/phish", { role: "an accounts payable specialist", lure: $("#lure").value }, "The attacker's AI writes an email to Jordan").then(function (r) {
     b.disabled = false; b.innerHTML = "<span data-lucide=\"mail-plus\"></span> Receive an email";
-    if (r.error) { $("#read").innerHTML = '<p class="mute">Start Lab 8.2 (' + App.esc(r.error) + ").</p>"; return; }
+    if (r.error) { $("#read").innerHTML = '<p class="mute">Start Lab I (' + App.esc(r.error) + ").</p>"; return; }
     var t = r.email || "", subj = (t.match(/^subject:\s*(.+)$/im) || [])[1] || "Action needed: " + $("#lure").value;
     mails.unshift({ subj: subj, body: t.replace(/^subject:.*$/im, "").trim(), flags: r.flags || [], typos: r.typos });
     $("#list").innerHTML = mails.map(function (m, i) { return '<p><a href="#" data-i="' + i + '"><b>' + App.esc(m.subj) + "</b></a><br><span class=\"mute\">accounts@examp1e-vendor.example</span></p>"; }).join("");

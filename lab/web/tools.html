@@ -27,7 +27,7 @@
   <div class="tools" id="tools"></div>
 
   <section class="panel" style="margin-top:18px"><h2>🧹 Start the traces and logs over</h2>
-    <p class="lede">Phoenix keeps a trace of every request through the AI gateway (Labs 3.2, 3.3), and the gateway keeps its own request log. They pile up across labs and days. This clears both. Your Phoenix login and password are not touched. Phoenix also deletes lab traces older than 7 days by itself, every night at 3 AM Toronto time.</p>
+    <p class="lede">Phoenix keeps a trace of every request through the AI gateway (Labs B2, B3), and the gateway keeps its own request log. They pile up across labs and days. This clears both. Your Phoenix login and password are not touched. Phoenix also deletes lab traces older than 7 days by itself, every night at 3 AM Toronto time.</p>
     <div class="row" style="margin-top:10px"><button type="button" class="btn" id="clearTraces">Clear Phoenix traces and the gateway log</button> <span class="status" id="clearLine"></span></div></section>
   <h2 style="margin-top:28px">For the tools with no login page</h2>
   <p class="lede">Ollama, Goose, the guardrails, RAG, the proxy, MCP and the other lab services have no web page of their own. You can still see and change them here:</p>
@@ -53,21 +53,21 @@ const at = (port, path) => (window.labURL ? labURL(port, path) : location.protoc
 const TOOLS = [
   { id: "webui", name: "Open WebUI", port: 3000, path: "", user: "admin@lab.local",
     what: "A ChatGPT-like page for the lab's local models (Llama 1B and 3B, Llama Guard). Chats, documents, users and roles.",
-    try: "Ask the same leak questions as Lab 3.1; upload a document and ask about it; as admin, look at Admin Panel → Users and Settings.",
-    note: "Starting it also starts Lab 3.1 (the model)." },
+    try: "Ask the same leak questions as Lab B; upload a document and ask about it; as admin, look at Admin Panel → Users and Settings.",
+    note: "Starting it also starts Lab B (the model)." },
   { id: "phoenix", name: "Phoenix (Arize)", port: 6006, path: "", user: "admin@localhost",
-    what: "Observability for AI apps (open source, OpenTelemetry). Every request through the LiteLLM gateway (Lab 3.2/B3) is saved as a trace: who asked, the exact prompt the model got, its reply, tokens, cost and time.",
+    what: "Observability for AI apps (open source, OpenTelemetry). Every request through the LiteLLM gateway (Lab B2/B3) is saved as a trace: who asked, the exact prompt the model got, its reply, tokens, cost and time.",
     uses: ["Security investigation: after a leak or an injection, find the exact prompt and reply (the evidence), when, and with which key.",
-      "Prove a guardrail worked: in Lab 3.3 the trace shows the MASKED prompt the model really received.",
+      "Prove a guardrail worked: in Lab B3 the trace shows the MASKED prompt the model really received.",
       "Find abuse: a key with too many requests or tokens (LLMjacking), jailbreak attempts, people pasting secrets.",
       "Quality and cost: slow answers, errors, token use per app; evaluations (is the answer grounded?) on saved traces.",
       "Agents: each step of an agent run (model call → tool call → result) as one tree, to see where it went wrong."],
-    try: "Start Phoenix and Lab 3.2, send a few questions on the Lab 3.2 page (and a masked one on Lab 3.3), then open Projects → lab-b2-gateway → a trace → its input and output.",
-    note: "Gets its data from LiteLLM (Lab 3.2). The first login asks you to change the starting password: the new one is what counts (kept in Phoenix's own volume, phoenix-data), so write it in lab/.env." },
+    try: "Start Phoenix and Lab B2, send a few questions on the Lab B2 page (and a masked one on Lab B3), then open Projects → lab-b2-gateway → a trace → its input and output.",
+    note: "Gets its data from LiteLLM (Lab B2). The first login asks you to change the starting password: the new one is what counts (kept in Phoenix's own volume, phoenix-data), so write it in lab/.env." },
   { id: "B2", name: "LiteLLM admin page", port: 4000, path: "/ui", user: "admin",
-    what: "The AI gateway from Lab 3.2: keys, budgets, rate limits, spend and logs, in its own admin page.",
+    what: "The AI gateway from Lab B2: keys, budgets, rate limits, spend and logs, in its own admin page.",
     try: "Find the intern, contractor and hr-app keys, their spend, and the request logs.",
-    note: "This is Lab 3.2: starting it also starts Lab 3.1 (the model)." },
+    note: "This is Lab B2: starting it also starts Lab B (the model)." },
 ];
 let STATUS = {};
 function draw() {

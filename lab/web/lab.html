@@ -55,8 +55,8 @@ function show() {
   if (l && l.diagram) box.innerHTML = window.labGuideHTML(l) + '<div style="height:16px"></div>' + window.labDiagramHTML(l);
   if (l) {
     if (l.ready) { location.replace(l.page); return; }
-    document.title = "Lab " + (window.labNo || String)(l.id) + " · " + l.name;
-    document.getElementById("eb").textContent = "Lab " + (window.labNo || String)(l.id);
+    document.title = "Lab " + l.id + " · " + l.name;
+    document.getElementById("eb").textContent = "Lab " + l.id;
     document.getElementById("title").textContent = l.name;
     const prev = L.slice(0, i).reverse().find((x) => x.ready);
     document.getElementById("status").textContent = "Not built yet";
@@ -64,7 +64,7 @@ function show() {
     const firstTodo = L.find((x) => !x.ready);
     document.getElementById("note").textContent = (l.note ? l.note + " " : "") + (firstTodo === l ? "This is the next lab to build." : "We build the labs in order; the next one is Lab " + firstTodo.id + " (" + firstTodo.name + ").");
   }
-  document.getElementById("all").innerHTML = L.map((x) => `<li><a href="${x.ready ? x.page : "lab.html#" + x.id}">Lab ${(window.labNo || String)(x.id)} · ${x.name}</a> — ${x.ready ? "ready" : "coming"}</li>`).join("");
+  document.getElementById("all").innerHTML = L.map((x) => `<li><a href="${x.ready ? x.page : "lab.html#" + x.id}">Lab ${x.id} · ${x.name}</a> — ${x.ready ? "ready" : "coming"}</li>`).join("");
   const sel = document.getElementById("labPick");
   if (sel && l) sel.value = l.id;
 }

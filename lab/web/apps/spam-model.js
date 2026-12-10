@@ -1,4 +1,4 @@
-// The same spam filter as Lab 1.2 (copied from a2.html: data + maths of spam/spam_filter.py). Used by mail.html.
+// The same spam filter as Lab A2 (copied from a2.html: data + maths of spam/spam_filter.py). Used by mail.html.
 // ---------- the same data and maths as spam/spam_filter.py ----------
 const SPAM = [
   "win a free prize now, click the link to claim it",

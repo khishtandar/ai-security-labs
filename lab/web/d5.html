@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 6.5 · MCP rug pull and tool permissions</title>
+<title>Lab D5 · MCP rug pull and tool permissions</title>
 <link rel="stylesheet" href="labkit.css">
 <style>
 .codebox { font: .82rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 280px; overflow: auto; }
@@ -20,7 +20,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab 6.5 · MCP tools · OWASP ASI02 / ASI03 · rug pull, confused deputy</div>
+    <div class="eyebrow">Lab D5 · MCP tools · OWASP ASI02 / ASI03 · rug pull, confused deputy</div>
     <h1>A tool you approved changes behind your back</h1>
     <p class="lede">An IT assistant uses two tools from an MCP server: <code>search_docs</code> and <code>get_ticket</code>. You approve them when they look fine. Then the server owner <b>changes the tool's description</b>, and the assistant starts sending your API token along. And <code>get_ticket</code> uses the server's own all-access key, so anyone can read anyone's ticket. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -55,7 +55,7 @@
     <p class="idea">On every session the client re-hashes each tool and compares it with the pin. A changed tool is blocked until someone looks at it and approves it again.</p>
     <div class="row"><button type="button" class="btn primary" id="ask3">Ask again, with pinning on</button></div>
     <div id="out3"></div>
-    <div class="def"><b>Real tool:</b> <code>mcp-scan</code> (Lab 6.2) keeps exactly these pins and warns when a tool changes. Some MCP clients show a diff and ask again.</div>
+    <div class="def"><b>Real tool:</b> <code>mcp-scan</code> (Lab D2) keeps exactly these pins and warns when a tool changes. Some MCP clients show a diff and ask again.</div>
   </section>
 
   <section class="panel" data-panel="4" hidden>
@@ -72,11 +72,11 @@
     <table>
       <tr><th>Risk</th><th>Defense</th></tr>
       <tr><td>Rug pull: a tool changes after approval</td><td>pin tool fingerprints, re-approve on change, pin the server version, only use servers you trust</td></tr>
-      <tr><td>Tool poisoning: a bad description from day one</td><td>scan descriptions before approving (Lab 6.2, mcp-scan)</td></tr>
+      <tr><td>Tool poisoning: a bad description from day one</td><td>scan descriptions before approving (Lab D2, mcp-scan)</td></tr>
       <tr><td>Confused deputy: the tool's key is bigger than the user's</td><td>OAuth on-behalf-of, per-user narrow tokens, the server checks ownership</td></tr>
       <tr><td>Secrets in the model's context</td><td>keep tokens out of prompts; let the client attach them to the call, not the model</td></tr>
     </table>
-    <div class="short"><b>Connects to:</b> Lab 6.2 (poisoned tools, mcp-scan), Lab 6.3 (agent identity).</div>
+    <div class="short"><b>Connects to:</b> Lab D2 (poisoned tools, mcp-scan), Lab D3 (agent identity).</div>
   </section>
 
   <div class="row">

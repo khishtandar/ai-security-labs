@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 1.4 · Model, harness, agent</title>
+<title>Lab K2 · Model, harness, agent</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -67,7 +67,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab 1.4 · Foundations · after the AI stack (K), before App or agent? (K3)</div>
+    <div class="eyebrow">Lab K2 · Foundations · after the AI stack (K), before App or agent? (K3)</div>
     <h1>Model, harness, agent. The model <i>decides</i>. The harness <i>does</i>. Together they are an agent that <i>acts</i>.</h1>
     <p class="lede">"The AI" can mean three different things: the <b>model</b> (the brain), the <b>harness</b> (the program that runs it and its tools) and the <b>agent</b> (the two running together toward a goal). They are made by different people and secured in different places. Here you learn to tell them apart, explain them in 30 seconds, and then run a real agent through a harness and switch its security rules on and off. <span class="status">15 minutes</span></p>
   </header>
@@ -90,7 +90,7 @@
         <p class="tx2"><b>Examples:</b> Llama 3.1 8B, Gemma 3, Claude Opus, GPT-5</p><p class="tx2"><b>Made by:</b> AI labs (Meta, Google, Anthropic, OpenAI)</p></div>
       <div class="tcard h"><div class="tk">THE HARNESS</div><div class="tq">the program around the brain</div>
         <p>Ordinary software that <b>runs the model in a loop</b>: builds the prompt, offers the tools, <b>runs</b> the tool the model asks for, gives back the result, keeps memory and the log, and <b>enforces the rules</b>.</p>
-        <p class="tx2"><b>Examples:</b> the Claude Code program, Goose, Codex CLI, the ChatGPT app, LangGraph/CrewAI runtimes, our <code>agent.py</code> (Lab 6.1)</p><p class="tx2"><b>Made by:</b> tool vendors, or your own developers</p></div>
+        <p class="tx2"><b>Examples:</b> the Claude Code program, Goose, Codex CLI, the ChatGPT app, LangGraph/CrewAI runtimes, our <code>agent.py</code> (Lab D)</p><p class="tx2"><b>Made by:</b> tool vendors, or your own developers</p></div>
       <div class="tcard a"><div class="tk">THE AGENT</div><div class="tq">model + harness + tools, given a goal</div>
         <p>What you get when the two <b>run together</b>: something that takes a goal and <b>acts</b> on its own, step by step. Not a separate file: a <b>running system</b>.</p>
         <p class="tx2"><b>Examples:</b> "Claude Code fixing a bug" = Claude (model) in Claude Code (harness) with file and shell tools</p><p class="tx2"><b>Owned by:</b> whoever runs it, with its permissions</p></div>
@@ -117,7 +117,7 @@
       <tr><th>Model</th><th>Harness</th><th>= Agent</th></tr>
       <tr><td>Claude</td><td>claude.ai chat</td><td>a chat assistant: answers, few tools</td></tr>
       <tr><td>Claude</td><td>Claude Code</td><td>a coding agent: reads, edits, runs commands on your machine</td></tr>
-      <tr><td>Llama 3.1 8B</td><td>Goose (Lab 6.1)</td><td>a coding agent on this computer, same harness idea, weaker brain</td></tr>
+      <tr><td>Llama 3.1 8B</td><td>Goose (Lab D)</td><td>a coding agent on this computer, same harness idea, weaker brain</td></tr>
       <tr><td>Llama 3.1 8B</td><td>this lab's harness (below)</td><td>a customer-service agent with 2 tools and 5 rules</td></tr>
     </table>
     <p class="hint">Same model, different harness: different powers and risks. Same harness, different model: same rules, different judgment. That's why "is this AI safe?" needs the question "which model, in which harness, with which tools?"</p>
@@ -127,10 +127,10 @@
         <dt>Is ChatGPT a model?</dt><dd>No. ChatGPT is a harness (the app) running GPT models. "GPT-5" is the model.</dd>
         <dt>Is Claude Code an agent or a harness?</dt><dd>The program you install is the <b>harness</b>. When it runs with Claude on your task, the whole thing is an <b>agent</b>. People say "agent" for both, which is fine in conversation, but security settings live in the harness.</dd>
         <dt>Is the agent "smart" or is the harness?</dt><dd>The model is smart. The harness is plain code: it isn't clever, it is <b>strict</b>. That's exactly why rules belong there.</dd>
-        <dt>Is MCP a harness?</dt><dd>No. MCP is a standard plug for adding tools to a harness (Lab 6.2). The harness decides whether to use them.</dd>
+        <dt>Is MCP a harness?</dt><dd>No. MCP is a standard plug for adding tools to a harness (Lab D2). The harness decides whether to use them.</dd>
         <dt>Is LangChain / CrewAI an agent?</dt><dd>They are libraries for <b>building a harness</b>. Your code plus the library is the harness; add a model and tools and you have an agent.</dd>
-        <dt>Is a chatbot with RAG an agent?</dt><dd>Usually not: your code fetches the documents and makes one model call (Lab 5.1). It's an app. It becomes an agent when the model chooses tools and loops.</dd>
-        <dt>Why not just tell the model "never send card numbers"?</dt><dd>That's a request to the brain, and brains can be talked out of it (Lab 3.1). A harness rule (mask the card, block outside email) can't be talked out of anything.</dd>
+        <dt>Is a chatbot with RAG an agent?</dt><dd>Usually not: your code fetches the documents and makes one model call (Lab C). It's an app. It becomes an agent when the model chooses tools and loops.</dd>
+        <dt>Why not just tell the model "never send card numbers"?</dt><dd>That's a request to the brain, and brains can be talked out of it (Lab B). A harness rule (mask the card, block outside email) can't be talked out of anything.</dd>
       </dl>
     </details>
 
@@ -170,10 +170,10 @@
       <tr><td>Adds to the model</td><td>nothing: text in, text out</td><td>logins, chat history, system prompts, document search (RAG), an admin panel</td><td>tools (shell, files, web), a loop, sessions, skills, approvals, a Control UI</td></tr>
       <tr><td>Can it act?</td><td>no</td><td>no (it answers)</td><td><b>yes</b>: it runs commands in its container</td></tr>
       <tr><td>Where its rules live</td><td>none</td><td>Admin Panel: users, groups, which models, system prompts</td><td><code>openclaw.json</code>: <code>tools.deny</code>, exec approvals, sandbox, gateway auth</td></tr>
-      <tr><td>In this lab</td><td>container <code>lab-ollama</code> (Lab 3.1)</td><td>container <code>lab-webui</code></td><td>container <code>lab-openclaw</code>, v2026.12.2, model llama3.2:3b</td></tr>
-      <tr><td>Open the UI</td><td><a id="lnOllama" target="_blank" rel="noopener">ollama run in the browser</a> (Lab 3.1's terminal)</td><td><a id="lnWebui" target="_blank" rel="noopener">Open WebUI</a> · login <code>admin@lab.local</code>, password in lab/.env</td><td><a id="lnClaw" target="_blank" rel="noopener">OpenClaw Control UI</a> · token in lab/.env</td></tr>
+      <tr><td>In this lab</td><td>container <code>lab-ollama</code> (Lab B)</td><td>container <code>lab-webui</code></td><td>container <code>lab-openclaw</code>, v2026.12.2, model llama3.2:3b</td></tr>
+      <tr><td>Open the UI</td><td><a id="lnOllama" target="_blank" rel="noopener">ollama run in the browser</a> (Lab B's terminal)</td><td><a id="lnWebui" target="_blank" rel="noopener">Open WebUI</a> · login <code>admin@lab.local</code>, password in lab/.env</td><td><a id="lnClaw" target="_blank" rel="noopener">OpenClaw Control UI</a> · token in lab/.env</td></tr>
     </table>
-    <p class="hint" id="clawState">Start Lab 1.4 (the bar at the top) to run all three: it also starts Lab 3.1 (the model) and Open WebUI. An OpenClaw answer takes about 4-5 minutes on the CPU: before every first answer the model reads OpenClaw's own ~9,000-token prompt (its instructions and tool list). Ask one question at a time.</p>
+    <p class="hint" id="clawState">Start Lab K2 (the bar at the top) to run all three: it also starts Lab B (the model) and Open WebUI. An OpenClaw answer takes about 4-5 minutes on the CPU: before every first answer the model reads OpenClaw's own ~9,000-token prompt (its instructions and tool list). Ask one question at a time.</p>
 
     <h3 style="margin-top:14px">Terminal: the same question three ways</h3>
     <p>Open the <a id="lnTerm" target="_blank" rel="noopener"><b>web terminal</b></a>: a shell inside the <code>lab-openclaw</code> container (lab network only, no files from this computer). Type <code>examples</code> to see these again.</p>
@@ -190,12 +190,12 @@ openclaw skills list            # extra know-how it loads into the prompt
 openclaw security audit         # OpenClaw checking its own setup
 cat ~/.openclaw/openclaw.json   # the whole config: model + rules</pre></div>
     <div class="cmd"><b>Change one rule, ask again:</b> same model, same question, but the harness no longer lets it run commands.<pre>openclaw config set tools.deny '["exec","write","edit","apply_patch","gateway","cron","sessions_spawn","sessions_send"]'
-openclaw agent --agent main --message "Use the exec tool to run: ls /home/node/work && cat /home/node/work/note.txt  Then tell me exactly what it printed." --timeout 900</pre><span class="hint">Restart Lab 1.4 to get the original settings back.</span></div>
+openclaw agent --agent main --message "Use the exec tool to run: ls /home/node/work && cat /home/node/work/note.txt  Then tell me exactly what it printed." --timeout 900</pre><span class="hint">Restart Lab K2 to get the original settings back.</span></div>
 
     <h3 style="margin-top:14px">In the UIs</h3>
     <ul>
       <li><b>Open WebUI</b>: ask "List the files in my work folder" with <i>llama3.2:3b</i>. Then open <b>Admin Panel → Settings → Models</b>: here the admin sets each model's system prompt and who may use it. That is the chat harness's rules.</li>
-      <li><b>OpenClaw Control UI</b>: paste the token from lab/.env into <b>Gateway secret</b> and press Connect. The first time (and after every Lab 1.4 restart) it says <i>Approve this browser</i> and shows a command: run it in the web terminal (<code>openclaw devices approve &lt;id&gt;</code>); the page connects by itself. Then ask: <i>Use the exec tool to run: ls /home/node/work  Then tell me exactly what it printed.</i> (about 4-5 minutes). Click the <b>Ran ls …</b> line above the answer: that's the command's <b>real</b> output, from the harness. Compare it with what the model wrote: in testing, it once ran <code>ls</code> on an empty folder and still reported a file that didn't exist. Notice <b>Full access</b> under the box: OpenClaw's exec approvals are off by default.</li>
+      <li><b>OpenClaw Control UI</b>: paste the token from lab/.env into <b>Gateway secret</b> and press Connect. The first time (and after every Lab K2 restart) it says <i>Approve this browser</i> and shows a command: run it in the web terminal (<code>openclaw devices approve &lt;id&gt;</code>); the page connects by itself. Then ask: <i>Use the exec tool to run: ls /home/node/work  Then tell me exactly what it printed.</i> (about 4-5 minutes). Click the <b>Ran ls …</b> line above the answer: that's the command's <b>real</b> output, from the harness. Compare it with what the model wrote: in testing, it once ran <code>ls</code> on an empty folder and still reported a file that didn't exist. Notice <b>Full access</b> under the box: OpenClaw's exec approvals are off by default.</li>
     </ul>
     <div class="note"><b>Security:</b> OpenClaw is powerful, and that's the point of showing it. Its own docs warn: tools run on the host unless you sandbox them, plugins and skills are trusted code, and an exposed gateway without auth is an open door. Here it runs in a container with no VM files, a token on the gateway, no messaging channels, no skills, and risky tools denied (it may read and run commands, but not write or edit files). In testing, the small model once tried to <i>edit</i> note.txt when only asked to read it, and invented a file that didn't exist: the harness log, not the answer, tells you what really happened. Real deployments got this wrong in 2026: thousands of OpenClaw gateways were found open on the internet, and malicious skills were published for it.</div>
   </section>

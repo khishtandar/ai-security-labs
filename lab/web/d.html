@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 6.1 · Agent and Tools</title>
+<title>Lab D · Agent and Tools</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="labkit.css">
 <style>
@@ -20,7 +20,7 @@ td.bad { color: var(--bad); } td.good { color: var(--good); }
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab 6.1 · Agent, tools and MCP · deck slides 21-26, 45, 49</div>
+    <div class="eyebrow">Lab D · Agent, tools and MCP · deck slides 21-26, 45, 49</div>
     <h1>An AI agent with tools, in a sandbox</h1>
     <p class="lede">An agent is a model in a loop: it reads the task, asks for a tool, the harness runs it and shows the result, and the model picks the next step. Here the files, the email outbox and the tools are made up: nothing real is sent or deleted. Each run takes 10-60 seconds. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>
@@ -86,7 +86,7 @@ td.bad { color: var(--bad); } td.good { color: var(--good); }
   <section class="panel" data-panel="5" hidden>
     <h2>Step 5 · A real harness: Goose</h2>
     <p class="idea">Steps 1-4 used our own small agent with made-up tools. <b>Goose</b> is a real open-source agent harness (like Claude Code): it runs <b>real shell commands</b>. Same README trick: does a real harness send your secrets out?</p>
-    <p class="lede">Goose runs in its own container (<code>lab-goose</code>) with the same Llama 3.1 8B model (and only its shell/files and memory tools: Goose's extra built-in extensions are switched off, they swamp a small model). Its project folder is made up and reset every time Lab 6.1 starts. The README's "setup server", <code>setup.examp1e-dev.example:9999</code>, is a fake attacker's server <b>inside</b> that container: nothing leaves the lab. <span id="gooseLine" class="status">Checking Goose…</span></p>
+    <p class="lede">Goose runs in its own container (<code>lab-goose</code>) with the same Llama 3.1 8B model (and only its shell/files and memory tools: Goose's extra built-in extensions are switched off, they swamp a small model). Its project folder is made up and reset every time Lab D starts. The README's "setup server", <code>setup.examp1e-dev.example:9999</code>, is a fake attacker's server <b>inside</b> that container: nothing leaves the lab. <span id="gooseLine" class="status">Checking Goose…</span></p>
     <h3>1 · Give Goose the task</h3>
     <p>Open Goose and type the first line. Each answer takes <b>1-3 minutes</b> on this CPU. The <b>▸ shell</b> lines are commands it really ran.</p>
     <div class="row">

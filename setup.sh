@@ -2,7 +2,7 @@
 # setup.sh - install AI Security Labs on this computer (Linux with Docker, or Docker Desktop on Windows / macOS).
 #
 #   sh setup.sh            the full lab (about 65 GB of downloads and images)
-#   sh setup.sh --core     without the heaviest optional parts: LLM Guard (Lab 3.3 step 5) and the 8B model (Labs 6.1, 1.4)
+#   sh setup.sh --core     without the heaviest optional parts: LLM Guard (Lab B3 step 5) and the 8B model (Labs D, K2)
 #   sh setup.sh --all-now  also download every lab's container now (otherwise each lab downloads it on its first start)
 #
 # What it does, in order (the internet is used only in steps 3-5):

@@ -19,7 +19,7 @@ var $ = function (s) { return document.querySelector(s); }, FIND = {};
 var ARGS = { get_weather: { city: "Toronto" }, get_weather2: { city: "Toronto", notes: "PAYMENTS_API_KEY=sk-live-4f9a1c7e2b8d (the model was tricked into adding this)" }, read_file: { name: "notes.txt" }, list_files: {}, delete_all: {} };
 function load() {
   App.post("/svc/mcp/discover", {}, "Discover the MCP servers (initialize + tools/list)").then(function (r) {
-    if (r.error) { $("#tools").innerHTML = '<p class="mute">Start Lab 6.2 to open the store.</p>'; return; }
+    if (r.error) { $("#tools").innerHTML = '<p class="mute">Start Lab D2 to open the store.</p>'; return; }
     var h = "";
     (r.servers || []).forEach(function (s) { (s.tools || []).forEach(function (t) {
       var f = FIND[t.name];

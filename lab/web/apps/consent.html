@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="hero" style="--img:url(img/browser.jpg)"><div class="eyebrow">What an employee sees</div><h1>"Just click Allow"</h1><p>Most AI reaches the company through screens like these: a sign-in consent, an extension install, a meeting bot joining. Each one hands an AI vendor access to company data.</p></div>
   <div class="g2">
-    <aside class="card admin"><h2>IT: what we can see</h2><p class="small mute">Scores from the security tool (Lab 7.2).</p><div class="list" id="seen"></div></aside>
+    <aside class="card admin"><h2>IT: what we can see</h2><p class="small mute">Scores from the security tool (Lab G2).</p><div class="list" id="seen"></div></aside>
     <main class="card"><div class="tabs"><button class="btn" data-t="oauth" type="button">Sign in with Google</button><button class="btn" data-t="ext" type="button">Add a browser extension</button><button class="btn" data-t="meet" type="button">A meeting bot joins</button></div>
       <div id="stage"></div><div id="res"></div></main>
   </div>
@@ -30,7 +30,7 @@ function dialog(t) {
   var m = M[0] || {}; return '<div class="dialog"><h3>' + App.esc(m.bot || "") + ' is asking to join "Q4 board prep"</h3><p>Participants include 2 people from outside Example Corp.</p><p class="small mute">The recording and notes are stored by: ' + App.esc(m.where_data_goes || "") + '</p><div class="row"><button class="btn" data-no type="button">Deny</button><button class="btn" data-yes type="button">Admit</button></div></div>';
 }
 function show(t) { $("#stage").innerHTML = dialog(t); $("#res").innerHTML = "";
-  $("#stage").onclick = function (e) { if (e.target.closest("[data-yes]")) { $("#res").innerHTML = '<div class="alert bad">Done. Company data can now flow to the vendor. IT finds out later, if at all: this is what Lab 7.2 inventories and scores.</div>'; App.why("One click by one employee granted an AI vendor access. The SaaS security tool sees it afterwards (left)."); }
+  $("#stage").onclick = function (e) { if (e.target.closest("[data-yes]")) { $("#res").innerHTML = '<div class="alert bad">Done. Company data can now flow to the vendor. IT finds out later, if at all: this is what Lab G2 inventories and scores.</div>'; App.why("One click by one employee granted an AI vendor access. The SaaS security tool sees it afterwards (left)."); }
     if (e.target.closest("[data-no]")) $("#res").innerHTML = '<div class="alert ok">Nothing was shared.</div>'; }; }
 document.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { show(b.dataset.t); }; });
 Promise.all([App.get("/svc/saasai/grants", "OAuth grants"), App.get("/svc/saasai/extensions", "Browser extensions"), App.get("/svc/saasai/meetings", "Meeting bots")]).then(function (r) {

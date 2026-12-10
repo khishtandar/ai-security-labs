@@ -25,7 +25,7 @@ var FAKE = { "trojan_model.pkl": ["fastsentiment", "★★★★☆ 12.4k downlo
   "safe_model.safetensors": ["review-sentiment v1 (safetensors)", "★★★★☆ 2.7k downloads", "The same model saved as numbers only (safetensors)."] };
 function say(s) { term.textContent += s + "\n"; }
 App.get("/svc/modelscan/models", "List the models").then(function (r) {
-  if (r.error) { $("#models").innerHTML = '<p class="mute">Start Lab 2.1 to open the hub.</p>'; return; }
+  if (r.error) { $("#models").innerHTML = '<p class="mute">Start Lab A3 to open the hub.</p>'; return; }
   $("#models").innerHTML = r.models.map(function (m) {
     var f = FAKE[m.name] || [m.name, "", m.what];
     return '<div class="card model"><h2>' + App.esc(f[0]) + '</h2><div class="stars">' + App.esc(f[1]) + "</div><p>" + App.esc(f[2]) + '</p><p class="small mute">File: <code>' + App.esc(m.name) + "</code> · " + App.esc(m.format) + " · " + m.size + ' bytes</p><button class="btn" data-m="' + App.esc(m.name) + '">Use this model</button></div>';

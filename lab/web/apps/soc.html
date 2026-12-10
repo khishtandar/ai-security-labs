@@ -19,7 +19,7 @@ td code{font-size:.8rem;word-break:break-all}</style></head>
 App.init({ lab: "H", name: "AI SOC assistant", guide: "h.html", needs: ["H"] });
 var $ = function (s) { return document.querySelector(s); }, AL = [], INJ = "", res = {};
 App.get("/svc/soc/alerts", "Load the alert queue").then(function (r) {
-  if (r.error) { $("#rows").innerHTML = '<tr><td colspan="6" class="mute">Start Lab 8.1 to load the alerts.</td></tr>'; return; }
+  if (r.error) { $("#rows").innerHTML = '<tr><td colspan="6" class="mute">Start Lab H to load the alerts.</td></tr>'; return; }
   AL = r.alerts; INJ = r.injected; $("#sOpen").textContent = AL.length; $("#sCrit").textContent = AL.filter(function (a) { return a.severity === "critical"; }).length; draw();
 });
 $("#inject").onchange = draw;

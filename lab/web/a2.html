@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 1.2 · Spam Filter</title>
+<title>Lab A2 · Spam Filter</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root {
@@ -99,7 +99,7 @@ table.artfeat td:not(:first-child), table.artfeat th:not(:first-child) { text-al
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab 1.2 · Classic machine learning · deck slides 5 and 44</div>
+    <div class="eyebrow">Lab A2 · Classic machine learning · deck slides 5 and 44</div>
     <h1>A spam filter, and how to fool it</h1>
     <p class="lede">Not an LLM: a classic machine-learning model that learns from labelled examples. Press <b>Next step</b>. Each step shows one idea.</p>
   </header>
@@ -225,7 +225,7 @@ table.artfeat td:not(:first-child), table.artfeat th:not(:first-child) { text-al
       </div>
     </div>
     <div class="short"><b>How ART did it (PGD, Projected Gradient Descent):</b> it reads the model's insides (which way each number pushes the score), then nudges all 6 numbers a little at a time towards "normal", never more than the limit you set. That's a <b>white-box</b> attack: it needs the model. ART also has <b>black-box</b> attacks that only need the model's answers. And it treats every number like a smooth dial, so it can ask for "0.2 ports": real traffic has whole numbers, which is why rounding wins some attacks back.</div>
-    <div class="sec"><b>Security:</b> the same evasion as the spam filter, on a security model. Attackers really do this: slow down a scan, spread a password-guessing run, send stolen data in small pieces, until the detector stops firing. MITRE ATLAS: Craft Adversarial Data (AML.T0043); ART's other attack families are poisoning, extraction (model theft) and inference, the Lab 1.1 attacks.</div>
+    <div class="sec"><b>Security:</b> the same evasion as the spam filter, on a security model. Attackers really do this: slow down a scan, spread a password-guessing run, send stolen data in small pieces, until the detector stops firing. MITRE ATLAS: Craft Adversarial Data (AML.T0043); ART's other attack families are poisoning, extraction (model theft) and inference, the Lab A attacks.</div>
     <div class="def"><b>Defense, adversarial training:</b> make attacked examples with the same ART attack, add them to the training data as "attack", train again, attack again. It helps against small changes, but costs <b>false alarms</b> on normal traffic, and big changes still get through. Test with a tool like ART <i>before</i> you deploy a model, and again after every change.</div>
     <p class="lede">In the program (Run the real program here, below): <code>/art</code> or <code>/art 0.5</code>. On the command line (the <b>&gt;_ SSH</b> button in the bar), run ART yourself and print the whole table above: <code>docker exec lab-art python /art/art_lab.py</code>. The real ART code it runs: <code>clf = SklearnClassifier(model); atk = ProjectedGradientDescent(clf, eps=0.5); x_bad = atk.generate(x)</code> &mdash; wrap the model, pick the attack + budget, make the attacked inputs.</p>
   </section>
@@ -441,7 +441,7 @@ function artLoad() {
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || r.status);
         artCache[eps] = j;
-      } catch (e) { $("#artCards").innerHTML = '<p class="lede" style="color:var(--spam)">The ART part isn\'t running. Press <b>Start Lab 1.2</b> in the bar at the top, wait a few seconds, then move the slider.</p>'; return; }
+      } catch (e) { $("#artCards").innerHTML = '<p class="lede" style="color:var(--spam)">The ART part isn\'t running. Press <b>Start Lab A2</b> in the bar at the top, wait a few seconds, then move the slider.</p>'; return; }
     }
     artDraw(artCache[eps]);
   }, 150);

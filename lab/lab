@@ -1,6 +1,6 @@
 #!/bin/sh
 # ./lab status | start <lab> | stop <lab> | stop all | check-offline
-# <lab> is a lab number (3.2) or its ID (B2). Start and stop go through the portal's lab manager, like the buttons:
+# <lab> is the lab's ID (B2), as on its page. Start and stop go through the portal's lab manager, like the buttons:
 # a lab's first start creates its containers and downloads what it needs. Passwords: lab/.env
 cd "$(dirname "$0")" || exit 1
 P=http://127.0.0.1:8000
