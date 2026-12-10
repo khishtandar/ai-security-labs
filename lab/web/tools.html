@@ -22,7 +22,7 @@
   <header>
     <div class="eyebrow">Tools with a login page</div>
     <h1>Real tools you can log in to</h1>
-    <p class="lede">Each one is its own container, stopped until you start it here. <b>Passwords are not on this page</b> (anyone on your network can open it): they're in <code>lab/.env</code> on this computer, readable only by you.</p>
+    <p class="lede">Each one is its own container, stopped until you start it here. The passwords are on the <a href="passwords.html"><b>🔑 Passwords</b></a> page (locked with a password you choose), and in <code>lab/.env</code>.</p>
   </header>
   <div class="tools" id="tools"></div>
 
@@ -35,7 +35,7 @@
     <section class="panel tool"><h2>🛠 Code &amp; config</h2>
       <p>Every lab's Python code and settings (Ollama's start script, Goose's config and README, the LiteLLM guardrail, rag.py, the proxy's DLP rules…) in the browser.
         Change, <b>Save</b>, <b>Restart</b> the container; <b>Reset to default</b> puts back the version the lab was built with.</p>
-      <dl><dt>Address</dt><dd><a href="editor.html">editor.html</a></dd><dt>Password</dt><dd>in <code>lab/.env</code> (Code &amp; config page)</dd></dl>
+      <dl><dt>Address</dt><dd><a href="editor.html">editor.html</a></dd><dt>Password</dt><dd>on the <a href="passwords.html">🔑 Passwords</a> page</dd></dl>
       <div class="row" style="margin-top:10px"><a class="btn primary" href="editor.html">Open</a></div></section>
     <section class="panel tool"><h2>🔍 Under the hood</h2>
       <p>On every lab page, the button in the top bar: every request the page makes, which container answers, the exact prompt sent to the model and its reply, and the live logs of the lab's containers.</p>
@@ -77,7 +77,7 @@ function draw() {
     return `<section class="panel tool"><h2><span class="dot ${on ? "on" : ""}"></span>${esc(t.name)}</h2>
       <p>${esc(t.what)}</p>
       <dl><dt>Address</dt><dd><a href="${t.url}" target="_blank" rel="noopener">${esc(t.url)}</a></dd>
-        <dt>User</dt><dd><code>${esc(t.user)}</code></dd><dt>Password</dt><dd>in <code>lab/.env</code></dd>
+        <dt>User</dt><dd><code>${esc(t.user)}</code></dd><dt>Password</dt><dd>on the <a href="passwords.html">🔑 Passwords</a> page</dd>
         <dt>Status</dt><dd>${s ? (on ? "running · " + (s.memory / 1073741824).toFixed(1) + " GB" : "stopped") : "…"}</dd></dl>
       ${t.uses ? "<p><b>What it's used for:</b></p><ul>" + t.uses.map((u) => "<li>" + esc(u) + "</li>").join("") + "</ul>" : ""}
       <p class="lede">${esc(t.note)} <b>Try:</b> ${esc(t.try)}</p>

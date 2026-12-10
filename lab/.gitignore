@@ -9,5 +9,6 @@ my_preferences.txt
 .tiny_llm_history
 __pycache__/
 *.pyc
+.passwords_lock
 compose.json
 .previous_version

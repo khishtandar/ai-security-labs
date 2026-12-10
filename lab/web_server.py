@@ -30,6 +30,7 @@ import urllib.request
 import uuid
 
 import editor     # the Code & config page (editor.py)
+import passwords  # the Passwords page (passwords.py)
 
 # it or outbound HTTPS fails with CERTIFICATE_VERIFY_FAILED. We embed the CA (only individual files are
 # bind-mounted into lab containers, so a .pem on disk wouldn't be visible). Same CA as modelscan/ctl.py.
@@ -358,6 +359,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.info()
         if self.path == "/ollama/open":
             return self.open_api()
+        if self.path == "/secrets/state":                       # the Passwords page
+            return self.send_json(*passwords.handle(self, "/secrets/state", None))
         if self.path in ("/labs/disk", "/labs/update/status"):   # the lab manager (labmanager.js)
             return self.control("GET", self.path[5:])
         if self.path == "/labs/status":
@@ -1319,7 +1322,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.k2_harness()
         if self.path == "/k2/reset":
             return self.k2_reset()
-        if self.path in ("/labs/update/check", "/labs/update/apply", "/labs/update/rollback", "/labs/images/free", "/labs/images/all"):
+        if self.path in ("/secrets/setup", "/secrets/show"):    # the Passwords page (only from the lab pages)
+            if not self.from_lab_page():
+                return self.send_json(403, {"error": "only the lab pages can do this"})
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n) or b"{}") if 0 < n <= 2000 else {}
+            return self.send_json(*passwords.handle(self, self.path, body))
+        if self.path.split("?")[0] in ("/labs/update/check", "/labs/update/apply", "/labs/update/rollback", "/labs/images/free", "/labs/images/all", "/labs/shutdown"):
             if not self.from_lab_page():
                 return self.send_json(403, {"error": "only the lab pages can do this"})
             st, b = self.ask_control(CONTROLS[0], "POST", self.path[5:], timeout=300)

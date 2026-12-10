@@ -1,5 +1,6 @@
 #!/bin/sh
-# ./lab status | start <lab> | stop <lab> | stop all | check-offline
+# ./lab status | start <lab> | stop <lab> | stop all | up | check-offline
+# up: start the portal, the lab manager and the front door again (after Shut down)
 # <lab> is the lab's ID (B2), as on its page. Start and stop go through the portal's lab manager, like the buttons:
 # a lab's first start creates its containers and downloads what it needs. Passwords: lab/.env
 cd "$(dirname "$0")" || exit 1
@@ -8,6 +9,8 @@ id_of() {   # 3.2 -> B2 (from the lab numbers in web/labs.js); an ID stays as it
   case "$1" in [0-9]*.[0-9]*) sed -n 's/^window.LAB_NUM = //p' web/labs.js | tr '{},' '\n\n\n' | sed -n "s/^ *\"\([A-Z0-9]*\)\": \"$1\"$/\1/p" | head -1 ;; *) echo "$1" ;; esac; }
 call() { curl -s -X POST -H "X-Lab-Action: 1" "$P/labs/$1" 2>/dev/null || wget -q -O - --header="X-Lab-Action: 1" --post-data="" "$P/labs/$1"; }
 case "$1" in
+  up)
+    docker compose up -d tiny-llm lab-control lab-front && echo "The lab is on: http://127.0.0.1:8000" ;;
   status|"")
     docker ps -a --filter label=ai-lab.lab --format 'table {{.Label "ai-lab.lab"}}\t{{.Names}}\t{{.Status}}' ;;
   start|stop)
@@ -40,5 +43,5 @@ case "$1" in
       case "$b" in 127.0.0.1:*) echo "   ok: $b";; *) echo "   FAIL: $b is open to your network";; esac; done | tee /tmp/asl-ports.txt
     grep -q FAIL /tmp/asl-ports.txt && ok=0
     [ $ok = 1 ] && echo "RESULT: no internet for the lab, only this computer can reach it." || { echo "RESULT: something is open, see FAIL above."; exit 1; } ;;
-  *) echo "usage: ./lab status | start <lab> | stop <lab> | stop all | check-offline"; exit 1 ;;
+  *) echo "usage: ./lab status | start <lab> | stop <lab> | stop all | up | check-offline"; exit 1 ;;
 esac

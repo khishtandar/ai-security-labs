@@ -115,6 +115,64 @@
     });
   });
 
+  // ---- Shut down (far right of the bar): stop the labs, or everything, and optionally free the disk ----
+  var off = document.createElement("button");
+  off.type = "button"; off.className = "lmbtn lmoff"; off.textContent = "Shut down";
+  off.title = "Stop all labs, or shut the whole lab down (and free disk space)";
+  bar.appendChild(off);
+  css.textContent += ".lmoff{margin-left:6px;border-color:#c0392b;color:#c0392b}.lmoff:hover{background:#c0392b;color:#fff}" +
+    ".lmbox label.opt{display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer}.lmbox label.opt input{margin-top:3px}" +
+    ".lmbox button.danger{background:#c0392b;border-color:#c0392b;color:#fff}";
+  off.addEventListener("click", function () {
+    var ov = document.createElement("div");
+    ov.className = "lmov";
+    ov.innerHTML = '<div class="lmbox" role="dialog" aria-label="Shut down"><h3>Shut down</h3>' +
+      '<label class="opt"><input type="radio" name="lmhow" value="labs" checked><span><b>Stop all labs</b><br><span class="note">Every lab container stops and is removed. The portal stays on, so you can start a lab again from this page.</span></span></label>' +
+      '<label class="opt"><input type="radio" name="lmhow" value="all"><span><b>Shut down everything</b><br><span class="note">The labs, the portal, the front door and the lab manager stop. This page goes away until you start the lab again.</span></span></label>' +
+      '<div id="lmfree" style="display:none;margin-left:22px">' +
+      '<label class="opt"><input type="checkbox" id="lmimg"><span>Also delete the downloaded lab containers <span class="note" id="lmimgsz"></span><br><span class="note">They download again the next time you start a lab.</span></span></label>' +
+      '<label class="opt"><input type="checkbox" id="lmmod"><span>Also delete the AI models <span class="note" id="lmmodsz"></span><br><span class="note" id="lmmodnote">They download again when a lab needs them.</span></span></label></div>' +
+      '<div id="lmoffout"></div>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" data-a="close">Cancel</button><button type="button" class="danger" data-a="go">Stop all labs</button></div></div>';
+    document.body.appendChild(ov);
+    var $ = function (q) { return ov.querySelector(q); };
+    var go = $('[data-a="go"]');
+    get("/labs/disk").then(function (d) {
+      $("#lmimgsz").textContent = "(" + (d.total_mb / 1024).toFixed(1) + " GB)";
+      $("#lmmodsz").textContent = "(" + ((d.models_mb || 0) / 1024).toFixed(1) + " GB)";
+      if (d.mode === "setup") $("#lmmodnote").textContent = "You'll need to run sh setup.sh again to get them back.";
+    }).catch(function () {});
+    ov.addEventListener("change", function () {
+      var all = ov.querySelector('input[name="lmhow"]:checked').value === "all";
+      $("#lmfree").style.display = all ? "" : "none";
+      go.textContent = all ? ($("#lmimg").checked || $("#lmmod").checked ? "Shut down and delete" : "Shut down everything") : "Stop all labs";
+    });
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-a]");
+      if (e.target === ov || (b && b.dataset.a === "close")) { ov.remove(); return; }
+      if (!b || b.dataset.a !== "go") return;
+      var all = ov.querySelector('input[name="lmhow"]:checked').value === "all";
+      go.disabled = true;
+      if (!all) {
+        post("/labs/stop?lab=all").then(function (r) {
+          $("#lmoffout").innerHTML = "<p>" + (r.ok ? "All labs stopped." : "Some labs didn't stop: " + esc(JSON.stringify(r).slice(0, 200))) + "</p>";
+          setTimeout(function () { location.reload(); }, 1500);
+        });
+        return;
+      }
+      var q = "?images=" + ($("#lmimg").checked ? 1 : 0) + "&models=" + ($("#lmmod").checked ? 1 : 0);
+      $("#lmoffout").innerHTML = '<p class="note">Shutting down…</p>';
+      post("/labs/shutdown" + q).then(function (r) {
+        if (!r.ok) { $("#lmoffout").innerHTML = "<p><b>" + esc(r.error) + "</b></p>"; go.disabled = false; return; }
+        document.body.innerHTML = '<div style="max-width:640px;margin:80px auto;font:16px/1.6 var(--sans,system-ui,sans-serif);padding:0 20px">' +
+          "<h2>The lab is shut down</h2><p>Every lab, the portal and the lab manager are stopped" +
+          (r.deleted_images ? ", and " + r.deleted_images + " downloaded images are deleted" : "") + (r.deleted_models ? ", and the AI models are deleted" : "") +
+          ".</p><p><b>To start it again:</b> " + esc(r.start_again) + ", then reload this page.</p>" +
+          (r.notes || []).map(function (n) { return '<p style="color:#5b6678">' + esc(n) + "</p>"; }).join("") + "</div>";
+      }).catch(function () { $("#lmoffout").innerHTML = "<p>Couldn't reach the lab manager.</p>"; go.disabled = false; });
+    });
+  });
+
   // ---- a lab's first start: show the download progress next to the Start button ----
   var dl = document.createElement("span");
   dl.className = "lmdl";

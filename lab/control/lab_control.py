@@ -17,6 +17,8 @@ network), and it only does a fixed list of things, all described in compose.json
   POST /update/check          is there a newer version? (reads the signed version file; see below)
   POST /update/apply          install it        POST /update/rollback   go back to the previous version
   GET  /update/status         what the update is doing
+  POST /shutdown?images=1&models=1   stop every lab, then the portal, the front door and this manager (the Shut down
+                              button); optionally delete the downloaded images and the AI models
   POST /clear-gateway-log     empty LiteLLM's request log tables (Reset of Labs B2/B3)
 
 Images come only from compose.json, pinned by digest (name@sha256:...), so a changed image on Docker Hub is refused.
@@ -442,7 +444,14 @@ def disk():
         st, im = docker("GET", "/images/%s/json" % urllib.parse.quote(svc["image"], safe=""))
         if st == 200:
             used[svc["image"]] = im.get("Size", 0)
-    return {"images": [{"image": k, "mb": v // 1048576} for k, v in sorted(used.items())], "total_mb": sum(used.values()) // 1048576}
+    st, v = docker("GET", "/system/df?type=volume", timeout=120)
+    try:
+        names = {volume_name(k) for k in ("ollama-models", "llmguard-models")}
+        models = sum((x.get("UsageData") or {}).get("Size", 0) for x in (v or {}).get("Volumes") or [] if x.get("Name") in names)
+    except Exception:
+        models = 0
+    return {"images": [{"image": k, "mb": v // 1048576} for k, v in sorted(used.items())], "total_mb": sum(used.values()) // 1048576,
+            "models_mb": max(0, models) // 1048576, "mode": mode()}
 
 
 def free_images():
@@ -639,6 +648,50 @@ def rollback():
     return {"ok": True, "note": "going back to the previous version: the page reloads when the portal is back"}
 
 
+# ---------- shut down (the Shut down button) ----------
+def mode():
+    return "hub" if SELF_IMAGE else "setup"
+
+
+def shutdown(images=False, models=False):
+    """Stop and remove every lab container now; then a short-lived helper stops the portal, the front door and this
+    manager, and (if asked) deletes the downloaded images and the AI models. The helper runs without a network."""
+    sp = spec()
+    for n, svc in all_lab_services():
+        if container(svc.get("container_name", n)):
+            stop_and_remove(svc.get("container_name", n))
+    me = container(os.environ.get("HOSTNAME", "")) or container("lab-control")
+    core = [svc.get("container_name", n) for n, svc in sp["services"].items() if not svc.get("labels", {}).get("ai-lab.control")
+            and svc.get("container_name", n) != "lab-control"]
+    imgs, kept = [], []
+    if images:
+        for n, svc in sp["services"].items():
+            img = svc.get("image", "")
+            if img.endswith(":dev") or img in imgs:
+                if img.endswith(":dev") and img not in kept:
+                    kept.append(img)        # built by setup.sh: can't be downloaded again, so they stay
+                continue
+            if image_present(img):
+                imgs.append(img)
+    vols = [volume_name(k, sp) for k in ("ollama-models", "llmguard-models") if k in sp.get("volumes", {})] if models else []
+    plan = {"core": core, "remove": bool(images or models), "images": imgs, "volumes": vols, "manager": me["Id"] if me else "lab-control"}
+    st, c = docker("POST", "/containers/create", {"Image": me["Image"] if me else SELF_IMAGE, "Entrypoint": [],
+                                                   "Cmd": ["python", "/app/lab_control.py", "shutdown-helper", json.dumps(plan)],
+                                                   "Labels": {"ai-lab.role": "helper"},
+                                                   "HostConfig": {"NetworkMode": "none", "Binds": [SOCK + ":" + SOCK], "AutoRemove": True}})
+    if st not in (200, 201):
+        return {"ok": False, "error": "could not start the shut-down helper: %s" % c}
+    docker("POST", "/containers/%s/start" % c["Id"])
+    again = ("Docker Desktop: Containers > ai-security-labs > Start (or: docker start ai-security-labs)" if mode() == "hub"
+             else "in the lab folder: ./lab up   (or: sh setup.sh)")
+    note = []
+    if kept:
+        note.append("the images built by setup.sh stay (they can't be downloaded): remove them with docker image prune -a if you want")
+    if models and mode() == "setup":
+        note.append("the AI models are deleted: run sh setup.sh again before using the labs")
+    return {"ok": True, "mode": mode(), "deleted_images": len(imgs), "deleted_models": bool(vols), "start_again": again, "notes": note}
+
+
 # ---------- small extras kept from the first lab-control ----------
 CLEAR_LOG = ("for t in $(psql -U litellm -d litellm -Atc \"SELECT tablename FROM pg_tables WHERE schemaname='public' "
              "AND (tablename LIKE 'LiteLLM_%Spend%' OR tablename LIKE 'LiteLLM_%Logs%')\"); do "
@@ -730,6 +783,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send_json(200, {"name": name, "ok": st in (204, 304)})
             if action == "clear-gateway-log":
                 return self.send_json(*clear_gateway_log())
+            if action == "shutdown":
+                return self.send_json(200, shutdown(q.get("images", ["0"])[0] == "1", q.get("models", ["0"])[0] == "1"))
             if action == "images/free":
                 return self.send_json(200, free_images())
             if action == "images/all":
@@ -767,5 +822,23 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
 
+def shutdown_helper(plan):
+    """Runs in a short-lived copy of this image (no network): the second half of shutdown()."""
+    time.sleep(2)                                   # let the page get its answer first
+    for c in plan["core"]:
+        docker("POST", "/containers/%s/stop?t=10" % urllib.parse.quote(c), timeout=60)
+        if plan["remove"]:
+            docker("DELETE", "/containers/%s" % urllib.parse.quote(c))
+    for i in plan["images"]:
+        docker("DELETE", "/images/%s" % urllib.parse.quote(i, safe=""), timeout=120)
+    for v in plan["volumes"]:
+        docker("DELETE", "/volumes/%s" % urllib.parse.quote(v), timeout=120)
+    docker("POST", "/containers/%s/stop?t=5" % urllib.parse.quote(plan["manager"]), timeout=60)
+
+
 if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 2 and sys.argv[1] == "shutdown-helper":
+        shutdown_helper(json.loads(sys.argv[2]))
+        sys.exit(0)
     Server(("0.0.0.0", 8001), Handler).serve_forever()
