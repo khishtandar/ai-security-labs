@@ -1,5 +1,5 @@
 // Lab numbers (public edition): people see "Lab 3.2" (part 3, lab 2). The IDs (B2...) stay inside: in links,
-// in the code and on the slides. Made by tools/publish.py from the side menu's order.
+// in the code and on the slides. Generated from the side menu's order.
 window.LAB_NUM = {"A": "1.1", "A2": "1.2", "K": "1.3", "K2": "1.4", "K3": "1.5", "A3": "2.1", "A4": "2.2", "A5": "2.3", "B": "3.1", "B2": "3.2", "B3": "3.3", "B4": "3.4", "B5": "3.5", "E": "4.1", "E2": "4.2", "E3": "4.3", "C": "5.1", "C2": "5.2", "C3": "5.3", "D": "6.1", "D2": "6.2", "D3": "6.3", "D4": "6.4", "D5": "6.5", "G": "7.1", "G2": "7.2", "H": "8.1", "I": "8.2", "F": "8.3", "H2": "9.1"};
 window.labNo = function (id) { return (window.LAB_NUM || {})[id] || id; };
 var labNo = window.labNo;

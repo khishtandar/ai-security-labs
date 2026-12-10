@@ -73,7 +73,7 @@ services:
 
   lab-gateway-db:
     # Lab B2: the gateway's database (keys, budgets, logs). Starts before lab-gateway (ai-lab.order).
-    image: postgres:16-alpine@sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663
+    image: postgres:16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-gateway-db
     restart: unless-stopped

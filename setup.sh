@@ -14,6 +14,7 @@
 #   6. creates every lab container (stopped) and starts the portal: http://127.0.0.1:8000
 #   7. checks that the lab containers cannot reach the internet
 # Run it again at any time: it keeps your .env and your lab data, and only does what is missing.
+# Works on Linux and on Docker Desktop (macOS Intel or Apple Silicon, Windows with WSL 2): run it in a terminal there.
 set -e
 CORE=0; ALL=0
 for a in "$@"; do case "$a" in --core) CORE=1;; --all-now) ALL=1;; esac; done
@@ -30,6 +31,11 @@ echo "Docker can use ${MEMG} GB of memory."
 [ "$MEMG" -lt 16 ] && echo "WARNING: under 16 GB. Docker Desktop: Settings > Resources > Memory (24 GB or more is best)."
 FREE=$(df -Pk . | awk 'NR==2 {print int($4/1048576)}')
 echo "Free disk here: ${FREE} GB (the full lab needs about 80 GB; --core about 55 GB)."
+OS=$(uname -s)
+if [ "$OS" = Darwin ]; then
+  echo "macOS: Docker Desktop keeps the lab inside its own disk. Settings > Resources > 'Disk usage limit' must allow about 80 GB."
+  [ "$(uname -m)" = arm64 ] && echo "Apple Silicon: the lab uses its ARM images. The models run on the CPU inside Docker (no GPU), so answers take a few seconds."
+fi
 
 say "2/7 Passwords and keys (lab/.env)"
 if [ -f .env ]; then
@@ -44,8 +50,13 @@ else
       *)               echo "$line" >> .env ;;
     esac
   done < .env.example
-  GID=$(getent group docker 2>/dev/null | cut -d: -f3); echo "DOCKER_GID=${GID:-0}" >> .env
-  echo "LAB_UID=$(id -u)" >> .env; echo "LAB_GID=$(id -g)" >> .env     # the lab writes files in this folder as you
+  if [ "$OS" = Linux ]; then
+    GID=$(getent group docker 2>/dev/null | cut -d: -f3); echo "DOCKER_GID=${GID:-0}" >> .env
+    echo "LAB_UID=$(id -u)" >> .env; echo "LAB_GID=$(id -g)" >> .env   # the lab writes files in this folder as you
+  else
+    # Docker Desktop (macOS / Windows): its socket belongs to group 0, and files the lab writes here show up as yours anyway
+    echo "DOCKER_GID=0" >> .env; echo "LAB_UID=1000" >> .env; echo "LAB_GID=1000" >> .env
+  fi
   chmod 600 .env
   echo "New random values written to lab/.env (only you can read it). Your logins are in that file."
 fi
@@ -71,7 +82,8 @@ for m in $MODELS; do echo "  $m"; docker exec lab-model-download ollama pull "$m
 # Lab B step 11 splits text with Llama 3's real vocabulary: copy it out of the model file once
 if [ ! -f tokenizer/llama3_vocab.json ]; then
   GGUF=$(docker exec lab-model-download ollama show llama3.2:1b --modelfile 2>/dev/null | sed -n 's/^FROM //p' | head -1)
-  [ -n "$GGUF" ] && docker run --rm --user "$(id -u):$(id -g)" -v ${P}_ollama-models:/models:ro -v "$PWD/tokenizer:/out" lab-py:dev \
+  U=$(sed -n 's/^LAB_UID=//p' .env):$(sed -n 's/^LAB_GID=//p' .env)
+  [ -n "$GGUF" ] && docker run --rm --user "$U" -v ${P}_ollama-models:/models:ro -v "$PWD/tokenizer:/out" lab-py:dev \
       python /out/extract_vocab.py "$GGUF" /out/llama3_vocab.json || echo "(the tokenizer vocabulary was not made: Lab B step 11 will say so)"
 fi
 docker rm -f lab-model-download >/dev/null
