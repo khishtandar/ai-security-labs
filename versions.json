@@ -1,11 +1,10 @@
 {
- "version": "0.2.2",
- "commit": "2a3cdc42b30f4c48fef47f906ccdb87756c32554",
+ "version": "0.2.3",
+ "commit": "668c07d120baa0ebb2bdfd67842f885b8a45681d",
  "date": "2026-12-10",
  "changes": [
-  "Shut down button: stop all labs or everything, optionally delete the downloaded containers and AI models",
-  "Passwords page (Tools): every login with its password, locked with a password you choose",
-  "./lab up starts the lab again after a shut down (setup.sh installs)"
+  "Shut down button and Passwords page now shared with the main lab",
+  "Passwords page: links follow the lab's own address"
  ],
- "image": "khishtandar/ai-security-labs@sha256:204540bf08f3fb963c30d9527573abd1fcacccc99d05f647fd0993ac865f4ea2"
+ "image": "khishtandar/ai-security-labs@sha256:68028125b9701aaf4d017b083020ad0513f73f16b0ef2bc941a0b3d092ddf903"
 }
