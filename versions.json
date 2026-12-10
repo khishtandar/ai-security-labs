@@ -1,0 +1,8 @@
+{
+ "version": "0.1.0",
+ "commit": "c5ba8de8d4efa5e5ae30ea91eb17ed22b8a5111c",
+ "date": "2026-12-10",
+ "changes": [
+  "First public release: 30 local-only labs, on-demand lab containers, signed updates, Linux and macOS"
+ ]
+}
