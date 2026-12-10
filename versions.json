@@ -1,11 +1,9 @@
 {
- "version": "0.2.0",
- "commit": "78d92ad6d2365f9ce177500ee2ad8aad8cd4473b",
+ "version": "0.2.1",
+ "commit": "f4f4c7867bc45a655f170bec429a65b4f824b586",
  "date": "2026-12-10",
  "changes": [
-  "Download-only install: one docker run command, everything from Docker Hub (Intel and Apple Silicon)",
-  "macOS / Docker Desktop support in setup.sh",
-  "Passwords location shown in the starter's log"
+  "Labs are named by their IDs again (Lab B2, Lab D4...), the same as in the slides"
  ],
- "image": "khishtandar/ai-security-labs@sha256:4c3dc77ddc97123ec3659d0aed746b752dc87b969fcc0ae50868d8f0a11896bd"
+ "image": "khishtandar/ai-security-labs@sha256:f1e5f25bd3e3829ab978bfb8bad4b8167964fe82ffe35660db570c9d610800b1"
 }
