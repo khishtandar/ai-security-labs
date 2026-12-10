@@ -361,6 +361,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.open_api()
         if self.path == "/secrets/state":                       # the Passwords page
             return self.send_json(*passwords.handle(self, "/secrets/state", None))
+        if self.path == "/labs/shutdown/options":               # the Shut down button (shutdown.js)
+            return self.control("GET", "/shutdown/options")
         if self.path in ("/labs/disk", "/labs/update/status"):   # the lab manager (labmanager.js)
             return self.control("GET", self.path[5:])
         if self.path == "/labs/status":
@@ -1328,7 +1330,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}") if 0 < n <= 2000 else {}
             return self.send_json(*passwords.handle(self, self.path, body))
-        if self.path.split("?")[0] in ("/labs/update/check", "/labs/update/apply", "/labs/update/rollback", "/labs/images/free", "/labs/images/all", "/labs/shutdown"):
+        if self.path.split("?")[0] == "/labs/shutdown":           # the Shut down button (only from the lab pages)
+            if not self.from_lab_page():
+                return self.send_json(403, {"error": "only the lab pages can do this"})
+            st, b = self.ask_control(CONTROLS[0], "POST", self.path[5:], timeout=300)
+            return self.send_json(st, b)
+        if self.path.split("?")[0] in ("/labs/update/check", "/labs/update/apply", "/labs/update/rollback", "/labs/images/free", "/labs/images/all"):
             if not self.from_lab_page():
                 return self.send_json(403, {"error": "only the lab pages can do this"})
             st, b = self.ask_control(CONTROLS[0], "POST", self.path[5:], timeout=300)

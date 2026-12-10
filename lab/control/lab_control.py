@@ -750,6 +750,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send_json(200, status())
         if u.path == "/disk":
             return self.send_json(200, disk())
+        if u.path == "/shutdown/options":
+            return self.send_json(200, {"can_delete": True, "mode": mode(), "start_again": (
+                "Docker Desktop: Containers > ai-security-labs > Start (or: docker start ai-security-labs)" if mode() == "hub"
+                else "in the lab folder: ./lab up   (or: sh setup.sh)")})
         if u.path == "/update/status":
             with LOCK:
                 return self.send_json(200, {"current": current_version(), **UPDATE})

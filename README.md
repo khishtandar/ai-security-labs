@@ -59,7 +59,7 @@ docker run -d --name ai-security-labs -v /var/run/docker.sock:/var/run/docker.so
 Wait a minute, then open **http://127.0.0.1:8000**. Everything comes from Docker Hub (`khishtandar/ai-security-labs`): the
 first start downloads about 1 GB; each lab then downloads its own containers and the AI models it needs when you first
 start it (the first model-using lab: about 9 GB). `docker logs ai-security-labs` shows what it's doing and the result of its
-offline check. Your passwords: `docker exec tiny-llm cat /app/.env`. It needs Docker Desktop 4.29 or newer, and the Docker
+offline check. Your passwords: the **🔑 Passwords** page (in Tools), or `docker exec tiny-llm cat /app/.env`. It needs Docker Desktop 4.29 or newer, and the Docker
 socket line lets this one container create the lab's containers (it is the lab manager; nothing else gets that access).
 To remove everything: stop the labs on the page, then `docker rm -f ai-security-labs tiny-llm lab-front` and
 `docker volume rm $(docker volume ls -q --filter name=ai-security-labs_)`.

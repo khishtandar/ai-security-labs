@@ -282,7 +282,7 @@
         [{ t: "Fake voice / video", s: "\"it's the CFO, wire it now\"", k: "bad" }, { t: "Call back · 2 approvers", s: "doesn't need to spot the fake", k: "guard", via: "payment request" }]
       ] } },
     { id: "PASSWORDS", tool: true, icon: "🔑", name: "Passwords (every login, locked)", page: "passwords.html", ready: true, noTabs: true,
-      build: "Every login of the lab with its password, read from lab/.env. Locked with a password you choose on the first visit." },
+      build: "Every login of the lab with its password, read from the lab's .env. Locked with a password you choose on the first visit." },
     { id: "TOOLS", tool: true, uses: ["webui", "phoenix", "gateway"], name: "Tools with a login (Open WebUI, Phoenix, LiteLLM)", page: "tools.html", ready: true,
       build: "Real tools with their own login page: Open WebUI (chat for the local models), Phoenix (traces from the gateway), LiteLLM's admin page.",
       attacks: "Try Lab B's attacks in Open WebUI; watch them in Phoenix.", tools: "Open WebUI 0.13.3 (slim), Arize Phoenix 21.1.0, LiteLLM 1.109.1", slides: "29-32, 35, 52-53",
@@ -2219,7 +2219,7 @@
     if (m && !b.querySelector("small")) b.innerHTML = "<small>Step " + m[1] + "</small>" + escX(m[2].trim());
   });
   // The parts that are big and only needed on demand live in their own files.
-  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "built.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
+  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "shutdown.js", "built.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
     var sc = document.createElement("script");
     sc.src = f;
     document.body.appendChild(sc);

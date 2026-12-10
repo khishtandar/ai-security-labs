@@ -18,12 +18,12 @@ LOCK = os.path.join(APP, ".passwords_lock")
 ENV = os.path.join(APP, ".env")
 ROUNDS = 300_000
 
-LOGINS = [   # (what, where, user, the .env key, how to start it)
-    ("Open WebUI (chat with the local models)", "http://127.0.0.1:3000", "admin@lab.local", "WEBUI_ADMIN_PASSWORD", "start it on the Tools page (Tools with a login)"),
-    ("Phoenix (traces of every request)", "http://127.0.0.1:6006", "admin@localhost", "PHOENIX_ADMIN_PASSWORD", "start it on the Tools page (Tools with a login)"),
-    ("LiteLLM admin page (the AI gateway)", "http://127.0.0.1:4000/ui", "admin", "GW_UI_PASSWORD", "start Lab B2"),
-    ("Code & config (edit any lab's files)", "/editor.html", "", "EDITOR_PASSWORD", ""),
-    ("OpenClaw (the agent in Lab K2)", "http://127.0.0.1:18789", "", "OPENCLAW_GATEWAY_TOKEN", "start Lab K2; paste it as the gateway token"),
+LOGINS = [   # (what, where: a port [and path] of this lab, or a page, user, the .env key, how to start it)
+    ("Open WebUI (chat with the local models)", "3000", "admin@lab.local", "WEBUI_ADMIN_PASSWORD", "start it on the Tools page (Tools with a login)"),
+    ("Phoenix (traces of every request)", "6006", "admin@localhost", "PHOENIX_ADMIN_PASSWORD", "start it on the Tools page (Tools with a login)"),
+    ("LiteLLM admin page (the AI gateway)", "4000/ui", "admin", "GW_UI_PASSWORD", "start Lab B2"),
+    ("Code & config (edit any lab's files)", "editor.html", "", "EDITOR_PASSWORD", ""),
+    ("OpenClaw (the agent in Lab K2)", "18789", "", "OPENCLAW_GATEWAY_TOKEN", "start Lab K2; paste it as the gateway token"),
 ]
 KEYS = [   # used between the lab's containers; handy for the command line exercises
     ("LiteLLM master key (the gateway's API key)", "GW_MASTER_KEY"),
