@@ -146,7 +146,8 @@ def create_body(name, svc, sp):
         hc["PidsLimit"] = int(svc["pids_limit"])
     if svc.get("extra_hosts"):
         eh = svc["extra_hosts"]
-        hc["ExtraHosts"] = ["%s:%s" % (k, v) for k, v in eh.items()] if isinstance(eh, dict) else list(eh)
+        # compose.json writes them as "name=address"; Docker's API wants "name:address"
+        hc["ExtraHosts"] = ["%s:%s" % (k, v) for k, v in eh.items()] if isinstance(eh, dict) else [h.replace("=", ":", 1) if "=" in h else h for h in eh]
     body = {"Image": svc["image"], "Labels": labels, "HostConfig": hc,
             "Env": ["%s=%s" % (k, "" if v is None else v) for k, v in (svc.get("environment") or {}).items()]}
     if svc.get("user"):
@@ -427,10 +428,14 @@ def repo_dir():
 
 def run_updater(commit, why):
     repo = repo_dir()
-    script = ("set -e; apk add -q git >/dev/null; git config --global --add safe.directory '{r}'; cd '{r}'; "
+    # rebuild only the lab images that are already on this computer (unused labs get the new version on their first start)
+    script = ("set -e; apk add -q git jq >/dev/null; git config --global --add safe.directory '{r}'; cd '{r}'; "
               "git rev-parse HEAD > lab/.previous_version; git fetch -q origin; git checkout -q {c}; "
-              "test \"$(git rev-parse HEAD)\" = {c}; cd lab; docker compose config --format json > compose.json; "
-              "docker compose build -q; docker compose up -d --no-deps tiny-llm lab-front lab-control; echo UPDATED").format(r=repo, c=commit)
+              "test \"$(git rev-parse HEAD)\" = {c}; cd lab; docker compose config --format json > compose.json; chmod 600 compose.json; "
+              "B=$(jq -r '.services|to_entries[]|select(.value.build)|\"\\(.key) \\(.value.image)\"' compose.json | "
+              "while read s i; do docker image inspect \"$i\" >/dev/null 2>&1 && echo $s; done); "
+              "echo rebuilding: $B; [ -n \"$B\" ] && docker compose build -q $B; "
+              "docker compose up -d --no-deps tiny-llm lab-front lab-control; echo UPDATED").format(r=repo, c=commit)
 
     def run():
         with LOCK:
