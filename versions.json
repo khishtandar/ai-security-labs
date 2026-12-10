@@ -1,8 +1,11 @@
 {
- "version": "0.1.0",
- "commit": "c5ba8de8d4efa5e5ae30ea91eb17ed22b8a5111c",
+ "version": "0.2.0",
+ "commit": "78d92ad6d2365f9ce177500ee2ad8aad8cd4473b",
  "date": "2026-12-10",
  "changes": [
-  "First public release: 30 local-only labs, on-demand lab containers, signed updates, Linux and macOS"
- ]
+  "Download-only install: one docker run command, everything from Docker Hub (Intel and Apple Silicon)",
+  "macOS / Docker Desktop support in setup.sh",
+  "Passwords location shown in the starter's log"
+ ],
+ "image": "khishtandar/ai-security-labs@sha256:4c3dc77ddc97123ec3659d0aed746b752dc87b969fcc0ae50868d8f0a11896bd"
 }
