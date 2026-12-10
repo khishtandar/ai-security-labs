@@ -2174,7 +2174,7 @@ var labNo = window.labNo;
     if (m && !b.querySelector("small")) b.innerHTML = "<small>Step " + m[1] + "</small>" + escX(m[2].trim());
   });
   // The parts that are big and only needed on demand live in their own files.
-  ["hood.js", "liveterm.js", "flow.js", "built.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
+  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "built.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
     var sc = document.createElement("script");
     sc.src = f;
     document.body.appendChild(sc);

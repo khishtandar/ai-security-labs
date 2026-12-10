@@ -1,30 +1,19 @@
 #!/bin/sh
-# ./lab status | start <lab> | stop <lab> | stop all     (the same as the Start / Stop buttons in the lab bar)
-# Labs: A2 (the ART part), B (the model), B2, C, D, E, H, I. The portal (pages, Labs A and A2's spam filter) is always on.
-# Starting a lab that needs the model (label ai-lab.needs=B) starts Lab B first. Logins: lab/.env
+# ./lab status | start <lab> | stop <lab> | stop all | check-offline
+# <lab> is a lab number (3.2) or its ID (B2). Start and stop go through the portal's lab manager, like the buttons:
+# a lab's first start creates its containers and downloads what it needs. Passwords: lab/.env
 cd "$(dirname "$0")" || exit 1
-names() { docker ps -a --filter label=ai-lab.control=yes --filter "label=ai-lab.lab=$1" --format '{{.Label "ai-lab.order"}} {{.Names}}' | sort | cut -d' ' -f2; }
-needs() { docker ps -a --filter label=ai-lab.control=yes --filter "label=ai-lab.lab=$1" --format '{{.Label "ai-lab.needs"}}' | tr ',' '\n' | sort -u | grep -v '^$'; }
+P=http://127.0.0.1:8000
+id_of() {   # 3.2 -> B2 (from the lab numbers in web/labs.js); an ID stays as it is
+  case "$1" in [0-9]*.[0-9]*) sed -n 's/^window.LAB_NUM = //p' web/labs.js | tr '{},' '\n\n\n' | sed -n "s/^ *\"\([A-Z0-9]*\)\": \"$1\"$/\1/p" | head -1 ;; *) echo "$1" ;; esac; }
+call() { curl -s -X POST -H "X-Lab-Action: 1" "$P/labs/$1" 2>/dev/null || wget -q -O - --header="X-Lab-Action: 1" --post-data="" "$P/labs/$1"; }
 case "$1" in
   status|"")
-    docker ps -a --filter label=ai-lab.lab --format 'table {{.Label "ai-lab.lab"}}\t{{.Names}}\t{{.Status}}'
-    docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}' $(docker ps --filter label=ai-lab.lab -q) 2>/dev/null
-    free -h | head -2 ;;
-  stop)
-    if [ "$2" = all ]; then
-      c=$(docker ps --filter label=ai-lab.control=yes -q)
-      [ -n "$c" ] && docker stop $c >/dev/null
-      echo "All labs stopped (the portal stays on)."
-      exit 0
-    fi
-    c=$(names "$2" | sort -r)
-    [ -n "$c" ] || { echo "No lab container for lab '$2'."; exit 1; }
-    docker stop $c >/dev/null && echo "Lab $2 stopped: $(echo $c)" ;;
-  start)
-    c=$(names "$2")
-    [ -n "$c" ] || { echo "No lab container for lab '$2'. Labs: $(docker ps -a --filter label=ai-lab.control=yes --format '{{.Label "ai-lab.lab"}}' | sort -u | tr '\n' ' ')"; exit 1; }
-    for n in $(needs "$2"); do [ -n "$(names "$n")" ] && docker start $(names "$n") >/dev/null && echo "Lab $n started (Lab $2 needs it)"; done
-    docker start $c >/dev/null && echo "Lab $2 started: $(echo $c)" ;;
+    docker ps -a --filter label=ai-lab.lab --format 'table {{.Label "ai-lab.lab"}}\t{{.Names}}\t{{.Status}}' ;;
+  start|stop)
+    [ "$2" = all ] && [ "$1" = stop ] && { call "stop?lab=all" >/dev/null; echo "All labs stopped (the portal stays on)."; exit 0; }
+    L=$(id_of "$2"); [ -n "$L" ] || { echo "No lab $2"; exit 1; }
+    r=$(call "$1?lab=$L"); echo "$r" | grep -q '"ok": true' && echo "Lab $2: $1 ok$(echo "$r" | grep -q downloading && echo ' (downloading its container first: see the lab page)')" || { echo "Lab $2: $1 failed: $r"; exit 1; } ;;
   check-offline)
     # The lab's promise: no lab container can reach the internet, and only this computer can reach the lab.
     net=ai-security-labs_default; ok=1

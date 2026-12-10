@@ -64,7 +64,7 @@ services:
   lab-presidio-analyzer:
     # Lab B3: Microsoft Presidio - the real PII detector (finds names, locations, cards, emails... by meaning).
     # Part of the gateway stack; LiteLLM's presidio guardrail calls it. ~1.5 GB RAM (a spaCy model).
-    image: mcr.microsoft.com/presidio-analyzer:latest
+    image: mcr.microsoft.com/presidio-analyzer:latest@sha256:286e3fa7f3a7426e775e8564fe1870f1ba8f999d3ab8bbb8cc46a44355d9d6e9
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-presidio-analyzer
     restart: unless-stopped
@@ -73,7 +73,7 @@ services:
 
   lab-gateway-db:
     # Lab B2: the gateway's database (keys, budgets, logs). Starts before lab-gateway (ai-lab.order).
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-gateway-db
     restart: unless-stopped
@@ -91,7 +91,7 @@ services:
 
   lab-gateway:
     # Lab B2: LiteLLM, the AI gateway, in front of Lab B's model. Its admin page: http://<vm>:4000/ui
-    image: ghcr.io/berriai/litellm:v1.109.1
+    image: ghcr.io/berriai/litellm:v1.109.1@sha256:11175975a3093e05e92faee2fe2fe3412a3ae2fcaa849eb0fe25d5f0d8bcb2e9
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-gateway
     restart: unless-stopped
@@ -120,7 +120,7 @@ services:
 
   lab-litellm-sdk:
     # Lab B3 deployment mode 2 (SDK / in-process): LiteLLM used as a library, no proxy server.
-    image: ghcr.io/berriai/litellm:v1.109.1
+    image: ghcr.io/berriai/litellm:v1.109.1@sha256:11175975a3093e05e92faee2fe2fe3412a3ae2fcaa849eb0fe25d5f0d8bcb2e9
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-litellm-sdk
     restart: unless-stopped
@@ -135,7 +135,7 @@ services:
     # Lab B3 step 5: LLM Guard API (Protect AI, MIT) = an open-source stand-in for Aim's self-hosted "Outpost":
     # a scanner service the APP asks out-of-band ("is this prompt / reply OK?") before and after calling the model.
     # Big image (~10 GB on disk); its scanner models (~2 GB) download once into the llmguard-models volume.
-    image: laiyer/llm-guard-api:0.3.16
+    image: laiyer/llm-guard-api:0.3.16@sha256:bea3efb1220ad18149b73de625c55e6d835bf8b45023a089a3762012a86550ba
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-llmguard
     restart: unless-stopped
@@ -149,7 +149,7 @@ services:
 
   lab-litellm-chain:
     # Lab B3 deployment mode 3 (chained): nginx in front of the LiteLLM gateway.
-    image: nginx:1.27-alpine
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-litellm-chain
     restart: unless-stopped
@@ -336,7 +336,7 @@ services:
   # ---- Tools with their own login page (the Tools page in the lab picker). Logins: lab/.env ----
   lab-webui:
     # Open WebUI: a ChatGPT-like page for the lab's local models (Lab B's Ollama). http://<vm>:3000
-    image: ghcr.io/open-webui/open-webui:v0.13.3-slim
+    image: ghcr.io/open-webui/open-webui:v0.13.3-slim@sha256:8faf917243afee55e042b10ddc08ed6ae6fa9c62522c7e14d81e7cf2922325ae
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-webui
     restart: unless-stopped
@@ -357,7 +357,7 @@ services:
 
   lab-phoenix:
     # Arize Phoenix: see every prompt, reply and token count (traces), here from the LiteLLM gateway (Lab B2). http://<vm>:6006
-    image: arizephoenix/phoenix:21.1.0
+    image: arizephoenix/phoenix:21.1.0@sha256:09ec48906c054a27dd09a88c8e6bcc24fe89649d3ecc94d3a8ed394e21279b31
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-phoenix
     restart: unless-stopped
@@ -393,14 +393,15 @@ services:
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-control
     restart: unless-stopped
-    user: "1000:${DOCKER_GID:-988}"   # your user + the docker group (find its number: getent group docker)
+    user: "${LAB_UID:-1000}:${DOCKER_GID:-988}"   # your user + the docker group (setup.sh fills both in)
     environment:
-      CONTROL_TOKEN: ${CONTROL_TOKEN:-}   # empty here (no published port); required on another system (compose.split.yaml)
+      LAB_UPDATE_URL: ${LAB_UPDATE_URL:-https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/versions.json}
     labels:
       ai-lab.role: control
     # No ports: only the portal can reach it, on the lab's Docker network.
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/spec:ro          # compose.json (the lab definitions, from setup.sh), VERSION
 
 
   # ---------- Labs added 2026-12-02 (A4, A5, B4, B5, C2, C3, D4, D5, E3, G2, H2). Same small image as Labs D to I; code mounted from ./labs ----------
@@ -572,7 +573,7 @@ services:
     # The only way in: every lab page and tool, on 127.0.0.1 (this computer only, not your network). It is the only
     # container that has a second network ("edge"); it forwards your browser's requests into the lab and nothing else.
     # Every other container is on the "default" network, which is internal: it has no route to the internet.
-    image: nginx:1.27-alpine
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     env_file: [tz.env]
     container_name: lab-front
     restart: unless-stopped

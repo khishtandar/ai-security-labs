@@ -9,3 +9,5 @@ my_preferences.txt
 .tiny_llm_history
 __pycache__/
 *.pyc
+compose.json
+.previous_version

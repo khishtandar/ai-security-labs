@@ -1,4 +1,5 @@
-# lab-control: starts and stops the lab containers (and nothing else). See lab_control.py.
+# lab-control: the lab manager (start / stop / download / update the labs). See lab_control.py.
 FROM python:3.12-alpine
-COPY lab_control.py /lab_control.py
-CMD ["python", "/lab_control.py"]
+WORKDIR /app
+COPY lab_control.py ed25519_verify.py /app/
+CMD ["python", "/app/lab_control.py"]

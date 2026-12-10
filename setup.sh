@@ -2,7 +2,8 @@
 # setup.sh - install AI Security Labs on this computer (Linux with Docker, or Docker Desktop on Windows / macOS).
 #
 #   sh setup.sh            the full lab (about 65 GB of downloads and images)
-#   sh setup.sh --core     without the heaviest optional parts: LLM Guard (Lab B3 step 5) and the 8B model (Labs D, K2)
+#   sh setup.sh --core     without the heaviest optional parts: LLM Guard (Lab 3.3 step 5) and the 8B model (Labs 6.1, 1.4)
+#   sh setup.sh --all-now  also download every lab's container now (otherwise each lab downloads it on its first start)
 #
 # What it does, in order (the internet is used only in steps 3-5):
 #   1. checks Docker, memory and disk
@@ -14,7 +15,8 @@
 #   7. checks that the lab containers cannot reach the internet
 # Run it again at any time: it keeps your .env and your lab data, and only does what is missing.
 set -e
-CORE=0; [ "$1" = "--core" ] && CORE=1
+CORE=0; ALL=0
+for a in "$@"; do case "$a" in --core) CORE=1;; --all-now) ALL=1;; esac; done
 cd "$(dirname "$0")/lab"
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 P=ai-security-labs
@@ -51,10 +53,11 @@ fi
 mkdir -p codejobs     # Lab D4: where the AI's code and its results are handed to the sandbox
 
 say "3/7 Building the lab's images and downloading the public ones (the longest step)"
-SVC=${ASL_SERVICES:-$(docker compose config --services)}     # ASL_SERVICES="..." installs only those (used for tests)
+SVC=${ASL_SERVICES:-$(docker compose config --services)}     # ASL_SERVICES="..." limits this to some labs (used for tests)
 [ "$CORE" = 1 ] && SVC=$(echo "$SVC" | tr ' ' '\n' | grep -v '^lab-llmguard$')
-docker compose build $SVC
-docker compose pull --ignore-buildable $SVC
+docker compose build $SVC                                      # the lab's own images (they can't be downloaded)
+if [ "$ALL" = 1 ]; then docker compose pull --ignore-buildable $SVC; else docker compose pull lab-front; fi
+docker compose config --format json > compose.json && chmod 600 compose.json   # what the lab manager creates labs from
 
 say "4/7 The AI models (Ollama)"
 MODELS="llama3.2:1b llama3.2:3b gemma3:4b llama-guard3:1b nomic-embed-text smollm2:135m"
@@ -73,7 +76,7 @@ if [ ! -f tokenizer/llama3_vocab.json ]; then
 fi
 docker rm -f lab-model-download >/dev/null
 
-if [ "$CORE" = 0 ]; then
+if [ "$CORE" = 0 ] && echo "$SVC" | grep -q lab-llmguard; then
   say "5/7 LLM Guard's scanner models (Lab B3 step 5, about 2 GB)"
   docker volume create ${P}_llmguard-models >/dev/null
   docker rm -f lab-llmguard-download >/dev/null 2>&1 || true
@@ -86,12 +89,13 @@ else
   say "5/7 LLM Guard skipped (--core)"
 fi
 
-say "6/7 Creating the lab containers and starting the portal"
-docker compose up --no-start $SVC
-docker compose start tiny-llm lab-control lab-front
+say "6/7 Starting the portal, the lab manager and the front door"
+echo "The labs themselves are created when you first start them (and download what they need then)."
+docker compose up -d tiny-llm lab-control lab-front
 
 say "7/7 Checking that the lab has no way to the internet"
 sh ./lab check-offline || true
 
 say "Done. Open http://127.0.0.1:8000 (this computer only)."
-echo "Start any lab from its page. Stop everything: ./lab stop all  ·  Passwords: lab/.env"
+echo "Start any lab from its page (its first start downloads what it needs). Stop everything: ./lab stop all"
+echo "Passwords: lab/.env   ·   Check the lab can't reach the internet: ./lab check-offline"
