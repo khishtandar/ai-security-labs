@@ -41,8 +41,8 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); border-radius: 8
 
   <section class="panel">
     <h2>Stop everything</h2>
-    <p class="lede">Stops every lab container on every system, to give the VM its memory back. The portal (these pages), lab-control and the SSH terminal stay on.
-      The same as <code>./lab stop all</code> on the VM.</p>
+    <p class="lede">Stops every lab container on every system, to give this computer its memory back. The portal (these pages), lab-control and the SSH terminal stay on.
+      The same as <code>./lab stop all</code> on this computer.</p>
     <div class="row" style="margin-top:8px"><button type="button" class="btn danger" id="stopAll">Stop all labs</button> <span class="status" id="stopLine"></span></div>
   </section>
 
@@ -56,12 +56,12 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); border-radius: 8
     <h2>What each container is made from</h2>
     <p class="lede" id="imgSum">22 containers. <b>15 are built here</b> from 10 images written for this lab (6 lab services share one Python image, <code>lab-py</code>); <b>7 use ready-made public images</b>, pinned to a version. Built images are made by <code>docker compose build</code> from the folder named in <code>compose.yaml</code>; ready-made ones are pulled.</p>
     <div style="overflow-x:auto"><table id="imgs"></table></div>
-    <div class="short"><b>Always on:</b> <code>tiny-llm</code>, <code>lab-control</code> and <code>lab-ssh</code>. The rest start when you press <b>Start</b> on a lab. Two more containers run on the VM but are <b>not part of this lab</b>: <code>ps-api-explorer</code> (:8080) and <code>ai-security-jupyter</code> (:8888).</div>
+    <div class="short"><b>Always on:</b> <code>tiny-llm</code>, <code>lab-control</code> and <code>lab-ssh</code>. The rest start when you press <b>Start</b> on a lab. Two more containers run on this computer but are <b>not part of this lab</b>: <code>ps-api-explorer</code> (:8080) and <code>ai-security-jupyter</code> (:8888).</div>
   </section>
 
   <section class="panel">
     <h2>Move a lab to another system</h2>
-    <p class="idea">For example the model (Lab 3.1) on a bigger PC, so answers come faster and this VM has more free memory. Pick what moves and type the IP addresses: the page writes the settings and commands for both systems.</p>
+    <p class="idea">For example the model (Lab 3.1) on a bigger PC, so answers come faster and this computer has more free memory. Pick what moves and type the IP addresses: the page writes the settings and commands for both systems.</p>
     <div class="fields">
       <label>This system's IP (the portal)<input id="ip1" spellcheck="false"></label>
       <label>The other system's IP<input id="ip2" value="192.168.1.50" spellcheck="false"></label>

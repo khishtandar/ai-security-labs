@@ -55,7 +55,7 @@
    ["Reset lab", "put a lab back to its first-time state; optionally reset your code changes too", "default clear start over"],
    ["Code & config", "change any lab's code in the browser, restart it, reset to default", "editor edit source"],
    ["Stop all labs", "stop every lab container at once (🔌 Connections)", "memory shutdown"],
-   ["SSH terminal", "SSH to the lab VM in the browser (>_ SSH in the bar)", "shell console"],
+   ["SSH terminal", "SSH to this computer in the browser (>_ SSH in the bar)", "shell console"],
    ["Connections and ports", "every container, its ports, which system runs it, how to move the model", "network docker"],
    ["Risk coverage", "87 enterprise AI risks, tagged OWASP / Agentic / ATLAS / NIST, with the lab that proves each", "owasp mitre nist matrix"],
    ["Course deck", "the course slide deck, with 3 “Lab X explained” slides per lab (the 3rd = real use cases) (📽 in the bar opens this lab's slide)", "slides presentation"],

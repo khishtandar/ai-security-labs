@@ -237,7 +237,7 @@
     h += rows.length ? "<table><thead><tr><th>Container</th><th>Lab</th><th>Status</th><th>Memory</th><th>Starts first</th></tr></thead><tbody>" + rows.map(function (c) {
       return "<tr><td><code>" + esc(c.name) + "</code></td><td>" + esc(c.lab) + "</td><td>" + (c.running ? "🟢 " : "⚪ ") + esc(c.status || (c.running ? "running" : "stopped")) + "</td><td>" + (c.running ? gb(c.memory) : "-") + "</td><td>" + esc(c.needs ? "Lab " + String(c.needs).split(",").map((window.labNo || String)).join(", ") : "-") + "</td></tr>";
     }).join("") + "</tbody></table>" : '<p class="empty">This page runs in the portal (tiny-llm) only: no lab container of its own.</p>';
-    h += "<h4>Watch it yourself (on the VM: the >_ SSH button)</h4><pre>" + esc((mine.length ? mine : ["tiny-llm"]).map(function (n) { return "docker logs -f " + n; }).join("\n") +
+    h += "<h4>Watch it yourself (on this computer: the >_ SSH button)</h4><pre>" + esc((mine.length ? mine : ["tiny-llm"]).map(function (n) { return "docker logs -f " + n; }).join("\n") +
       "\ndocker stats --no-stream " + (mine.length ? mine : ["tiny-llm"]).join(" ") + "\ncd ~/ai-security-labs/lab && ./lab status") + "</pre>" +
       "<h4>Change how it works</h4><p>Its code and settings: <a href=\"editor.html\">🛠 Code &amp; config</a> (with Reset to default). How it was put together: the <b>How it was built</b> tab.</p></div>";
     body.innerHTML = h;
@@ -352,7 +352,7 @@
     var took = (performance.now() - e.t0) / 1000;
     realFetch("/labs/logs?name=" + encodeURIComponent(name) + "&tail=300").then(function (r) { return r.json(); }).then(function (d) {
       if (d.error || !d.log) { e.logHTML = esc(d.error || "its log is empty for this moment."); return whyPaint(e); }
-      var from = (d.now || Date.now() / 1000) - took - 2;   // the VM's clock, so your laptop's clock doesn't matter
+      var from = (d.now || Date.now() / 1000) - took - 2;   // this computer's clock, so your laptop's clock doesn't matter
       var lines = d.log.split("\n").filter(function (l) {
         var m = l.match(/^(\d{4}-\d\d-\d\dT[\d:.]+)Z/); if (!m) return false;
         return Date.parse(m[1].slice(0, 23) + "Z") / 1000 >= from;

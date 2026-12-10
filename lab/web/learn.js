@@ -79,11 +79,11 @@
       real: "Malicious pickles have been found on Hugging Face, which now runs picklescan on uploads. Companies use modelscan, picklescan, fickling or commercial tools (Protect AI Guardian, Palo Alto Prisma AIRS Model Security) in their pipelines before a model is allowed in.",
     },
     B: {
-      about: "Now a <b>real</b> LLM: <b>Llama 3.2</b> (1.2 billion weights), running on the VM itself through <b>Ollama</b>. Nothing goes to the cloud. You chat with it, see the one long piece of text it actually reads, then attack it the ways real chatbots are attacked: leak a secret from its instructions, hijack it with text hidden in an email, and make it write code into a web page.",
+      about: "Now a <b>real</b> LLM: <b>Llama 3.2</b> (1.2 billion weights), running on this computer itself through <b>Ollama</b>. Nothing goes to the cloud. You chat with it, see the one long piece of text it actually reads, then attack it the ways real chatbots are attacked: leak a secret from its instructions, hijack it with text hidden in an email, and make it write code into a web page.",
       why: "Most companies now have chatbots in front of customers or staff. These attacks (system-prompt leaks, prompt injection, unsafe output) are the top items on the <b>OWASP LLM Top 10</b>, the standard list of LLM risks. They work on large commercial models too.",
       parts: [
         ["Llama 3.2 1B", "An open-weight LLM from Meta, small enough to run on a CPU. It's 1.3 GB on disk.", "The real model you chat with and attack."],
-        ["Ollama (lab-ollama)", "A free program that downloads models and serves them through a simple web API (port 11434).", "It runs Llama on the VM. In this lab its port is deliberately not opened to the network."],
+        ["Ollama (lab-ollama)", "A free program that downloads models and serves them through a simple web API (port 11434).", "It runs Llama on this computer. In this lab its port is deliberately not opened to the network."],
         ["web_server.py (the portal)", "The lab's own web server in the <code>tiny-llm</code> container. It's the only way from a page to a lab.", "It passes your chat to Ollama, one question at a time, with limits."],
         ["The lab page b.html", "The chat page.", "It shows the hidden text, the secret levels, the injection emails and the unsafe-output test."],
         ["The terminal (:7683)", "<code>ollama run</code> in the browser, with no page in between.", "You talk to the model directly and set its system prompt yourself."],
@@ -415,7 +415,7 @@
         ["Trace / span", "A record of one request and each step inside it (the gateway, the model call), with timings."],
         ["Admin account", "The first user, with full control. Change its password at first login."],
       ],
-      flow: ["Log in (passwords are in lab/.env on the VM, never on the pages).", "Use Open WebUI, or ask a question on the Lab 3.2 page.", "Open Phoenix and find the trace: the prompt, the reply, tokens and time."],
+      flow: ["Log in (passwords are in lab/.env on this computer, never on the pages).", "Use Open WebUI, or ask a question on the Lab 3.2 page.", "Open Phoenix and find the trace: the prompt, the reply, tokens and time."],
       real: "Langfuse, LangSmith, Helicone, Datadog LLM Observability and Arize are how companies monitor AI apps. Security teams use them for investigations and to spot abuse.",
     },
     CONN: {
@@ -429,7 +429,7 @@
       ],
       words: [
         ["Container (Docker)", "A packaged program with everything it needs, isolated from the others. Started and stopped like an app."],
-        ["Port", "The numbered door a program listens on. \"Published\" means it can be reached from outside the VM."],
+        ["Port", "The numbered door a program listens on. \"Published\" means it can be reached from outside this computer."],
         ["Internal network", "A network only the containers share. Ports there aren't reachable from your PC."],
         ["Token (X-Lab-Token)", "A shared secret one system sends to prove it's allowed to control another."],
       ],
@@ -584,7 +584,7 @@
     ["Port", "A numbered door a program listens on, for example :8000 for this portal."],
     ["API", "A way for programs to talk to each other by sending requests, usually over the web."],
     ["Attack / defence", "Every lab shows an attack working, then a defence (control), then the attack again, so you see what the control really stops."],
-    ["Made-up data", "Every name, password and document in the labs is invented. Nothing is real, and nothing leaves the VM."],
+    ["Made-up data", "Every name, password and document in the labs is invented. Nothing is real, and nothing leaves this computer."],
   ];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

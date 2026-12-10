@@ -43,7 +43,7 @@ services:
       ai-lab.role: portal
     volumes:
       # the whole folder: edits to tiny_llm.py, my_lessons.txt (/teach), the
-      # arrow history and the pages in web/ are all saved here on the VM, no rebuild needed
+      # arrow history and the pages in web/ are all saved here on this computer, no rebuild needed
       - ./:/app
       - ../deck:/app/web/deck:ro   # the course deck, served by the portal at /deck/ (📽 in the lab bar)
 

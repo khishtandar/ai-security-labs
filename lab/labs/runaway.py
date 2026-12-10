@@ -7,7 +7,7 @@ is a paid model call. The lab counts the REAL tokens Ollama reports and prices t
 projects the cost to 1,000 users a day.
 
 Controls (each a switch):
-  max_steps   stop after N model calls (the lab itself never goes past 15, to keep the VM free)
+  max_steps   stop after N model calls (the lab itself never goes past 15, to keep the Disk free)
   budget      stop when this run's cost passes $X
   breaker     stop when the same tool is called with the same arguments 3 times (a circuit breaker)
   kill        a kill switch: POST /kill stops a running agent at the next step

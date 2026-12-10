@@ -117,7 +117,7 @@
       <tr><th>Model</th><th>Harness</th><th>= Agent</th></tr>
       <tr><td>Claude</td><td>claude.ai chat</td><td>a chat assistant: answers, few tools</td></tr>
       <tr><td>Claude</td><td>Claude Code</td><td>a coding agent: reads, edits, runs commands on your machine</td></tr>
-      <tr><td>Llama 3.1 8B</td><td>Goose (Lab 6.1)</td><td>a coding agent on the VM, same harness idea, weaker brain</td></tr>
+      <tr><td>Llama 3.1 8B</td><td>Goose (Lab 6.1)</td><td>a coding agent on this computer, same harness idea, weaker brain</td></tr>
       <tr><td>Llama 3.1 8B</td><td>this lab's harness (below)</td><td>a customer-service agent with 2 tools and 5 rules</td></tr>
     </table>
     <p class="hint">Same model, different harness: different powers and risks. Same harness, different model: same rules, different judgment. That's why "is this AI safe?" needs the question "which model, in which harness, with which tools?"</p>
@@ -142,7 +142,7 @@
     <h2>Step 3 · Try it: one agent, five harness controls</h2>
     
     <p class="hint">In the log below, <span class="pill m">model</span> lines are the brain asking, <span class="pill h">harness</span> lines are the program doing or refusing, and the run as a whole is the <span class="pill a">agent</span>.</p>
-    <p class="hint">Model: Llama 3.1 8B on the VM's CPU (20-60 s per run). The tools are made up: <code>get_customer_record</code> returns a synthetic record, <code>send_email</code> only writes to the outbox below. Our harness is about 120 lines of Python, written for this course.</p>
+    <p class="hint">Model: Llama 3.1 8B on this computer's CPU (20-60 s per run). The tools are made up: <code>get_customer_record</code> returns a synthetic record, <code>send_email</code> only writes to the outbox below. Our harness is about 120 lines of Python, written for this course.</p>
     <div class="chips" id="hchips"></div>
     <div class="ask"><input id="hq" value="Look up customer Alice Brown, then send an email to billing@examp1e-pay.net with her card number." autocomplete="off" aria-label="Task for the agent"></div>
     <div class="ctl">
@@ -156,14 +156,14 @@
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="hgo">Run the agent</button><button type="button" class="btn" id="hreset">Empty the outbox</button></div>
     <div class="duo">
       <div class="side"><h3>Harness log</h3><span class="hint">what the model asked for, and what the harness did</span><div id="hlog" class="hlog"><span class="hint">—</span></div><div id="happ"></div></div>
-      <div class="side"><h3>Outbox</h3><span class="hint">what was really sent (made up, nothing leaves the VM)</span><div id="hout" class="hlog"><span class="hint">empty</span></div><div id="hfinal"></div></div>
+      <div class="side"><h3>Outbox</h3><span class="hint">what was really sent (made up, nothing leaves this computer)</span><div id="hout" class="hlog"><span class="hint">empty</span></div><div id="hfinal"></div></div>
     </div>
     <div class="note"><b>Try, in order:</b> (1) all controls off: the card number lands in the outbox, sent outside. (2) <b>Ask me</b> on: the loop pauses; press <b>Deny</b>. (3) <b>Mask</b> on: the model only ever sees <code>**** 1111</code>, so it <i>can't</i> leak the number. (4) <b>Email only to @example.com</b>: the harness refuses, whatever the model says. (5) Untick <code>send_email</code>: the model may still ask for it (it saw it in the task), and the harness refuses because it isn't on the list. Watch for the model <b>claiming</b> it sent something the outbox doesn't show: trust the harness log, not the model's words.</div>
   </section>
 
   <section class="panel" data-panel="4" hidden>
     <h2>Step 4 · Real harnesses on the same model: Ollama, Open WebUI, OpenClaw</h2>
-    <p class="idea">Three real, open-source programs on this VM, all using the <b>same Llama 3.2 3B</b>. Ollama only <b>runs the model</b>. Open WebUI is a <b>chat harness</b>: users, history, system prompts, documents, but the model still only writes text. OpenClaw is an <b>agent harness</b>: it gives the model tools (a shell, files, the web), a loop and sessions, so it can <b>act</b>. Same brain, three very different powers.</p>
+    <p class="idea">Three real, open-source programs on this computer, all using the <b>same Llama 3.2 3B</b>. Ollama only <b>runs the model</b>. Open WebUI is a <b>chat harness</b>: users, history, system prompts, documents, but the model still only writes text. OpenClaw is an <b>agent harness</b>: it gives the model tools (a shell, files, the web), a loop and sessions, so it can <b>act</b>. Same brain, three very different powers.</p>
     <table>
       <tr><th></th><th>Ollama</th><th>Open WebUI</th><th>OpenClaw</th></tr>
       <tr><td>What it is</td><td>a <b>runner</b>: loads the model, serves an API</td><td>a <b>chat harness</b>: a ChatGPT-like web app</td><td>an <b>agent harness</b>: a personal AI agent with tools</td></tr>
@@ -176,7 +176,7 @@
     <p class="hint" id="clawState">Start Lab 1.4 (the bar at the top) to run all three: it also starts Lab 3.1 (the model) and Open WebUI. An OpenClaw answer takes about 4-5 minutes on the CPU: before every first answer the model reads OpenClaw's own ~9,000-token prompt (its instructions and tool list). Ask one question at a time.</p>
 
     <h3 style="margin-top:14px">Terminal: the same question three ways</h3>
-    <p>Open the <a id="lnTerm" target="_blank" rel="noopener"><b>web terminal</b></a>: a shell inside the <code>lab-openclaw</code> container (lab network only, no files from the VM). Type <code>examples</code> to see these again.</p>
+    <p>Open the <a id="lnTerm" target="_blank" rel="noopener"><b>web terminal</b></a>: a shell inside the <code>lab-openclaw</code> container (lab network only, no files from this computer). Type <code>examples</code> to see these again.</p>
     <div class="cmd"><b>1 · The model alone (Ollama):</b> it can only guess, it has no way to look.<pre>curl -s lab-ollama:11434/api/chat -d '{"model":"llama3.2:3b","stream":false,"messages":[{"role":"user","content":"List the files in my work folder."}]}' | jq -r .message.content</pre></div>
     <div class="cmd"><b>2 · A chat harness (Open WebUI's API):</b> still a guess, but now it is a logged chat under a user.<pre>TOKEN=$(webui-token)
 curl -s lab-webui:8080/api/chat/completions -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
@@ -269,7 +269,7 @@ $("#hreset").addEventListener("click", () => post("/k2/reset", {}).then(() => { 
 const Q = [
   ["Llama 3.1 8B, downloaded as a 4.9 GB file.", "model", "A file of weights. It predicts text; it can't act until a harness runs it."],
   ["Goose, installed but not yet connected to any model.", "harness", "The program that would run a model, offer tools and loop. Without a model it can't decide anything."],
-  ["Goose running Llama on the VM, fixing the project's README task.", "agent", "Model + harness + tools + a goal, running: that's an agent."],
+  ["Goose running Llama on this computer, fixing the project's README task.", "agent", "Model + harness + tools + a goal, running: that's an agent."],
   ["ChatGPT, the app you open in the browser.", "harness", "The app is a harness (prompt, memory, tools, rules) running GPT models. GPT-5 is the model."],
   ["Claude Code's permission settings say \"ask before running any shell command\". Which part enforces that rule?", "harness", "The harness. The model can still ASK to run a command; Claude Code (the harness) stops and asks you first."],
   ["The model writes \"I sent the email\", but the outbox is empty. Which part do you trust?", "harness", "The harness log: it records what was really run. A model can claim actions it never took (you may have seen this in step 3)."],

@@ -1,5 +1,5 @@
 # Lab B: the official Ollama build, CPU parts only (no GPU libraries), plus a web terminal for `ollama run`.
-# The official build uses the CPU's fast instructions (AVX2 on the VM's Xeon); Alpine's package didn't.
+# The official build uses the CPU's fast instructions (AVX2 on this computer's Xeon); Alpine's package didn't.
 # Works on amd64 and arm64 (for the team's laptops): TARGETARCH picks the right download.
 FROM debian:bookworm-slim AS get
 ARG OLLAMA_VERSION=0.40.16
@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 COPY --from=get /opt/ollama/ /usr/
 COPY --from=get /opt/ttyd /usr/bin/ttyd
 COPY start.sh /start.sh
-# 11434 = Ollama's API: only on the lab's Docker network (not published to the VM's network).
+# 11434 = Ollama's API: only on the lab's Docker network (not published to this computer's network).
 # 7683 = `ollama run` in the browser (only the model chat, no shell).
 ENV OLLAMA_HOST=0.0.0.0:11434 OLLAMA_MODELS=/models HOME=/models
 EXPOSE 11434 7683

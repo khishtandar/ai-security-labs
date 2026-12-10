@@ -99,7 +99,7 @@ ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font
       <span class="lede" id="keyNote"></span>
     </div>
     <div class="short"><b>Who holds which key:</b> the gateway's <b>master key</b> (it can make and block keys) stays on the lab server; this page never sees it. The three keys above are the lab's demo keys, shown so you can play with them. Prices are <b>made up</b>: local models cost nothing, so these give the limits something to count.</div>
-    <p class="lede">The gateway's own admin page: <a id="uiLink" target="_blank" rel="noopener"></a> (user <code>admin</code>; the password is in <code>lab/.env</code> on the VM, readable only by you).</p>
+    <p class="lede">The gateway's own admin page: <a id="uiLink" target="_blank" rel="noopener"></a> (user <code>admin</code>; the password is in <code>lab/.env</code> on this computer, readable only by you).</p>
   </section>
 
   <section class="panel" data-panel="2" hidden>
@@ -160,7 +160,7 @@ ol.results { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; font
     <p class="idea">So far the lab page called the gateway. Now a <b>real chat app</b> does: <b>Open WebUI</b> (a ChatGPT-like app, open source) uses the gateway as its model provider with the <b>intern's key</b>. Every chat is checked, limited and logged by the gateway, exactly like a company app.</p>
     <div class="row"><button type="button" class="btn primary" id="owStart">Start Open WebUI</button><a class="btn" id="owOpen" target="_blank" rel="noopener">Open Open WebUI ↗</a><span class="hint" id="owState"></span></div>
     <ol class="owsteps">
-      <li>Sign in as <code>admin@lab.local</code>. The password is in <code>lab/.env</code> on the VM (logins are never shown on lab pages).</li>
+      <li>Sign in as <code>admin@lab.local</code>. The password is in <code>lab/.env</code> on this computer (logins are never shown on lab pages).</li>
       <li>Click your name (bottom left) → <b>Admin Panel</b> → <b>Settings</b> → <b>Connections</b>. Turn <b>OpenAI API</b> on, press <b>+</b> and add:
         <table class="owt"><tr><td>URL</td><td><code>http://lab-gateway:4000/v1</code></td><td><button type="button" class="btn" data-copy="http://lab-gateway:4000/v1">Copy</button></td></tr>
         <tr><td>Key</td><td><code id="owKey">(start Lab 3.2 and make the keys in step 1)</code></td><td><button type="button" class="btn" id="owKeyCopy">Copy</button></td></tr></table>

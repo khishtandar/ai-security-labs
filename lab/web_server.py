@@ -236,7 +236,7 @@ def ollama(path, body=None, timeout=10):
 
 # ---------- Auto-stop (written for this course) ----------
 # Every lab stops by itself LAB_AUTOSTOP_MIN minutes (default 60) after it starts, so a forgotten lab doesn't
-# hold the VM's memory. The lab bar shows the time left and a "+1 h" button. A lab that other labs need
+# hold this computer's memory. The lab bar shows the time left and a "+1 h" button. A lab that other labs need
 # (most need Lab B, the model) is kept on until the last lab that needs it stops: starting or extending a lab
 # also moves the deadline of every lab it needs (and what those need) to at least its own.
 # Labs started some other way (./lab start, docker) get a timer when the watcher first sees them running.

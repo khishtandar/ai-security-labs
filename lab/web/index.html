@@ -585,7 +585,7 @@ body.eng-weights span.wonly { display: inline; }
         <li><b>Real or teaching shortcut:</b> parts are labelled <span class="rtag same">same as real</span>, <span class="rtag partly">partly real</span> or <span class="rtag shortcut">teaching shortcut</span>. Inside each step, a <b>dashed box</b> surrounds the exact part that is simpler than a real LLM (purple = teaching shortcut, amber = simplified), with a "Real LLMs: …" line saying what they do instead.</li>
         <li><b>Settings:</b> move <b>Temperature</b>, or cut the candidate words before the dice with <b>top-k</b> (keep only the k most likely) and <b>top-p</b> (keep the most likely words that cover p of the chance); switch <b>Attention</b> off, or <b>Stage 1 pretraining</b> off (chat lines only, exactly like <code>tiny_llm.py</code>) at any time; the current word is worked out again with the same dice. Watch step 6 (<b>Temperature</b>): top-k / top-p remove the unlikely words, so only the survivors go into the dice. <b>Defaults</b> puts them back (temperature 0.5, top-k/top-p off, attention on, counting model) and keeps your lessons, like <code>/defaults</code>.</li>
         <li><b>Keys:</b> <span class="kbd">→</span> / <span class="kbd">Space</span> = next, <span class="kbd">←</span> = back (7 steps and Guided tour). <b>Auto / Light / Dark</b> at the top right changes the theme.</li>
-        <li><b>Your lessons and comparisons</b> stay in this browser. They don't change the program on the VM.</li>
+        <li><b>Your lessons and comparisons</b> stay in this browser. They don't change the program on this computer.</li>
       </ul>
     </details>
   </section>
@@ -686,7 +686,7 @@ body.eng-weights span.wonly { display: inline; }
 
   <details class="panel termbox" id="termBox">
     <summary>Run the real program here (tiny_llm.py)</summary>
-    <p class="muted" style="margin:8px 0">The same program as <code>docker exec -it tiny-llm python tiny_llm.py</code>, in your browser. Type a question, or <code>/help</code>, <code>/explain</code>, <code>/temp 0</code>. Lessons you teach here with <code>/teach</code> are saved on the VM. If it ends (quit), close and open this panel again.</p>
+    <p class="muted" style="margin:8px 0">The same program as <code>docker exec -it tiny-llm python tiny_llm.py</code>, in your browser. Type a question, or <code>/help</code>, <code>/explain</code>, <code>/temp 0</code>. Lessons you teach here with <code>/teach</code> are saved on this computer. If it ends (quit), close and open this panel again.</p>
     <div class="row" style="margin-bottom:8px"><a id="termLink" target="_blank" rel="noopener">Open it in a new tab ↗</a></div>
     <iframe id="termFrame" title="tiny_llm.py in the browser"></iframe>
   </details>
@@ -697,7 +697,7 @@ body.eng-weights span.wonly { display: inline; }
       <span id="insideBadge" class="badge"></span>
     </div>
     <div class="reality shortcut" style="margin:10px 0 0"><span class="rchip">Teaching shortcut</span><span>Real LLMs have no notebook you can read. What they know is spread over billions of numbers, like the Weights model page shows on a small scale. The notebook exists so you can see inside.</span></div>
-    <p class="muted adv" style="margin:10px 0 0;max-width:80ch">This is all of it. tiny-llm has no other knowledge: the training lines, the tally sheets counted from them (notebook 1) and the topic links used by attention (notebook 2). It is the same as <code>notebook.txt</code> on the VM, and it changes live when you teach a lesson. Lesson tallies are shown in orange.</p>
+    <p class="muted adv" style="margin:10px 0 0;max-width:80ch">This is all of it. tiny-llm has no other knowledge: the training lines, the tally sheets counted from them (notebook 1) and the topic links used by attention (notebook 2). It is the same as <code>notebook.txt</code> on this computer, and it changes live when you teach a lesson. Lesson tallies are shown in orange.</p>
     <div class="stats" id="stats"></div>
     <div class="tabs" role="tablist" aria-label="Inside the model">
       <button type="button" role="tab" data-tab="train" aria-selected="false">Training data</button>
@@ -999,7 +999,7 @@ body.eng-weights span.wonly { display: inline; }
         <span class="loopnote" id="engineBusy"></span>
       </div>
       <p class="enginenote conly" style="margin:8px 0 0">The counting model from the 7 steps. Every lesson adds tallies you can read in the notebook.</p>
-      <p class="enginenote wonly" style="margin:8px 0 0">The weights model, trained <b>in your browser</b> with the same recipe as <code>tiny_llm.py</code> (12 numbers per word, 40 rounds). Every lesson means training again from the start: about 1 second. The clean version is trained the same way, so the only difference is your lessons. Its numbers differ a little from the VM's <code>weights.json</code>, because the random start differs.</p>
+      <p class="enginenote wonly" style="margin:8px 0 0">The weights model, trained <b>in your browser</b> with the same recipe as <code>tiny_llm.py</code> (12 numbers per word, 40 rounds). Every lesson means training again from the start: about 1 second. The clean version is trained the same way, so the only difference is your lessons. Its numbers differ a little from this computer's <code>weights.json</code>, because the random start differs.</p>
       <div class="scroll" style="margin-top:12px"><table class="tbl attacklist">
         <tr><th>Attack</th><th>What it targets</th><th>Defense on this page</th><th>Does it stop it? (tested here)</th></tr>
         <tr><td>Data poisoning</td><td>the training data</td><td>Test before training (eval gate)</td><td><span class="conly"><span class="badge yes">partly</span> blocks the lesson once it changes a known answer; a single copy slips in first</span><span class="wonly"><span class="badge yes">false alarms</span> blocks every lesson, even harmless ones: training again flips close-call answers. Real pipelines compare scores with a tolerance and a fixed random seed</span></td></tr>
@@ -1215,7 +1215,7 @@ ask 24 questions     19 of 21 the same
     </section>
   </div>
 
-  <footer class="adv">Model logic copied from <code>tiny_llm.py</code> (counting model, CONTEXT_SIZE 3, ATTENTION_STRENGTH 40, max 30 words). With <b>Stage 1 pretraining</b> switched off, every number at temperature 0 matches the Python program (it trains its chat model on the 18 chat lines only). Above 0 the dice are random, so runs differ, just like the real program. Lessons you teach on this page stay in this browser only; they are not shared with the program on the VM.</footer>
+  <footer class="adv">Model logic copied from <code>tiny_llm.py</code> (counting model, CONTEXT_SIZE 3, ATTENTION_STRENGTH 40, max 30 words). With <b>Stage 1 pretraining</b> switched off, every number at temperature 0 matches the Python program (it trains its chat model on the 18 chat lines only). Above 0 the dice are random, so runs differ, just like the real program. Lessons you teach on this page stay in this browser only; they are not shared with the program on this computer.</footer>
 </div>
 
 <script>

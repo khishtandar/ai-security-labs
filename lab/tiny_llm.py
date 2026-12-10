@@ -1270,7 +1270,7 @@ cut text into tokens, guess the next word, pick one, add it, repeat.
 It runs in Docker on your machine, in ~/ai-security-labs/lab.
 """),
 ("Start the program", """
-Connect to the VM from PowerShell:   ssh you@your-machine
+Connect to this computer from PowerShell:   ssh you@your-machine
 Check the container is running:     docker ps --filter name=tiny-llm
 
 Normal mode (only the answer):       docker exec -it tiny-llm python tiny_llm.py
@@ -1397,7 +1397,7 @@ TEACH (live, inside the program):
 SEE WHAT IT LEARNED (the notebook):
   Every time it trains (start, /teach, /reset) it writes everything it learned to
   ~/ai-security-labs/lab/notebook.txt: the tally sheets (which word came after
-  which) and the topic links (for attention). Read it on the VM with:
+  which) and the topic links (for attention). Read it on this computer with:
     less ~/ai-security-labs/lab/notebook.txt        (q = quit, / = search)
   Teach something, open it again, and search for your new words.
 
@@ -1486,7 +1486,7 @@ Undo everything afterwards with /reset (then yes).
 
 Defenses (and which attack each one stops): the Attacks page, and ~/ai-security-labs/FINDINGS.md.
 """),
-("Manage the container (on the VM)", """
+("Manage the container (on this computer)", """
   Is it running?      docker ps --filter name=tiny-llm
   Start it            cd ~/ai-security-labs/lab && docker compose up -d
   Restart it          docker restart tiny-llm

@@ -55,7 +55,7 @@
       tests: ["Load trojan → the code ran and the secret appeared in the attacker's log.", "Scan → trojan CRITICAL 'unsafe operator system from posix'; the other two clean."] },
 
     B: { when: "2026-11-14",
-      summary: "A real small LLM (Llama 3.2 1B) on the VM's CPU with Ollama, behind the portal, attacked six ways.",
+      summary: "A real small LLM (Llama 3.2 1B) on this computer's CPU with Ollama, behind the portal, attacked six ways.",
       steps: [
         "First try: Alpine's ollama package inside the portal: only ~5 tokens/s (it didn't load the AVX2 CPU library on this Xeon).",
         "Moved to its own container: <code>ollama/Dockerfile</code> downloads the <b>official Ollama 0.40.16</b> build (CPU parts only, amd64 + arm64) and ttyd. → <b>31 tokens/s</b>.",
@@ -236,14 +236,14 @@
     "<li><b>lab-control</b>: the only container with the Docker socket; Start / Stop / Stop all / logs, only for labelled containers.</li>" +
     "<li><b>The pages</b>: <code>web/labs.js</code> (the bar, guides, diagrams), <code>web/labkit.css/js</code>, <code>web/hood.js</code> (🔍 Under the hood), this file <code>web/built.js</code>.</li>" +
     "<li><b>Code you can change</b>: mounted read-only into each container, editable on <a href=\"editor.html\">🛠 Code &amp; config</a>, with Reset to default (<code>tiny-llm/defaults/</code>).</li>" +
-    "<li>All data is made up; nothing leaves the VM; safety rules in <code>PLAN.md</code>.</li></ul>";
+    "<li>All data is made up; nothing leaves this computer; safety rules in <code>PLAN.md</code>.</li></ul>";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   window.labBuiltHTML = function (l) {
     var b = B[l.id];
     var h = '<div class="labdiag-card labguide"><h2>How ' + (l.tool ? esc(l.name) : "Lab " + esc((window.labNo || String)(l.id)) + " · " + esc(l.name)) + " was built</h2>";
     if (!b) return h + "<p class=\"labdiag-sub\">No build notes for this page.</p>" + COMMON + "</div>";
-    h += '<p class="labguide-goal">' + b.summary + '</p><p class="labdiag-sub">Built ' + esc(b.when) + ". Every step below was done on the VM; the code is in <code>~/ai-security-labs/lab/</code>.</p>";
+    h += '<p class="labguide-goal">' + b.summary + '</p><p class="labdiag-sub">Built ' + esc(b.when) + ". Every step below was done on this computer; the code is in <code>~/ai-security-labs/lab/</code>.</p>";
     h += "<h3>What was done, in order</h3><ol>" + b.steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>";
     if (b.files.length) h += "<h3>The files</h3><ul>" + b.files.map(function (f) {
       return "<li><code>tiny-llm/" + esc(f[0]) + "</code>: " + esc(f[1]) + (EDITABLE.indexOf(f[0]) >= 0 ? ' · <a href="editor.html#' + encodeURIComponent(f[0]) + '">view / edit</a>' : "") + "</li>";

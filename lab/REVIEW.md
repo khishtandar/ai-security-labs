@@ -20,7 +20,7 @@ At the end: side questions (context window, tallies, parameters vs run.c, tool u
 
 ### Where it is
 
-At the top of `tiny_llm.py`, lines 62–84. Open it on the VM to follow along:
+At the top of `tiny_llm.py`, lines 62–84. Open it on this computer to follow along:
 ```
 nano +62 ~/ai-security-labs/lab/tiny_llm.py
 ```

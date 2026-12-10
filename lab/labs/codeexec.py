@@ -12,7 +12,7 @@ Extra defenses:
   check    read the code BEFORE running it (Python's own parser, ast): refuse network, shell, os and file writes
   data     tell the model the file is data, never instructions (helps, never enough on its own)
 The "attacker's server" collector.examp1e-data.net is a catcher inside this container (compose: extra_hosts), so
-nothing leaves the VM. GET /caught shows what it received.
+nothing leaves this computer. GET /caught shows what it received.
 """
 import ast
 import json

@@ -170,7 +170,7 @@ That's the whole "knowledge" of the model: 557 tally sheets. At start it prints
 `trained: 557 token patterns`.
 
 You can read the real notebook: every time it trains, it writes it to
-`~/ai-security-labs/lab/notebook.txt`. On the VM:
+`~/ai-security-labs/lab/notebook.txt`. On this computer:
 
     less ~/ai-security-labs/lab/notebook.txt      (q = quit, / = search)
 

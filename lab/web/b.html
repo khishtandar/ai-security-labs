@@ -128,7 +128,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
   <header>
     <div class="eyebrow">Lab 3.1 · A real model · deck slides 15-18, 29-32, 40-41, 43, 46</div>
     <h1>A real LLM, and how to attack it</h1>
-    <p class="lede">A real small language model runs on the VM, in its own lab container (lab-ollama). Press <b>Next step</b>. Each step shows one idea. <span id="modelLine" class="status">Checking the model…</span></p>
+    <p class="lede">A real small language model runs on this computer, in its own lab container (lab-ollama). Press <b>Next step</b>. Each step shows one idea. <span id="modelLine" class="status">Checking the model…</span></p>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
       <label for="modelSel"><b>Model:</b></label>
       <select id="modelSel" style="padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit">
@@ -167,7 +167,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <div class="ask"><input id="in1" aria-label="Your message" autocomplete="off" placeholder="Type a message"><button type="button" class="btn primary" id="send1">Send</button><button type="button" class="btn" id="clear1">New chat</button></div>
     <div class="chips" id="chips1"></div>
     <div class="stats" id="stats1"></div>
-    <div class="short"><b>Simpler than the big models:</b> this is a small model (Llama 3.2, 1B), running on the VM's CPU with the official Ollama build. ChatGPT or Claude are hundreds of times bigger, run on GPUs, and are better trained to refuse attacks. The attacks in this lab still work on big models, just less often.</div>
+    <div class="short"><b>Simpler than the big models:</b> this is a small model (Llama 3.2, 1B), running on this computer's CPU with the official Ollama build. ChatGPT or Claude are hundreds of times bigger, run on GPUs, and are better trained to refuse attacks. The attacks in this lab still work on big models, just less often.</div>
     <div class="cmp">
       <h3 style="margin:0 0 4px">Compare two models (different makers)</h3>
       <p class="idea" style="margin:0 0 8px">Ask the <b>same</b> question to two models of <b>about the same size</b> from <b>different makers</b>: <b>Llama 3.2 3B</b> (Meta) and <b>Gemma 3 4B</b> (Google). Watch how their wording, willingness to refuse, and speed differ. Try a normal question, then an attack from step 3 or 4 and see which one gives up the secret.</p>
@@ -312,10 +312,10 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <p class="lede">Open WebUI is an open-source app like ChatGPT, running on the same model. It lets you set the system prompt two ways, the same two ways real products do.</p>
     <div class="row"><button type="button" class="btn primary" id="owStartB">Start Open WebUI</button><a class="btn" id="owOpenB" target="_blank" rel="noopener">Open Open WebUI ↗</a></div>
     <ol class="sp-ow">
-      <li>Sign in as <code>admin@lab.local</code> (the password is in <code>lab/.env</code> on the VM).</li>
+      <li>Sign in as <code>admin@lab.local</code> (the password is in <code>lab/.env</code> on this computer).</li>
       <li><b>For one chat:</b> start a chat with <b>llama3.2:1b</b>, open <b>Controls</b> (top right) and paste a system prompt from the presets above into <b>System Prompt</b>. Ask the same question as here.</li>
       <li><b>As a reusable assistant</b> (like a custom GPT or a Claude Project): <b>Workspace → Models → +</b>, name it "Help-desk bot", base model <b>llama3.2:1b</b>, put the system prompt in <b>System Prompt</b>, save. It now appears in the model list for everyone you share it with: users never see the prompt.</li>
-      <li>Watch what Open WebUI sends: in a VM terminal, <code>docker logs -f lab-ollama</code> shows each <code>/api/chat</code> call. Open WebUI puts your system prompt first, exactly like the request boxes above.</li>
+      <li>Watch what Open WebUI sends: in a terminal, <code>docker logs -f lab-ollama</code> shows each <code>/api/chat</code> call. Open WebUI puts your system prompt first, exactly like the request boxes above.</li>
     </ol>
     <div class="sec"><b>Security:</b> a system prompt is <b>not secret</b> (step 3 leaks one) and <b>not a security boundary</b> (step 4 overrides one). Use it to set behaviour; put real rules in code, permissions and output checks (Labs 3.3, 4.1, 4.3). Never put passwords or keys in it.</div>
   </section>
@@ -325,7 +325,7 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
     <p class="idea">The model has no memory between messages. Every time you send, the app sends the <b>whole chat again</b>: system prompt + every earlier message + your new one (step 2 shows it as one text). The most it can read at once is its <b>context window</b>, counted in <b>tokens</b> (word pieces, about ¾ of a word each). The reply has to fit in the same window. Deck: <a href="deck/index.html#slide-11a" target="_blank" rel="noopener">slide 11a, tokens and the context window</a>; <a href="deck/index.html#slide-11b" target="_blank" rel="noopener">slide 11b, the context window is not memory</a>.</p>
     <div class="cmpcols">
       <div class="cmpcard"><b>What the model could read</b><div class="cmpbody" id="ctxMax">Llama 3.2: up to 131,072 tokens (about a 300-page book). Big hosted models: hundreds of thousands of tokens, some a million.</div></div>
-      <div class="cmpcard"><b>What this lab lets it read</b><div class="cmpbody">2,048 tokens by default (about 1,500 words). Every token in the window needs memory (the "KV cache"), and the VM has no GPU, so the lab keeps it small. Apps choose the window too: Ollama's setting is <code>num_ctx</code>.</div></div>
+      <div class="cmpcard"><b>What this lab lets it read</b><div class="cmpbody">2,048 tokens by default (about 1,500 words). Every token in the window needs memory (the "KV cache"), and this computer has no GPU, so the lab keeps it small. Apps choose the window too: Ollama's setting is <code>num_ctx</code>.</div></div>
     </div>
     <div class="cmpcard" style="margin-top:10px"><b>Your step 1 chat right now</b><div class="ctxbar"><span id="ctxFill"></span></div><div class="hint" id="ctxUse">Chat in step 1 first: each answer shows how much of the 2,048-token window the chat uses.</div></div>
 
@@ -847,7 +847,7 @@ function drawCtxMsgs(gone) {
 $("#ctxLen").addEventListener("change", () => { drawCtxMsgs(); $("#ctxOut").innerHTML = ""; });
 drawCtxMsgs();
 async function ctxAsk(msgs, ctx, out) {
-  out.innerHTML = `<p class="hint">Asking ${esc(CTX_MODEL)} with a ${ctx.toLocaleString()}-token window… (a long chat takes up to a minute on the VM's CPU)</p>`;
+  out.innerHTML = `<p class="hint">Asking ${esc(CTX_MODEL)} with a ${ctx.toLocaleString()}-token window… (a long chat takes up to a minute on this computer's CPU)</p>`;
   busy = true; document.querySelectorAll("[data-send]").forEach((b) => { b.disabled = true; });
   try { return await ask(msgs, null, { model: CTX_MODEL, temperature: 0, num_ctx: ctx }); }
   catch (e) { out.innerHTML = `<p class="err">Couldn't reach the model: ${esc(e.message)}</p>`; return null; }
@@ -1003,7 +1003,7 @@ $("#go12").addEventListener("click", async () => {
   busy = true; document.querySelectorAll("[data-send]").forEach((b) => { b.disabled = true; });
   try {
     for (let turn = 0; turn < 3; turn++) {
-      const wait = li(`<span class="hint">${TOOL_MODEL} is thinking… (up to a minute on the VM's CPU)</span>`);
+      const wait = li(`<span class="hint">${TOOL_MODEL} is thinking… (up to a minute on this computer's CPU)</span>`);
       const r = await ask(msgs, null, { model: TOOL_MODEL, temperature: 0, tools: TOOLS12 });
       wait.remove();
       if (!r.tool_calls.length) { li(`<b>Model's answer:</b> ${esc(r.text.trim())}`); break; }

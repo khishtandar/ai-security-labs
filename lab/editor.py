@@ -4,7 +4,7 @@ with a Reset to default for every file. Used by web_server.py (the portal).
 Only the files in FILES can be read or changed (no other path is accepted). Their first version is kept in
 tiny-llm/defaults/<same path> (made once, the first time the portal starts with this file); Reset copies it back.
 Changing a file needs the editor password (LAB_EDITOR_PASSWORD in tiny-llm/.env, also in lab/.env):
-saving Python code that a lab container runs is the same as running code on the VM, so it is not open to anyone
+saving Python code that a lab container runs is the same as running code on this computer, so it is not open to anyone
 on the network who can open the lab pages. Reading a file also needs the password (some hold made-up secrets).
 
 Not editable on purpose: web_server.py and editor.py (the editor itself: a typo would lock you out), and
