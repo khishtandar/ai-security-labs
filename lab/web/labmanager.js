@@ -71,8 +71,12 @@
     }
     drawDisk();
     function watchUpdate() {
+      var before = null;
       var t = setInterval(function () {
         get("/labs/update/status").then(function (s) {
+          if (before === null) before = s.current;
+          if (s.current && s.current !== before) { clearInterval(t); $("#lmupd").innerHTML = "<p><b>Now on version " + esc(s.current) + ".</b> Reloading…</p>"; setTimeout(function () { location.reload(); }, 2000); return; }
+          if (s.state === "idle") return;          // the new lab manager has just started
           $("#lmupd").innerHTML = "<pre>" + esc(s.log || s.state) + "</pre>";
           if (s.state === "done") { clearInterval(t); $("#lmupd").innerHTML += "<p><b>Done.</b> Reloading…</p>"; setTimeout(function () { location.reload(); }, 3000); }
           if (s.state === "error") clearInterval(t);

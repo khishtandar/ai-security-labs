@@ -45,7 +45,7 @@ LABEL = "ai-lab.control=yes"
 SPEC_FILE = os.environ.get("LAB_SPEC", "/spec/compose.json")
 VERSION_FILE = os.environ.get("LAB_VERSION_FILE", "/spec/VERSION")
 UPDATE_URL = os.environ.get("LAB_UPDATE_URL", "https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/versions.json")
-RELEASE_KEY = base64.b64decode("ue+Us4MWStIdGUhy6mNvz3AVIjOBXwQIWoAdQrduEOU=")      # filled in by tools/publish.py
+RELEASE_KEY = base64.b64decode("ue+Us4MWStIdGUhy6mNvz3AVIjOBXwQIWoAdQrduEOU=")      # filled in by the build (publish.py)
 UPDATER_IMAGE = "docker:27-cli"
 TOKEN = os.environ.get("CONTROL_TOKEN", "")
 JOBS = {}            # lab -> {"state": "downloading" | "creating" | "error", "pct": n, "text": "...", "error": "..."}
@@ -122,16 +122,30 @@ def create_body(name, svc, sp):
     labels = dict(svc.get("labels") or {})
     labels.update({"com.docker.compose.project": project, "com.docker.compose.service": name,
                    "com.docker.compose.container-number": "1", "com.docker.compose.oneoff": "False"})
-    binds, tmpfs = [], {}
+    binds, tmpfs, mounts = [], {}, []
     for v in svc.get("volumes") or []:
         src = v.get("source")
+        if v.get("type") == "asl-file":
+            continue                               # copied in after creation (copy_files)
         if v.get("type") == "volume":
-            src = (sp.get("volumes", {}).get(src) or {}).get("name") or "%s_%s" % (project, src)
-        binds.append("%s:%s%s" % (src, v["target"], ":ro" if v.get("read_only") else ""))
+            src = volume_name(src, sp)
+        sub = (v.get("volume") or {}).get("subpath")
+        if sub:          # a part of a volume (the download-only install keeps every lab file in one volume)
+            mounts.append({"Type": "volume", "Source": src, "Target": v["target"], "ReadOnly": bool(v.get("read_only")),
+                           "VolumeOptions": {"Subpath": sub}})
+        else:
+            binds.append("%s:%s%s" % (src, v["target"], ":ro" if v.get("read_only") else ""))
     for t in svc.get("tmpfs") or []:
         p, _, opt = t.partition(":")
         tmpfs[p] = opt
     hc = {"Binds": binds, "RestartPolicy": {"Name": svc.get("restart", "no")}}
+    if mounts:
+        hc["Mounts"] = mounts
+    exposed = {}
+    for pt in svc.get("ports") or []:              # only the front door publishes ports, on 127.0.0.1
+        key = "%s/%s" % (pt["target"], pt.get("protocol", "tcp"))
+        exposed[key] = {}
+        hc.setdefault("PortBindings", {}).setdefault(key, []).append({"HostIp": pt.get("host_ip", "127.0.0.1"), "HostPort": str(pt.get("published", pt["target"]))})
     if tmpfs:
         hc["Tmpfs"] = tmpfs
     if svc.get("read_only"):
@@ -148,7 +162,7 @@ def create_body(name, svc, sp):
         eh = svc["extra_hosts"]
         # compose.json writes them as "name=address"; Docker's API wants "name:address"
         hc["ExtraHosts"] = ["%s:%s" % (k, v) for k, v in eh.items()] if isinstance(eh, dict) else [h.replace("=", ":", 1) if "=" in h else h for h in eh]
-    body = {"Image": svc["image"], "Labels": labels, "HostConfig": hc,
+    body = {"Image": svc["image"], "Labels": labels, "HostConfig": hc, "ExposedPorts": exposed,
             "Env": ["%s=%s" % (k, "" if v is None else v) for k, v in (svc.get("environment") or {}).items()]}
     if svc.get("user"):
         body["User"] = str(svc["user"])
@@ -169,6 +183,16 @@ def create_body(name, svc, sp):
     return body
 
 
+def volume_name(key, sp=None):
+    sp = sp or spec()
+    return (sp.get("volumes", {}).get(key) or {}).get("name") or "%s_%s" % (sp.get("name", "ai-security-labs"), key)
+
+
+def network_names(svc, sp):
+    nets = svc.get("networks") or {"default": None}
+    return [(sp.get("networks", {}).get(n) or {}).get("name") or "%s_%s" % (sp.get("name", "ai-security-labs"), n) for n in nets]
+
+
 # ---------- downloading images (progress shown in /status) ----------
 def split_ref(ref):
     """'repo:tag@sha256:x' -> ('repo', 'sha256:x');  'repo:tag' -> ('repo', 'tag')"""
@@ -184,6 +208,8 @@ def pull(ref, lab):
     if ref.endswith(":dev") or "/" not in ref and ":dev" in ref:
         raise RuntimeError("%s is built by setup.sh, not downloaded: run setup.sh again" % ref)
     name, tag = split_ref(ref)
+    label = ref.split("@")[0].split("/")[-1]
+    label = label.split(":", 1)[1].rsplit("-", 1)[0] if label.startswith("ai-security-labs:") else label.split(":")[0]
     c = UnixConn(timeout=3600)
     c.request("POST", "/images/create?" + urllib.parse.urlencode({"fromImage": name, "tag": tag}))
     r = c.getresponse()
@@ -210,7 +236,7 @@ def pull(ref, lab):
             tot = sum(b for _, b in layers.values()) or 1
             with LOCK:
                 JOBS[lab] = {"state": "downloading", "pct": int(100 * got / tot), "text": "downloading %s: %d of %d MB" % (
-                    name.split("/")[-1], got // 1048576, tot // 1048576)}
+                    label, got // 1048576, tot // 1048576)}
     c.close()
     if err or not image_present(ref):
         raise RuntimeError("could not download %s: %s" % (ref, err or "unknown error"))
@@ -219,13 +245,96 @@ def pull(ref, lab):
 def ensure_container(name, svc, lab):
     if container(svc.get("container_name", name)):
         return
+    for v in svc.get("volumes") or []:
+        if v.get("type") == "volume":
+            ensure_seeds(v["source"], lab)
     if not image_present(svc["image"]):
         pull(svc["image"], lab)
     with LOCK:
         JOBS[lab] = {"state": "creating", "pct": 100, "text": "creating " + svc.get("container_name", name)}
-    st, b = docker("POST", "/containers/create?name=" + urllib.parse.quote(svc.get("container_name", name)), create_body(name, svc, spec()))
+    sp = spec()
+    cname = svc.get("container_name", name)
+    st, b = docker("POST", "/containers/create?name=" + urllib.parse.quote(cname), create_body(name, svc, sp))
     if st not in (200, 201):
         raise RuntimeError("could not create %s: %s" % (name, b))
+    copy_files(cname, svc)
+    if svc.get("network_mode") != "none":
+        for net in network_names(svc, sp)[1:]:           # the front door is on two networks
+            docker("POST", "/networks/%s/connect" % net, {"Container": cname, "EndpointConfig": {"Aliases": [name]}})
+
+
+def copy_files(cname, svc):
+    """Download-only install: copy single lab files (a config, a start script) from the lab's files into the container.
+    They are read from the portal container, which has every lab file at /app (lab/...) and /deck."""
+    import io
+    import tarfile
+    items = [v for v in svc.get("volumes") or [] if v.get("type") == "asl-file"]
+    if not items:
+        return
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w") as tw:
+        for v in items:
+            src = "/app/" + v["source"][4:] if v["source"].startswith("lab/") else "/" + v["source"]
+            c = UnixConn(60)
+            c.request("GET", "/containers/tiny-llm/archive?path=" + urllib.parse.quote(src))
+            r = c.getresponse()
+            raw = r.read()
+            c.close()
+            if r.status != 200:
+                raise RuntimeError("could not read %s for %s (is the portal running?)" % (v["source"], cname))
+            with tarfile.open(fileobj=io.BytesIO(raw)) as tr:
+                m = next(x for x in tr.getmembers() if x.isfile())
+                data = tr.extractfile(m).read()
+            ti = tarfile.TarInfo(v["target"].lstrip("/"))
+            ti.size, ti.mode, ti.mtime = len(data), m.mode, int(time.time())
+            tw.addfile(ti, io.BytesIO(data))
+    c = UnixConn(60)
+    c.request("PUT", "/containers/%s/archive?path=/" % urllib.parse.quote(cname), body=out.getvalue(),
+              headers={"Content-Type": "application/x-tar"})
+    r = c.getresponse()
+    msg = r.read()
+    c.close()
+    if r.status != 200:
+        raise RuntimeError("could not copy files into %s: %s" % (cname, msg[:200]))
+
+
+# ---------- seeds: models and caches that come as images (the download-only install) ----------
+SELF_IMAGE = os.environ.get("LAB_SELF_IMAGE", "")
+
+
+def seeded(vol):
+    code, out = helper(SELF_IMAGE, ["sh", "-c", "ls /v/.seeded 2>/dev/null; true"], binds=[vol + ":/v"], network="none", timeout=60)
+    return set(out.split())
+
+
+def ensure_seeds(key, lab, for_lab=None):
+    """Copy the models (or caches) a volume needs into it, from their images, then delete the images again."""
+    want = [x for x in (spec().get("x-asl-seeds", {}).get(key) or [])
+            if (not x.get("labs") and for_lab is None) or (for_lab and for_lab in (x.get("labs") or "").split(","))]
+    only = [x for x in os.environ.get("LAB_SEED_ONLY", "").split(",") if x]      # tests: install only these
+    if only:
+        want = [x for x in want if any(o in x["marker"] for o in only)]
+    if not want or not SELF_IMAGE:
+        return
+    vol = volume_name(key)
+    have = seeded(vol)
+    for x in want:
+        if x["marker"] in have:
+            continue
+        pull(x["image"], lab)
+        with LOCK:
+            JOBS[lab] = {"state": "creating", "pct": 100, "text": "installing %s" % x.get("title", x["marker"])}
+        st, c = docker("POST", "/containers/create", {"Image": x["image"], "Labels": {"ai-lab.role": "helper"}, "User": "0",
+                                                       "Cmd": ["sh", "-c", "cp -a /seed/. /target/ && chown 1000:1000 /target"],
+                                                       "HostConfig": {"NetworkMode": "none", "Binds": [vol + ":/target"]}})
+        if st not in (200, 201):
+            raise RuntimeError("could not install %s: %s" % (x["marker"], c))
+        docker("POST", "/containers/%s/start" % c["Id"])
+        st, w = docker("POST", "/containers/%s/wait" % c["Id"], timeout=3600)
+        docker("DELETE", "/containers/%s?force=1" % c["Id"])
+        if not isinstance(w, dict) or w.get("StatusCode") != 0:
+            raise RuntimeError("could not install %s" % x["marker"])
+        docker("DELETE", "/images/%s" % urllib.parse.quote(x["image"], safe=""))     # the copy in the volume is what counts
 
 
 def needs_of(lab):
@@ -246,6 +355,8 @@ def start_lab(lab, seen=None):
     results = []
     for n in needs_of(lab):
         results += start_lab(n, seen)
+    for key in spec().get("x-asl-seeds", {}):
+        ensure_seeds(key, lab, for_lab=lab)
     for name, svc in lab_services(lab):
         cname = svc.get("container_name", name)
         ensure_container(name, svc, lab)
@@ -263,6 +374,12 @@ def needs_download(lab, seen=None):
     seen.add(lab)
     if any(needs_download(n, seen) for n in needs_of(lab)):
         return True
+    if SELF_IMAGE and spec().get("x-asl-seeds"):
+        for key, items in spec()["x-asl-seeds"].items():
+            if any(lab in (x.get("labs") or "").split(",") for x in items) or (
+                    not all(container(v.get("container_name", n)) for n, v in lab_services(lab)) and
+                    any(v2.get("source") == key for _, v in lab_services(lab) for v2 in v.get("volumes") or [])):
+                return True                          # a model to install: do it in the background with progress
     return any(not container(v.get("container_name", n)) and not image_present(v["image"]) for n, v in lab_services(lab))
 
 
@@ -368,12 +485,13 @@ def download_all():
 # ---------- updates ----------
 def helper(image, cmd, binds=None, network=None, timeout=900):
     """Run a short-lived helper container (the only containers besides the front door that may reach the internet)."""
-    sp = spec()
-    net = network or (sp.get("networks", {}).get("edge") or {}).get("name") or "ai-security-labs_edge"
+    net = network or (spec().get("networks", {}).get("edge") or {}).get("name") or "ai-security-labs_edge"
     if not image_present(image):
         pull(image, "_update")
-    st, c = docker("POST", "/containers/create", {"Image": image, "Cmd": cmd, "Labels": {"ai-lab.role": "helper"},
-                                                   "HostConfig": {"NetworkMode": net, "Binds": binds or [], "AutoRemove": False}})
+    body = {"Image": image, "Cmd": cmd, "Labels": {"ai-lab.role": "helper"}, "HostConfig": {"NetworkMode": net, "Binds": binds or [], "AutoRemove": False}}
+    if image == SELF_IMAGE:
+        body["Entrypoint"] = []
+    st, c = docker("POST", "/containers/create", body)
     if st not in (200, 201):
         raise RuntimeError("helper not created: %s" % c)
     cid = c["Id"]
@@ -401,7 +519,7 @@ def vtuple(v):
 def check_update():
     fetch = ("import urllib.request,sys,base64\nu=sys.argv[1]\n"
              "for x in (u, u + '.sig'):\n    sys.stdout.write(base64.b64encode(urllib.request.urlopen(x, timeout=20).read()).decode() + '\\n')\n")
-    me = spec()["services"]["lab-control"]["image"]
+    me = SELF_IMAGE or spec()["services"]["lab-control"]["image"]
     code, out = helper(me, ["python", "-c", fetch, UPDATE_URL], timeout=60)
     lines = [l for l in out.strip().splitlines() if re.fullmatch(r"[A-Za-z0-9+/=]+", l.strip())]
     if code != 0 or len(lines) < 2:
@@ -411,7 +529,7 @@ def check_update():
         return {"ok": False, "error": "the version file's signature is NOT valid: nothing will be installed", "verified": False}
     info = json.loads(data)
     cur = current_version()
-    r = {"ok": True, "verified": True, "current": cur, "latest": info.get("version"), "commit": info.get("commit"),
+    r = {"ok": True, "verified": True, "current": cur, "latest": info.get("version"), "commit": info.get("commit"), "image": info.get("image"),
          "changes": info.get("changes", []), "newer": vtuple(info.get("version", "0")) > vtuple(cur)}
     with LOCK:
         UPDATE["check"] = r
@@ -453,12 +571,50 @@ def run_updater(commit, why):
     threading.Thread(target=run, daemon=True).start()
 
 
+HUB_REPO = os.environ.get("LAB_HUB_REPO", "khishtandar/ai-security-labs")
+
+
+def run_hub_updater(image, why):
+    """Download-only install: replace the starter container with the new (or previous) version; it recreates the rest."""
+    me = container(os.environ.get("HOSTNAME", ""))
+    name = me["Name"].lstrip("/")
+    st, im = docker("GET", "/images/%s/json" % me["Image"])
+    old = next((d for d in (im.get("RepoDigests") or []) if d.startswith(HUB_REPO + "@")), "") if st == 200 else ""
+    files = volume_name("files")
+    script = ("set -e; docker pull -q {i}; "
+              "[ -n '{o}' ] && docker run --rm --entrypoint sh -v {f}:/v {i} -c 'echo {o} > /v/.previous_image'; "
+              "docker rm -f tiny-llm lab-front {n} >/dev/null; "
+              "docker run -d --name {n} --restart unless-stopped -v /var/run/docker.sock:/var/run/docker.sock {i} >/dev/null; "
+              "echo UPDATED").format(i=image, o=old, f=files, n=name)
+
+    def run():
+        with LOCK:
+            UPDATE.update(state="running", log="%s: stopping the labs, then installing %s…" % (why, image.split("@")[0]))
+        try:
+            for n, svc in all_lab_services():
+                if container(svc.get("container_name", n)):
+                    stop_and_remove(svc.get("container_name", n))
+            code, logs = helper(UPDATER_IMAGE, ["sh", "-c", script], binds=[SOCK + ":" + SOCK], timeout=1800)
+            with LOCK:          # usually never reached: this container is replaced
+                UPDATE.update(state="done" if "UPDATED" in logs else "error", log=logs[-3000:])
+        except Exception as e:
+            with LOCK:
+                UPDATE.update(state="error", log=str(e))
+    threading.Thread(target=run, daemon=True).start()
+
+
 def apply_update():
     r = check_update()
     if not r.get("ok") or not r.get("verified"):
         return r
     if not r.get("newer"):
         return {"ok": False, "error": "already up to date (%s)" % r.get("current")}
+    if SELF_IMAGE:
+        img = r.get("image") or ""
+        if not re.fullmatch(re.escape(HUB_REPO) + r"(:[\w.-]+)?@sha256:[0-9a-f]{64}", img):
+            return {"ok": False, "error": "the version file has no valid image for this install"}
+        run_hub_updater(img, "update to " + r["latest"])
+        return {"ok": True, "note": "updating to %s: the page reloads when the portal is back" % r["latest"]}
     if not re.fullmatch(r"[0-9a-f]{40}", r.get("commit") or ""):
         return {"ok": False, "error": "the version file has no valid commit"}
     run_updater(r["commit"], "update to " + r["latest"])
@@ -466,6 +622,13 @@ def apply_update():
 
 
 def rollback():
+    if SELF_IMAGE:
+        code, prev = helper(SELF_IMAGE, ["sh", "-c", "cat /v/.previous_image 2>/dev/null; true"], binds=[volume_name("files") + ":/v"], network="none", timeout=60)
+        prev = prev.strip()
+        if not re.fullmatch(re.escape(HUB_REPO) + r"(:[\w.-]+)?@sha256:[0-9a-f]{64}", prev):
+            return {"ok": False, "error": "no previous version recorded on this computer"}
+        run_hub_updater(prev, "roll back")
+        return {"ok": True, "note": "going back to the previous version: the page reloads when the portal is back"}
     try:
         prev = open(os.path.join(os.path.dirname(SPEC_FILE), ".previous_version")).read().strip()
     except Exception:
@@ -560,6 +723,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self.send_json(200, {"name": name, "ok": True, "skipped": "not running: it starts fresh when you start the lab"})
                 if not c["State"]["Running"]:
                     return self.send_json(200, {"name": name, "ok": True, "skipped": "not running: it starts fresh when you start the lab"})
+                for n2, svc2 in spec()["services"].items():
+                    if svc2.get("container_name", n2) == name:
+                        copy_files(name, svc2)          # download-only install: the edited file goes in again
                 st, body = docker("POST", "/containers/%s/restart?t=10" % c["Id"])
                 return self.send_json(200, {"name": name, "ok": st in (204, 304)})
             if action == "clear-gateway-log":

@@ -1,4 +1,9 @@
 #!/bin/sh
+if [ ! -f /app/editor.py ]; then
+  echo "This image is one part of AI Security Labs: it can't run on its own. Start the whole lab with:"
+  echo "  docker run -d --name ai-security-labs -v /var/run/docker.sock:/var/run/docker.sock khishtandar/ai-security-labs"
+  echo "(or sh setup.sh from https://github.com/khishtandar/ai-security-labs)"; exit 1
+fi
 # The jobs of the lab portal (container tiny-llm):
 #  1. a web terminal that runs ONLY tiny_llm.py (no shell): http://<vm>:7681
 #     -W writable, -O only its own page may connect, -m 3 = at most 3 people

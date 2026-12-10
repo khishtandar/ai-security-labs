@@ -49,12 +49,30 @@ in **Settings > Resources** give it at least **16 GB of memory (24 GB is better)
 Setup takes a while the first time (it builds the lab images and downloads the models). When it ends, open
 **http://127.0.0.1:8000** and press **Start here**. Each lab downloads what it needs the first time you start it.
 
+**Company laptop, or no scripts allowed (download only):** with Docker Desktop running, type this one command in a terminal
+(nothing else to download, no git):
+
+```
+docker run -d --name ai-security-labs -v /var/run/docker.sock:/var/run/docker.sock khishtandar/ai-security-labs
+```
+
+Wait a minute, then open **http://127.0.0.1:8000**. Everything comes from Docker Hub (`khishtandar/ai-security-labs`): the
+first start downloads about 1 GB; each lab then downloads its own containers and the AI models it needs when you first
+start it (the first model-using lab: about 9 GB). `docker logs ai-security-labs` shows what it's doing and the result of its
+offline check. Your passwords: `docker exec tiny-llm cat /app/.env`. It needs Docker Desktop 4.29 or newer, and the Docker
+socket line lets this one container create the lab's containers (it is the lab manager; nothing else gets that access).
+To remove everything: stop the labs on the page, then `docker rm -f ai-security-labs tiny-llm lab-front` and
+`docker volume rm $(docker volume ls -q --filter name=ai-security-labs_)`.
+
 - Stop everything: `lab/lab stop all` · Passwords: `lab/.env` (made by setup, random, only on your computer)
 - Prove the labs can't reach the internet: `lab/lab check-offline`
 - Updates: the **Updates & disk** button in the lab bar (each release is signed; nothing is installed unless the signature is valid)
 
 ## Licence
 
+- AI models: each keeps its own licence, which comes with it (Ollama keeps a `license` file next to every model):
+  Llama 3.2 and Llama 3.1 (Meta, Llama Community License: "Built with Llama"), Llama Guard 3 (Meta), Gemma 3 (Google, Gemma
+  Terms of Use), nomic-embed-text (Apache-2.0), SmolLM2 (Apache-2.0). The Docker Hub copies are unchanged.
 - Code: [MIT](LICENSE)
 - Slides, guides and lab texts: [CC BY 4.0](LICENSE-CONTENT) (reuse them, with credit)
 
