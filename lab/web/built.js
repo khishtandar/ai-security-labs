@@ -201,12 +201,6 @@
       files: [["labs/phish.py", "pages + AI attacker"], ["web/i.html", "the page"]],
       containers: [["lab-phish", "lab-py:dev", ":8015"]], problems: [], tests: ["The phishing email has 0 typos and uses real (made-up) names and news from the pages."] },
 
-    K: { when: "2026-11-15",
-      summary: "How the pieces fit: model → runner → gateway → agent → tools, with the same question at each layer.",
-      steps: ["Page-only <code>web/k.html</code> that reuses Lab B's model and Lab D's agent: the five layers, model vs agent (interactive), LiteLLM's modes, swapping the model, where each fits.",
-        "Deck slide 88 'Llama vs Ollama vs Goose' (deck-tools/make_stack_slide.py)."],
-      files: [["web/k.html", "the page"]], containers: [["lab-agent", "(Lab D)", "the agent part"], ["lab-ollama", "(Lab B)", "the model"]], problems: [],
-      tests: ["Asking the model gives text; giving the agent the goal makes it call read_file."] },
 
     D3: { when: "2026-11-15",
       summary: "A multi-agent finance team on a shared message board, with four attacks from the OWASP Agentic list (T8, T9, T10, T12, T13) and a defense in code for each.",

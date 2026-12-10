@@ -20,7 +20,7 @@
 <script src="app.js"></script>
 <script>
 App.me("Alex");
-App.init({ lab: "K", name: "The AI stack", guide: "k.html", needs: ["B", "D"] });
+App.init({ lab: "K2", name: "AI app vs AI agent", guide: "k2.html", needs: ["B", "D"] });
 var $ = function (s) { return document.querySelector(s); };
 var L = [["📄", "Your app (this page)", "app"], ["🚪", "Portal / gateway", "gw"], ["🤖", "Agent loop + tools", "agent"], ["⚙️", "Model runner (Ollama)", "runner"], ["🧠", "The model (Llama)", "model"]];
 function draw(used) { $("#layers").innerHTML = L.map(function (l) { return '<div class="layer ' + (used ? (used.indexOf(l[2]) >= 0 ? "on" : "off") : "") + '"><i>' + l[0] + "</i><b>" + l[1] + "</b><span class=\"small mute\">" + (used ? (used.indexOf(l[2]) >= 0 ? "used" : "skipped") : "") + "</span></div>"; }).join(""); }

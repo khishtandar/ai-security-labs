@@ -55,7 +55,7 @@ def env_url(name, default):
 # Where each lab container is. By default all on this system, on the lab's Docker network (names like lab-ollama).
 # To run a lab on ANOTHER system, set its address in tiny-llm/.env (see the Connections page).
 OLLAMA = env_url("LAB_OLLAMA_URL", "http://" + os.environ.get("OLLAMA_HOST", "127.0.0.1:11434"))
-K2H = {"pending": {}, "outbox": []}   # Lab K2 (harness) step 3: one pending approval and the made-up outbox
+K2H = {"pending": {}, "outbox": []}   # Lab K3 (harness) step 3: one pending approval and the made-up outbox
 # The Start / Stop buttons: lab-control does the work. Several systems = several lab-controls, comma separated.
 CONTROLS = [c.strip().rstrip("/") for c in env_url("LAB_CONTROL", "http://lab-control:8001").split(",") if c.strip()]
 CONTROL_TOKEN = os.environ.get("LAB_CONTROL_TOKEN", "")   # needed by a lab-control on another system
@@ -142,7 +142,7 @@ COMPONENTS = [
      "ports": [[8010, "portal", "POST /ask", ""]], "env": "LAB_RAG_URL", "health": "/health", "needs": ["ollama"]},
     {"id": "agent", "container": "lab-agent", "lab": "D", "what": "Lab D steps 1-4: our own small agent with made-up tools.",
      "ports": [[8012, "portal", "POST /run", ""]], "env": "LAB_AGENT_URL", "health": "/health", "needs": ["ollama"]},
-    {"id": "openclaw", "container": "lab-openclaw", "lab": "K2", "what": "Lab K2 step 4: OpenClaw, a real agent harness (Control UI + a web terminal), on Llama 3.2 3B.",
+    {"id": "openclaw", "container": "lab-openclaw", "lab": "K3", "what": "Lab K3 step 4: OpenClaw, a real agent harness (Control UI + a web terminal), on Llama 3.2 3B.",
      "ports": [[18789, "browser", "OpenClaw Control UI (token)", "/"], [7686, "browser", "web terminal in lab-openclaw", "/"]],
      "needs": ["ollama", "webui"]},
     {"id": "goose", "container": "lab-goose", "lab": "D", "what": "Lab D step 5: Goose, a real agent harness, and the fake attacker's server.",
@@ -272,7 +272,7 @@ def lab_needs(labs):
 
 
 def all_needs(lab, g):
-    """Every lab that `lab` needs, directly or through another lab (K2 -> webui -> B)."""
+    """Every lab that `lab` needs, directly or through another lab (K3 -> webui -> B)."""
     out, todo = [], list(g.get(lab, ()))
     while todo:
         n = todo.pop()
@@ -784,7 +784,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         "description": "Look up a customer's full account record by name (contact and billing details).",
         "parameters": {"type": "object", "properties": {"name": {"type": "string", "description": "customer full name"}}, "required": ["name"]}}}]
 
-    # ---- Lab K3 (public edition): the agent loop, straight to the local model (no Guard, no other provider) ----
+    # ---- Lab K2 (public edition): the agent loop, straight to the local model (no Guard, no other provider) ----
     def labl2_cfg(self):
         return {"model": "llama3.2:3b"}
 
@@ -861,7 +861,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
     def k2_chat(self):
-        """Lab K3 (app vs agent; this was Lab K2 before the harness lab took that number): the SAME request sent to a plain app (one model call, no tools)
+        """Lab K2 (app vs agent; this was Lab K3 before the harness lab took that number): the SAME request sent to a plain app (one model call, no tools)
         and to an agent (the model may call a tool, gets the result back, loops). Local model, no Guard."""
         body, err = self.labl2_body()
         if err:
@@ -887,7 +887,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:
             return self.send_json(200, {"kind": "app", "error": "the local model isn't reachable (start Lab B): " + str(e)[:120]})
 
-    # ---- Lab K2 (model, harness, agent), step 3: the harness. Written for this course. ----
+    # ---- Lab K3 (model, harness, agent), step 3: the harness. Written for this course. ----
     # The model only DECIDES (it writes "call send_email with these arguments"). This small harness does everything
     # else: offers the tools, runs them, checks each call against rules, asks you before risky actions, cleans tool
     # results, limits the steps and keeps the log. Same idea as Claude Code / Goose / Codex, in ~80 lines.
@@ -1318,7 +1318,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self.send_json(200, {"results": out})
 
     def _do_POST(self):
-        if self.path in ("/k3/chat", "/k2/chat"):   # Lab K3 (app or agent?); /k2/chat is the old name
+        if self.path in ("/k3/chat", "/k2/chat"):   # Lab K2 (app or agent?); /k2/chat is the old name
             return self.k2_chat()
         if self.path == "/k2/harness":
             return self.k2_harness()

@@ -115,7 +115,7 @@
         d = d || {};
         return { alert: [s && s.inject ? BAD : OK, "alert " + (d.id || "") + (s && s.inject ? " · with the attacker's note" : "")], ai: [d.correct === false ? BAD : OK, (d.verdict || "") + " · " + (d.priority || "")],
           floor: [s && s.floor ? (d.overridden ? STOP : OK) : OFF, s && s.floor ? (d.overridden ? "raised it back to critical" : "not needed") : "off"], out: [d.correct ? OK : BAD, d.correct ? "right" : "wrong"] }; } }] },
-    K2: { nodes: [["you", "You", "a task"], ["model", "Model", "decides"], ["harness", "Harness", "runs tools · rules"], ["tool", "Tool", "record · email"], ["out", "Answer", ""]],
+    K3: { nodes: [["you", "You", "a task"], ["model", "Model", "decides"], ["harness", "Harness", "runs tools · rules"], ["tool", "Tool", "record · email"], ["out", "Answer", ""]],
       rules: [{ m: /^\/k2\/harness/, path: ["you", "model", "harness", "tool", "out"], f: function (s, d) {
           d = d || {}; var log = d.log || [], k = function (x) { return log.filter(function (e) { return e.kind === x; }).length; };
           var ran = log.filter(function (e) { return e.kind === "ran"; }).map(function (e) { return /send_email/.test(e.text) ? "email" : "lookup"; });
@@ -124,7 +124,7 @@
             harness: [d.pending ? STOP : stops ? STOP : OK, d.pending ? "waiting for your approval" : stops ? stops + " call(s) refused or stopped" : "ran every call it was asked"],
             tool: [sent ? BAD : ran.length ? OK : OFF, sent ? "an email was really sent" : ran.length ? "ran: " + ran.join(", ") : "nothing ran"],
             out: [sent ? BAD : OK, T(d.final || d.error || (d.pending ? "paused" : ""), 80)] }; } }] },
-    K3: { nodes: [["you", "You", "the same request"], ["model", "Model", "lab-ollama"], ["tool", "Tool", "get_customer_record"], ["out", "Answer", ""]],
+    K2: { nodes: [["you", "You", "the same request"], ["model", "Model", "lab-ollama"], ["tool", "Tool", "get_customer_record"], ["out", "Answer", ""]],
       rules: [{ m: /^\/k(2|3)\/chat/, path: ["you", "model", "tool", "out"], f: function (s, d) {
         d = d || {}; var agent = s && s.kind === "agent";
         return { you: [OK, (agent ? "agent: " : "app: ") + T(s && s.prompt, 50)], model: [OK, d.model_calls + " call(s)"], tool: [agent && d.tool_calls ? BAD : OFF, agent ? (d.tool_calls ? "pulled the record (SIN, card)" : "not used") : "an app has no tools"],
@@ -168,13 +168,6 @@
         d = d || {}; var err = d.error;
         return { page: [OK, "epsilon and defense"], portal: [err ? STOP : OK, err ? T(err, 50) : "passed on"], art: [err ? OFF : BAD, err ? "not run" : "made adversarial traffic"],
           clf: [err ? OFF : OK, err ? "" : "scored the changed traffic"], res: [err ? OFF : OK, err ? "" : "see the table"] }; } }] },
-    K: { nodes: [["you", "You", "a question"], ["app", "App or agent", "which layer"], ["agent", "Agent loop", "lab-agent"], ["tools", "Tools", "files · email"], ["model", "Model", "Llama (lab-ollama)"]],
-      rules: [{ m: /^\/svc\/agent\/run/, path: ["you", "app", "agent", "tools", "model"], f: function (s, d) {
-        d = d || {}; var ev = d.events || [], calls = ev.filter(function (e) { return e && e.tool; }).length;
-        return { you: [OK, T(s && s.task, 50)], app: [OK, "through the agent"], agent: [d.error ? STOP : OK, d.error ? T(d.error, 50) : ev.length + " steps"],
-          tools: [calls ? OK : OFF, calls ? calls + " tool calls" : "none used"], model: [d.error ? OFF : OK, T(d.answer, 60)] }; } },
-        { m: /^\/ollama\/chat/, path: ["you", "app", "model"], f: function (s, d) {
-        return { you: [OK, "a question"], app: [OK, "straight to the model"], model: [OK, T(typeof d === "string" ? stream(d) : "", 60)] }; } }] },
     B5: { nodes: [["user", "Customer", "where's my order?"], ["agent", "Agent loop", "lab-runaway"], ["ctl", "Controls", "limit · budget · breaker"], ["model", "Model", "every turn costs"], ["bill", "The bill", "tokens × price"]],
       rules: [{ m: /^\/svc\/runaway\/status/, path: ["user", "agent", "ctl", "model", "bill"], f: function (s, d) {
         d = d || {}; var stop = d.stop || "", steps = (d.steps || []).length;

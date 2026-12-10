@@ -1,4 +1,4 @@
-// Lab K2: OpenClaw's settings (JSON5). Copied to ~/.openclaw/openclaw.json at every start (edit it on the Code & config page).
+// Lab K3: OpenClaw's settings (JSON5). Copied to ~/.openclaw/openclaw.json at every start (edit it on the Code & config page).
 {
   gateway: {
     mode: "local",

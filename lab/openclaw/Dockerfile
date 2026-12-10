@@ -1,4 +1,4 @@
-# Lab K2: OpenClaw (github.com/openclaw/openclaw), a real open-source agent harness, on the lab's Llama 3.1 8B.
+# Lab K3: OpenClaw (github.com/openclaw/openclaw), a real open-source agent harness, on the lab's Llama 3.1 8B.
 # Pinned official image + ttyd (copied from our Goose image) for a web terminal. No messaging channels are set up;
 # its tools run only inside this container, on the lab network. Written for this course (the Dockerfile).
 FROM lab-goose:dev AS ttyd

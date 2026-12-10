@@ -23,7 +23,7 @@ LOGINS = [   # (what, where: a port [and path] of this lab, or a page, user, the
     ("Phoenix (traces of every request)", "6006", "admin@localhost", "PHOENIX_ADMIN_PASSWORD", "start it on the Tools page (Tools with a login)"),
     ("LiteLLM admin page (the AI gateway)", "4000/ui", "admin", "GW_UI_PASSWORD", "start Lab B2"),
     ("Code & config (edit any lab's files)", "editor.html", "", "EDITOR_PASSWORD", ""),
-    ("OpenClaw (the agent in Lab K2)", "18789", "", "OPENCLAW_GATEWAY_TOKEN", "start Lab K2; paste it as the gateway token"),
+    ("OpenClaw (the agent in Lab K3)", "18789", "", "OPENCLAW_GATEWAY_TOKEN", "start Lab K3; paste it as the gateway token"),
 ]
 KEYS = [   # used between the lab's containers; handy for the command line exercises
     ("LiteLLM master key (the gateway's API key)", "GW_MASTER_KEY"),

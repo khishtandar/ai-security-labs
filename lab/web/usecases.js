@@ -118,7 +118,7 @@
       cost: "Money wired to criminals, stolen logins, and an AI bill, with no spelling mistakes or strange voices to give it away.",
       stop: [["Call back on a known number; two approvers for payments", "Step 4"], ["Phishing-resistant login (passkeys)", "Step 1"], ["Scan code for secrets before it's pushed (gitleaks)", "Step 3"], ["Teach people to check the process, not spot the fake", "All steps"]],
       real: "2024: an employee at Arup in Hong Kong paid about $25 million after a video call with deepfakes of the CFO and colleagues." },
-    K: { title: "Explaining to a customer what their AI security product protects",
+    K2: { title: "Explaining to a customer what their AI security product protects",
       who: [["A customer's architect", "asks: \"we have AI, what do we buy?\""], ["You, the solutions architect", "need to place each control on the right layer"], ["Attackers", "pick whichever layer is weakest"]],
       day: ["The customer uses a model, a runner (like Ollama), a gateway, an agent and some MCP tools.", "Each layer is owned by a different team."],
       attack: ["A guardrail product is bought for the chatbot, but the attack comes through an agent's tool.", "The model runner's port is open to the whole network.", "Everyone thinks another layer is handling it."],
@@ -566,7 +566,7 @@
      "AI turns them into a target list in seconds"
     ]
    ],
-   "K": [
+   "K2": [
     [
      "Architect",
      "is asked 'what do we buy for AI security?'",

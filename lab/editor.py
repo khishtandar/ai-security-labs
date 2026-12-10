@@ -28,8 +28,8 @@ SESSION_SECONDS = 12 * 3600
 # restart [] = the change works without a restart (say how in "apply").
 PY_LABS = ["lab-rag", "lab-guard", "lab-agent", "lab-soc", "lab-phish", "lab-redteam", "lab-multiagent"]
 FILES = [
-    ["openclaw/openclaw.json", "K2", ["lab-openclaw"], "Lab K2 step 4: OpenClaw's settings: the model (Llama 3.1 8B in lab-ollama) and the harness rules (tools.deny, gateway auth).", ""],
-    ["openclaw/start.sh", "K2", ["lab-openclaw"], "Lab K2 step 4: starts the OpenClaw gateway (Control UI :18789) and the web terminal (:7686).", ""],
+    ["openclaw/openclaw.json", "K3", ["lab-openclaw"], "Lab K3 step 4: OpenClaw's settings: the model (Llama 3.1 8B in lab-ollama) and the harness rules (tools.deny, gateway auth).", ""],
+    ["openclaw/start.sh", "K3", ["lab-openclaw"], "Lab K3 step 4: starts the OpenClaw gateway (Control UI :18789) and the web terminal (:7686).", ""],
     ["tiny_llm.py", "A", [], "Lab A: the teaching LLM (tokens, tally sheets, the weights model).", "Reconnect the terminal at :7681 (reload its tab): every connection starts the program fresh."],
     ["spam/spam_filter.py", "A2", [], "Lab A2: the spam filter (word points from 30 emails).", "Reconnect the terminal at :7682 (reload its tab)."],
     ["art/art_lab.py", "A2", ["lab-art"], "Lab A2 step 6: the traffic classifier and the ART attack.", ""],
@@ -85,8 +85,7 @@ FILES = [
 # Labs with no file of their own on this page, and why (so every lab in labs.js appears here: when you add a lab,
 # add its files to FILES above, or a line here).
 NO_FILES = {
-    "K": "No code of its own: it reuses Lab B's model and Lab D's agent (labs/agent.py, under Lab D).",
-    "K3": "Runs inside the portal (web_server.py: k2_chat + L2's labl2_engine), which is not editable here on purpose — change it over SSH.",
+    "K2": "Runs inside the portal (web_server.py: k2_chat + L2's labl2_engine), which is not editable here on purpose — change it over SSH.",
     "F": "The findings log and AIBOM work in your browser only (f.html): no lab code.",
 }
 BY_PATH = {f[0]: f for f in FILES}

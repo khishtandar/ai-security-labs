@@ -196,7 +196,7 @@ services:
     # The agent's tools are simulated (files, outbox and web pages are made up, in memory): nothing real is sent.
 
   lab-openclaw:
-    # Lab K2: OpenClaw, a real open-source agent harness (v2026.12.2), on Llama 3.1 8B in lab-ollama.
+    # Lab K3: OpenClaw, a real open-source agent harness (v2026.12.2), on Llama 3.1 8B in lab-ollama.
     # Control UI on :18789 (token login: tiny-llm/.env / lab/.env) and a web terminal on :7686 with the
     # "examples" command: the same question to the model (Ollama), a chat harness (Open WebUI) and this agent harness.
     # No messaging channels. Its tools run only inside this container, on the lab network; settings reset at every start.
@@ -205,7 +205,7 @@ services:
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-openclaw
     restart: unless-stopped
-    labels: { ai-lab.lab: "K2", ai-lab.control: "yes", ai-lab.needs: "B,webui" }
+    labels: { ai-lab.lab: "K3", ai-lab.control: "yes", ai-lab.needs: "B,webui" }
     volumes:                  # editable on the Code & config page (restart applies it)
       - ./openclaw/start.sh:/opt/lab/start.sh:ro
       - ./openclaw/openclaw.json:/opt/lab/openclaw.json:ro
@@ -343,6 +343,7 @@ services:
     environment:
       OLLAMA_BASE_URL: ${LAB_OLLAMA_URL:-http://lab-ollama:11434}
       ENABLE_OPENAI_API: "false"
+      DEFAULT_MODELS: "llama3.2:3b"            # the chat starts on a model that can take tools (SmolLM2 / Llama Guard / Gemma 3 refuse them)
       WEBUI_SECRET_KEY: ${WEBUI_SECRET}
       WEBUI_ADMIN_EMAIL: admin@lab.local       # the first (admin) account, made at first start
       WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD}

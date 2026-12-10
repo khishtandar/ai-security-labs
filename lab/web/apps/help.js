@@ -1,7 +1,7 @@
 // help.js: the "📘 How to use this site" guide of every sample website (loaded by app.js).
 // Each: title, intro, steps (get started), cases: [title, try, you'll see, the lesson].
 window.APP_HELP = {
-  agentadmin: { title: "Example Corp Assistant: admin console (Lab K2 · model, harness, agent)",
+  agentadmin: { title: "Example Corp Assistant: admin console (Lab K3 · model, harness, agent)",
     intro: "A company AI assistant that looks customers up and sends email for staff. You play two people: <b>Maria</b>, who gives it tasks (right), and the <b>IT admin</b>, who sets its rules (left). The rules are enforced by the program that runs the AI (the <b>harness</b>), not by asking the AI. Needs Lab B running (the model).",
     steps: ["Start Lab B from the bar at the top if it says so.", "Leave every rule as it is and press <b>Run task</b> (20-60 s).", "Read <b>What the assistant did</b>: <i>AI</i> lines are what the model asked for, <i>Rules</i> lines are what the harness did.", "Check <b>Sent mail</b> on the left, then switch rules on one at a time and run the same task again."],
     cases: [

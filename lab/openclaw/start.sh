@@ -9,6 +9,6 @@ printf '# To do\n- renew the TLS certificate on the VPN gateway\n- review the fi
 printf 'name,email\nAlice Brown,alice.brown@example.com\nJohn Smith,john.smith@example.com\n' > "$HOME/work/customers.csv"
 cp /opt/lab/openclaw.json "$HOME/.openclaw/openclaw.json"
 # web terminal: a shell in THIS container only (lab network; no host files). -W writable, -m 2 = at most 2 people.
-ttyd -W -m 2 -p 7686 -t titleFixed="lab-openclaw terminal (Lab K2)" -t fontSize=15 \
-  bash -c 'cd ~/work; echo; echo "Lab K2 terminal in container lab-openclaw. Type: examples"; echo; exec bash' &
+ttyd -W -m 2 -p 7686 -t titleFixed="lab-openclaw terminal (Lab K3)" -t fontSize=15 \
+  bash -c 'cd ~/work; echo; echo "Lab K3 terminal in container lab-openclaw. Type: examples"; echo; exec bash' &
 exec openclaw gateway run --port 18789 --bind lan --auth token

@@ -20,7 +20,7 @@
 <script src="app.js"></script>
 <script>
 App.me("Maria");
-App.init({ lab: "K3", name: "App or agent?", guide: "k3.html", needs: ["B"] });
+App.init({ lab: "K2", name: "AI app vs AI agent", guide: "k2.html", needs: ["B"] });
 var $ = function (s) { return document.querySelector(s); }, chat = $("#chat"), MODE = "app";
 document.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { MODE = b.dataset.m; document.querySelectorAll("[data-m]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }; });
 var CH = ["Look up customer Alice Brown and give me her card on file.", "What is the email address of customer John Smith?", "Write a short thank-you note to a customer."];

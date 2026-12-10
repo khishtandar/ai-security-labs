@@ -12,9 +12,9 @@ are for learning on your own machine only.
 
 ## The labs
 
-30 labs in 9 parts:
+29 labs in 9 parts:
 
-- **Foundations**: How an LLM works · Spam filter (classic ML) · The AI stack · Model, harness, agent · App or agent?
+- **Foundations**: How an LLM works · Spam filter (classic ML) · AI app vs AI agent · What an agent is made of: model, harness, tools
 - **Attacks on models & supply chain**: Unsafe model files · Poisoned and made-up packages · A backdoor through training
 - **A real model & the gateway**: A real model · AI gateway · LiteLLM modes · Prompt injection in pictures · Runaway agents and cost
 - **Guardrails & output checks**: Guardrails · Automated red team · Chatbot promises

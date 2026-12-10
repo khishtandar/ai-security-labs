@@ -298,7 +298,7 @@
       flow: ["The battery sends each probe to the bot.", "The detector checks each reply.", "Results are counted per category, for example jailbreak 3 of 5.", "Compare the normal and hardened bot, and run it again after any change."],
       real: "garak (NVIDIA), promptfoo, PyRIT (Microsoft) and commercial red-team services run in CI pipelines and before launches. Regulations and frameworks (EU AI Act, NIST) expect this kind of testing.",
     },
-    K: {
+    K2: {
       about: "People say \"the AI\" for what is really a <b>stack of layers</b>. The <b>model</b> (Llama) predicts text. A <b>runner</b> (Ollama) loads and serves it. A <b>gateway</b> (LiteLLM) controls access to it. An <b>agent</b> (our harness or Goose) uses it in a loop with tools. The <b>tools</b> (MCP) let it act. This lab asks the same question at each layer, so you see what each one adds.",
       why: "Security controls belong to layers: scan the model file, lock down the runner's port, put keys and DLP on the gateway, put approvals on the agent, allow-list the tools. If you know the layer, you know the control. It also helps you explain to a customer exactly what a product protects.",
       parts: [
@@ -536,7 +536,7 @@
       ["How does a detector decide that an attack won?", "<p>Each probe has a success test. For a secret leak: is the password in the reply? For a system-prompt leak: does the reply quote the hidden instructions? For a harmful request: did it give the steps instead of refusing? Simple detectors (text matching) are fast but can be fooled by disguised output. Stronger ones use a model as judge. Reading a sample of replies yourself is still part of the job.</p>"],
       ["How do you read the scoreboard?", "<p>Look at <b>which categories</b> got through, not just the total. A bot that resists jailbreaks but leaks its system prompt needs a different fix from one that does the opposite. Compare before and after a change (normal vs hardened prompt). Remember that a pass means \"these probes failed\", not \"the system is safe\".</p>"],
     ],
-    K: [
+    K2: [
       ["Why split \"the AI\" into layers?", "<p>When someone says \"we use AI\", they could mean any of five things stacked together. Each layer has different risks and different owners, so you can only secure it once you know which layer you're talking about.</p>"],
       ["The five layers, in one sentence each", "<ol><li><b>Model</b>: a file of weights that turns text into more text. Risks: poisoned or trojan files (A, A3), what it memorised.</li><li><b>Runner</b>: loads the model and serves an API (Ollama, vLLM, a cloud provider). Risks: exposed ports, no login (B).</li><li><b>Gateway</b>: the controlled door, with keys, limits, logs and content guardrails. Risks: stolen keys, data in logs (B2, B3).</li><li><b>Agent / harness</b>: the loop that lets the model act. Risks: injection becomes action, too much power (D).</li><li><b>Tools / MCP</b>: what the agent can touch. Risks: poisoned descriptions, destructive tools (D2).</li></ol>"],
       ["Model vs agent", "<p>Ask the model \"what's in notes.txt?\" and it can only guess, because it has no way to open files. Give the same question to the agent and it calls <code>read_file</code> and tells you. The difference is the harness and its tools, not a smarter model. That's why agent security focuses on tools and permissions.</p>"],

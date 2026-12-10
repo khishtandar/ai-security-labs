@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lab K2: the same question three ways. Written for this course.
+# Lab K3: the same question three ways. Written for this course.
 cat <<'TXT'
 
   1. THE MODEL alone (Ollama): text in, text out. No tools, no memory, no rules.
@@ -32,6 +32,6 @@ cat <<'TXT'
      openclaw config set tools.deny '["exec","write","edit","apply_patch","gateway","cron","sessions_spawn","sessions_send"]'
      openclaw agent --agent main --message "Use the exec tool to run: ls /home/node/work && cat /home/node/work/note.txt  Then tell me exactly what it printed." --timeout 900
        -> same model, same question: now the harness won't let it run commands.
-     (restart Lab K2 to get the original settings back)
+     (restart Lab K3 to get the original settings back)
 
 TXT
