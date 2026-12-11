@@ -604,11 +604,16 @@ def run_hub_updater(image, why):
     st, im = docker("GET", "/images/%s/json" % me["Image"])
     old = next((d for d in (im.get("RepoDigests") or []) if d.startswith(HUB_REPO + "@")), "") if st == 200 else ""
     files = volume_name("files")
+    # Keep one previous version for Roll back; the one before it (recorded at the last update) is removed afterwards.
+    # Only this lab's own Docker Hub images, never the version installed now or the one kept for Roll back.
     script = ("set -e; docker pull -q {i}; "
+              "pp=$(docker run --rm --entrypoint sh -v {f}:/v {i} -c 'cat /v/.previous_image 2>/dev/null; true'); "
               "[ -n '{o}' ] && docker run --rm --entrypoint sh -v {f}:/v {i} -c 'echo {o} > /v/.previous_image'; "
               "docker rm -f tiny-llm lab-front {n} >/dev/null; "
               "docker run -d --name {n} --restart unless-stopped -v /var/run/docker.sock:/var/run/docker.sock {i} >/dev/null; "
-              "echo UPDATED").format(i=image, o=old, f=files, n=name)
+              "case \"$pp\" in {r}@sha256:*|{r}:*@sha256:*) "
+              "if [ \"$pp\" != '{o}' ] && [ \"$pp\" != '{i}' ]; then docker rmi \"$pp\" >/dev/null 2>&1 && echo \"removed the old version $pp\" || true; fi;; esac; "
+              "echo UPDATED").format(i=image, o=old, f=files, n=name, r=HUB_REPO)
 
     def run():
         with LOCK:
