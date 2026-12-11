@@ -1,9 +1,9 @@
 {
- "version": "0.2.10",
- "commit": "bba566dd13ae1832aa122cbecd88fd2dbb8a03fa",
+ "version": "0.2.11",
+ "commit": "b28ec84b547c5c1df44c565c273d4797f984f0db",
  "date": "2026-12-11",
  "changes": [
-  "Tours: a short tour opens the first time (Start here opens it again), and every lab has its own Lab tour; the bar has two rows (the portal, then this lab) and a tidier lab row; the user-view banner is replaced by the tour; Lab pages show Lab, Guide, Diagram"
+  "Start here tour: a step showing that every lab has its own Lab tour; the tour now also explains the two rows of the top bar"
  ],
- "image": "khishtandar/ai-security-labs@sha256:fcdee08044ce75e5e058ba940ab8cb53e530b82c830fb9a403fc22b49f793d60"
+ "image": "khishtandar/ai-security-labs@sha256:cbcea6acba882e2d554c5951297b57f2b4a52e6152c3a0ed735cbf0f4c78d170"
 }
