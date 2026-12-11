@@ -24,7 +24,7 @@ are for learning on your own machine only.
 - **SOC, attackers, report**: AI SOC assistant · Attacks with AI · Report
 - **Capstone**: AI incident response (capstone)
 
-Plus a 239-slide course deck (`deck/`) that the labs follow.
+Plus a 240-slide course deck (`deck/`) that the labs follow.
 
 ## What you need
 

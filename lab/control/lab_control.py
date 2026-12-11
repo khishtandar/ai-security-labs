@@ -244,7 +244,18 @@ def pull(ref, lab):
         raise RuntimeError("could not download %s: %s" % (ref, err or "unknown error"))
 
 
+CREATE_LOCKS = {}     # one lock per container name: two labs that need the same container (e.g. lab-ollama) can start at once
+
+
 def ensure_container(name, svc, lab):
+    cname = svc.get("container_name", name)
+    with LOCK:
+        lk = CREATE_LOCKS.setdefault(cname, threading.Lock())
+    with lk:                                    # only one start creates it; the other waits, then finds it there
+        _ensure_container(name, svc, lab)
+
+
+def _ensure_container(name, svc, lab):
     if container(svc.get("container_name", name)):
         return
     for v in svc.get("volumes") or []:
@@ -257,6 +268,8 @@ def ensure_container(name, svc, lab):
     sp = spec()
     cname = svc.get("container_name", name)
     st, b = docker("POST", "/containers/create?name=" + urllib.parse.quote(cname), create_body(name, svc, sp))
+    if st == 409 and container(cname):          # created at the same moment by someone else: use it
+        return
     if st not in (200, 201):
         raise RuntimeError("could not create %s: %s" % (name, b))
     copy_files(cname, svc)

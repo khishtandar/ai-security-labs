@@ -226,6 +226,17 @@
       </div>
       <button type="button" class="btn primary" id="hgo" style="margin-top:8px">Run the agent</button>
     </details>
+        <h3 style="margin-top:16px">Guardrail or harness? Words vs actions</h3>
+    <table>
+      <tr><th></th><th>Guardrail (Labs B3, E)</th><th>Harness (this step)</th></tr>
+      <tr><td><b>What it is</b></td><td>a checker on the model's path</td><td>the program that runs the model in a loop and runs its tools</td></tr>
+      <tr><td><b>What it looks at</b></td><td>prompts and answers: the <b>words</b></td><td>tool calls and their arguments: the <b>actions</b></td></tr>
+      <tr><td><b>What it can do</b></td><td>allow, mask or block a message</td><td>run, refuse, ask you first, change what a tool returns, stop the loop</td></tr>
+      <tr><td><b>How it decides</b></td><td>often a judgement (patterns, a classifier, another model): it can miss</td><td>plain code rules ("only @example.com"): it can't be talked out of them</td></tr>
+      <tr><td><b>Without an agent?</b></td><td>yes: a chat app can have guardrails</td><td>no: the harness is what makes an agent</td></tr>
+    </table>
+    <div class="short"><b>In the rounds above:</b> the card number doesn't leak in the model's answer but in a <b>tool call</b> (<code>send_email</code>). A guardrail that reads only the words may never see it; the harness rule "company email only" refuses it whatever the model says. Round 3 (mask the card) is guardrail-style masking done by the harness on the tool's result.
+      <b>Rule of thumb:</b> a guardrail stops the AI <b>saying</b> the wrong thing; the harness stops it <b>doing</b> the wrong thing. An app mostly needs guardrails; an agent needs both.</div>
     <div class="note"><b>Watch for:</b> the model <b>claiming</b> it sent something that the outbox doesn't show. The harness log and the outbox are the truth, not the model's words.</div>
   </section>
 
