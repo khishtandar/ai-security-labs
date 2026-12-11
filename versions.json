@@ -1,9 +1,9 @@
 {
- "version": "0.2.8",
- "commit": "530a398be3eb2733a31686db78750b5ac129c844",
+ "version": "0.2.9",
+ "commit": "d5b1defe350a3f91ff7efc4f543b6664badea5eb",
  "date": "2026-12-11",
  "changes": [
-  "Open WebUI (Lab T1): answers normally again; it no longer sends its built-in tool list to the small model (it answered hello with talk about functions)"
+  "Open WebUI (Lab T1) is faster: no follow-up suggestions or tags after every answer (two extra model calls each time)"
  ],
- "image": "khishtandar/ai-security-labs@sha256:a2da4bb531422ad6f6f1f909349925c14735ed66f11c6f0ce362424f297bef82"
+ "image": "khishtandar/ai-security-labs@sha256:b0be514c9bd60ae0d5f25f2e90d2347927e0599297f58905bc6e2f2f333e521d"
 }
