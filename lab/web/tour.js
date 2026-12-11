@@ -16,21 +16,27 @@
 
   var STEPS = [
     { t: "Welcome to the AI Security Lab", d: "This short tour shows what each part of the screen does. Use <b>Next</b> and <b>Back</b> (or the arrow keys); <b>Esc</b> closes it. You can open it again any time from <b>🧭 Start here</b> at the top." },
+    // ---- the whole portal: the same on every page ----
     { el: q(".labside"), t: "The lab menu", d: "Every lab, in course order, grouped in stages: start at the top and work down. The letters are the lab IDs (A, B, K2…). A green dot means that lab is running. <b>«</b> slides the menu away; drag its edge to make it wider." },
     { el: q('.labside a[href="passwords.html"]'), t: "🔑 Passwords", d: "Every login the labs use (Open WebUI, OpenClaw's token, Code & config…), with copy buttons. The page is locked with a password you choose the first time." },
     { el: q('.labside a[href="tools.html"]'), t: "Tools with a login", d: "Every real tool that has its own page (Open WebUI, Phoenix, OpenClaw, Goose, OpenCode…): its address, user name, status, and a Start/Stop button." },
     { el: q('.labside a[href="editor.html"]'), t: "Code & config", d: "Read and change any lab's code and settings, then restart the lab to see the effect. <b>Reset</b> puts the original back. Reading is free; saving needs the editor password." },
     { el: q('.labside a[href="apps/index.html"]'), t: "User view sites", d: "The made-up Example Corp websites: what an employee would see (the HR portal, the assistant, the inbox…). Each lab with a website links to its own." },
+    { el: q(".labbar-portal"), t: "The Portal row", d: "The top row is the same on every page: search, Start here, the terminal, free memory, light/dark and Shut down." },
+    { el: q(".labsearch"), t: "Search", d: "Find a lab, an attack, a risk or a tool by name (try \"injection\" or \"MCP\")." },
+    { el: inBar(">_ SSH"), t: ">_ SSH", d: "A terminal on the lab computer in your browser, for the steps that use the command line." },
+    { el: q(".labtheme"), t: "Light and dark", d: "Auto follows your computer; or pick Light or Dark." },
+    { el: inBar("Shut down"), t: "Shut down", d: "Stops every lab when you're done for the day, so they don't use memory. Nothing is lost." },
+    // ---- each lab has its own tour ----
+    { el: q(".labtourbtn"), keep: true, t: "Every lab has its own tour", d: "Open any lab and press <b>🧭 Lab tour</b> in its tinted lab row. It opens each step of that lab, points at what to press, and says what to watch for. Use it the first time you open a lab." },
+    // ---- the parts of a lab page ----
+    { el: q(".labbar-lab"), t: "The lab row", d: "On a lab page, the tinted row is about that lab: its tabs, Start/Stop, Reset, Lab tour, User view, Deck…" },
     { el: q(".labtabs"), t: "Lab · Guide · Diagram", d: "<b>Lab</b> is where you do it. <b>Guide</b> starts with a short quick guide (what, the steps, the lesson) and has the full step-by-step and a quiz under it. <b>Diagram</b> draws the parts and how a request moves between them." },
     { el: q(".labrun"), t: "Start and Stop", d: "Labs start stopped, so the computer's memory is shared. <b>Start</b> launches this lab's containers (and the ones it needs, like the model in Lab B). It shows when it's running and how much memory it uses. A lab stops by itself after 60 minutes (⏱); <b>+1h</b> gives it another hour." },
     { el: q(".labresetbtn"), t: "Reset lab", d: "Puts the lab back to how it started: its data, your ticks, and if you want, your code changes too." },
-    { el: q(".labsearch"), t: "Search", d: "Find a lab, an attack, a risk or a tool by name (try \"injection\" or \"MCP\")." },
-    { el: inBar(">_ SSH"), t: ">_ SSH", d: "A terminal on the lab computer in your browser, for the steps that use the command line." },
-    { el: q(".labdeckbtn"), t: "📽 Deck", d: "The course slides, opened at this lab's own slide. Read the module, then do its labs." },
     { el: q(".labuserbtn"), t: "🌐 User view", d: "This lab as an employee sees it: its made-up company website." },
+    { el: q(".labdeckbtn"), t: "📽 Deck", d: "The course slides, opened at this lab's own slide. Read the module, then do its labs." },
     { el: q(".labhoodbtn"), t: "🔍 Under the hood", d: "Every request this page sends, what came back, and the live logs of this lab's containers: the real messages, not a picture of them." },
-    { el: q(".labtheme"), t: "Light and dark", d: "Auto follows your computer; or pick Light or Dark." },
-    { el: inBar("Shut down"), t: "Shut down", d: "Stops every lab when you're done for the day, so they don't use memory. Nothing is lost." },
     { el: q("nav.steps"), t: "The steps", d: "Each lab is a few steps. Do them in order; <b>Next step</b> at the bottom moves on." },
     { el: q(".labflow"), t: "🔀 Flow", d: "Where your request goes: the boxes light up as you press buttons. Red is where an attack got through; green, where a defense stopped it." },
     { el: parent(".lt-bar"), t: "🖥 Terminal", d: "Under every step: the same request as a <code>curl</code> command you could type yourself, which containers handled it, and their reply." },
@@ -60,6 +66,7 @@
   // the element a stop points at; inside a lab step, fall back to the step's title if it has no size (e.g. in a closed <details>)
   function target(s) {
     var el = s.el ? s.el() : null;
+    if (s.keep && !visible(el)) return null;            // not on this page: the card goes in the middle
     if (s.step && !visible(el)) el = document.querySelector('[data-panel="' + s.step + '"] h2') || el;
     return el;
   }
@@ -121,7 +128,7 @@
     if (!list) try { localStorage.setItem("lab-tour-seen", "1"); } catch (e) {}
     if (!document.getElementById("lt-tour-css")) { var st = document.createElement("style"); st.id = "lt-tour-css"; st.textContent = css; document.head.appendChild(st); }
     if (document.body.classList.contains("labside-closed")) document.body.classList.remove("labside-closed");
-    steps = (list || STEPS).filter(function (s) { return !s.el || s.step || visible(s.el()); });   // a stop inside a lab step is shown once that step opens
+    steps = (list || STEPS).filter(function (s) { return !s.el || s.step || s.keep || visible(s.el()); });   // a stop inside a lab step is shown once that step opens
     i = Math.max(0, Math.min(steps.length - 1, (at | 0) - 1));
     hole = document.createElement("div"); hole.className = "lt-tour-hole";
     card = document.createElement("div"); card.className = "lt-tour-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", list ? "Tour of this lab" : "Tour of the lab portal");
