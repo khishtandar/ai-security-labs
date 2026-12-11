@@ -1,9 +1,9 @@
 {
- "version": "0.2.12",
- "commit": "747075a87f9cc1656ad945aef0434a6dd0d10fea",
+ "version": "0.2.13",
+ "commit": "efd663de644c59ec5570f4ee9a497a9092b09b29",
  "date": "2026-12-11",
  "changes": [
-  "The Updates & disk button is back in the top bar (it was missing in 0.2.10 and 0.2.11)"
+  "Updates clean up after themselves: the version from two updates ago is removed (the previous one stays, for Roll back)"
  ],
- "image": "khishtandar/ai-security-labs@sha256:493908e2b2647afd7d586361abbdbb00e9b61275fd4c0904b8062714cfed8524"
+ "image": "khishtandar/ai-security-labs@sha256:721182d1cc888d8cc589015396a026895e46c9418b90d70d841c78112884c197"
 }
