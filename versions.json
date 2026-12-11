@@ -1,11 +1,9 @@
 {
- "version": "0.2.5",
- "commit": "7636d392ca61c4a27e357dbd7861a2feca57d331",
- "date": "2026-12-10",
+ "version": "0.2.6",
+ "commit": "157ce03235e6b04afcd0103fec8370683b664799",
+ "date": "2026-12-11",
  "changes": [
-  "Guardrail vs harness: a comparison in Lab K3 step 3 and a new slide",
-  "Fixed: starting a lab while another one is still setting up no longer fails with 'container name already in use'",
-  "Fixed: Lab K3 downloads the 8B model it needs"
+  "Real AI tools labs T1-T5 (OpenCode new), Lab D6 browser agent (agentic CSRF), new course order in stages, Start here is a guided tour, full Tools with a login page, OpenClaw approve button and model limit, Passwords copy fix, gitleaks on Apple Silicon"
  ],
- "image": "khishtandar/ai-security-labs@sha256:f7736ab53b239b03785e6f6fffb96ddae5c22ed8dcdbc5218f8612636739f772"
+ "image": "khishtandar/ai-security-labs@sha256:87d0537ef2fbb6e192f972e57445d68c38f9131fde6f1e4308a8fbfb93ab69c3"
 }
