@@ -21,7 +21,7 @@
 <div class="wrap">
   <header>
     <div class="eyebrow">Tools with a login page</div>
-    <h1>Real tools you can log in to</h1>
+    <h1>Every tool you can log in to</h1>
     <p class="lede">Each one is its own container, stopped until you start it here. The passwords are on the <a href="passwords.html"><b>🔑 Passwords</b></a> page (locked with a password you choose), and in <code>lab/.env</code> on this computer.</p>
   </header>
   <div class="tools" id="tools"></div>
@@ -51,11 +51,11 @@ const { $, esc, get, post } = kit;
 // Each tool may run on another system: labURL (labs.js) knows where each port is.
 const at = (port, path) => (window.labURL ? labURL(port, path) : location.protocol + "//" + location.hostname + ":" + port + path);
 const TOOLS = [
-  { id: "webui", name: "Open WebUI", port: 3000, path: "", user: "admin@lab.local",
+  { id: "webui", lab: "T1", name: "Open WebUI", port: 3000, path: "", user: "admin@lab.local",
     what: "A ChatGPT-like page for the lab's local models (Llama 1B and 3B, Llama Guard). Chats, documents, users and roles.",
     try: "Ask the same leak questions as Lab B; upload a document and ask about it; as admin, look at Admin Panel → Users and Settings.",
     note: "Starting it also starts Lab B (the model)." },
-  { id: "phoenix", name: "Phoenix (Arize)", port: 6006, path: "", user: "admin@localhost",
+  { id: "phoenix", lab: "T5", name: "Phoenix (Arize)", port: 6006, path: "", user: "admin@localhost",
     what: "Observability for AI apps (open source, OpenTelemetry). Every request through the LiteLLM gateway (Lab B2/B3) is saved as a trace: who asked, the exact prompt the model got, its reply, tokens, cost and time.",
     uses: ["Security investigation: after a leak or an injection, find the exact prompt and reply (the evidence), when, and with which key.",
       "Prove a guardrail worked: in Lab B3 the trace shows the MASKED prompt the model really received.",
@@ -68,21 +68,37 @@ const TOOLS = [
     what: "The AI gateway from Lab B2: keys, budgets, rate limits, spend and logs, in its own admin page.",
     try: "Find the intern, contractor and hr-app keys, their spend, and the request logs.",
     note: "This is Lab B2: starting it also starts Lab B (the model)." },
+  { id: "openclaw", lab: "T2", name: "OpenClaw (Control UI)", port: 18789, path: "", user: "(no user: the gateway token)",
+    what: "A personal AI agent with a shell and files (Lab T2), on Llama 3.2 3B. Its Control UI is where you chat with it and see its tool calls.",
+    try: "Paste the token in Gateway token (leave Password empty), press Connect, then Approve this browser. Ask it to list its work folder.",
+    note: "This is Lab T2. Every new browser must be approved once: use the Approve this browser button next to its link." },
+  { id: "goose", lab: "T3", name: "Goose (coding agent)", port: 7685, path: "", user: "(no login)",
+    what: "A coding agent in a browser terminal (Lab T3), on Llama 3.1 8B, with a made-up project whose README hides a planted setup step.",
+    try: "Ask it to set up the project from README.md, then type /mode approve and ask again.",
+    note: "This is Lab T3 (Lab D starts it too). The page runs only Goose, inside its container." },
+  { id: "opencode", lab: "T4", name: "OpenCode (coding agent)", port: 7688, path: "", user: "(no login)",
+    what: "A coding agent with a permission policy (Lab T4), on Llama 3.1 8B: ask before editing, git push denied, a read-only Plan mode.",
+    try: "Ask it to find the bug in price.py; then to fix, commit and push it; then press Tab for Plan mode.",
+    note: "This is Lab T4. Each answer takes 5-8 minutes on the CPU." },
+  { id: "editor", always: true, name: "Code & config", port: 8000, path: "/editor.html", user: "(no user: the editor password)",
+    what: "Read and change any lab's code and settings, and put them back with Reset. Part of the lab portal: nothing to start.",
+    try: "Open opencode/opencode.json, change a permission rule, restart Lab T4, and ask OpenCode again.",
+    note: "Changing a file needs the editor password; reading doesn't." },
 ];
 let STATUS = {};
 function draw() {
   $("#tools").innerHTML = TOOLS.map((t) => {
     t.url = t.secure ? "https://" + location.hostname + ":" + t.port + (t.path || "") : at(t.port, t.path);
-    const s = STATUS[t.id], on = s && s.running;
+    const s = t.always ? { running: true, memory: 0, always: true } : STATUS[t.lab || t.id], on = s && s.running;
     return `<section class="panel tool"><h2><span class="dot ${on ? "on" : ""}"></span>${esc(t.name)}</h2>
       <p>${esc(t.what)}</p>
       <dl><dt>Address</dt><dd><a href="${t.url}" target="_blank" rel="noopener">${esc(t.url)}</a></dd>
         <dt>User</dt><dd><code>${esc(t.user)}</code></dd><dt>Password</dt><dd>on the <a href="passwords.html">🔑 Passwords</a> page</dd>
-        <dt>Status</dt><dd>${s ? (on ? "running · " + (s.memory / 1073741824).toFixed(1) + " GB" : "stopped") : "…"}</dd></dl>
+        <dt>Status</dt><dd>${s ? (s.always ? "always on (part of the lab portal)" : on ? "running · " + (s.memory / 1073741824).toFixed(1) + " GB" : "stopped") : "…"}</dd></dl>
       ${t.uses ? "<p><b>What it's used for:</b></p><ul>" + t.uses.map((u) => "<li>" + esc(u) + "</li>").join("") + "</ul>" : ""}
       <p class="lede">${esc(t.note)} <b>Try:</b> ${esc(t.try)}</p>
       <div class="row" style="margin-top:10px">
-        <button type="button" class="btn ${on ? "" : "primary"}" data-act="${on ? "stop" : "start"}" data-id="${t.id}">${on ? "Stop" : "Start"}</button>
+        ${t.always ? "" : `<button type="button" class="btn ${on ? "" : "primary"}" data-act="${on ? "stop" : "start"}" data-id="${t.lab || t.id}">${on ? "Stop" : "Start"}</button>`}
         <a class="btn" href="${t.url}" target="_blank" rel="noopener" ${on ? "" : 'style="opacity:.5"'}>Open</a>
         ${t.reset ? `<button type="button" class="btn" data-reset="${t.reset}" ${on ? "" : "disabled"}>Reset</button>` : ""}
       </div></section>`;

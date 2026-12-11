@@ -191,12 +191,12 @@ services:
     user: "1000:1000"
     command: ["python", "agent.py"]
     environment: { LAB_OLLAMA_URL: "${LAB_OLLAMA_URL:-http://lab-ollama:11434}", LAB_MODEL: "llama3.1:8b" }   # Lab D: the 8B follows tools well enough to show every attack (3B stops after one tool call)
-    labels: { ai-lab.lab: "D", ai-lab.control: "yes", ai-lab.needs: "B" }
+    labels: { ai-lab.lab: "D", ai-lab.control: "yes", ai-lab.needs: "B,T3" }
     volumes: ["./labs:/labs:ro"]     # the code, editable on the Code & config page (restart applies it)
     # The agent's tools are simulated (files, outbox and web pages are made up, in memory): nothing real is sent.
 
   lab-openclaw:
-    # Lab K3: OpenClaw, a real open-source agent harness (v2026.12.2), on Llama 3.1 8B in lab-ollama.
+    # Lab T2: OpenClaw, a real open-source agent harness (v2026.12.2), on Llama 3.1 8B in lab-ollama.
     # Control UI on :18789 (token login: tiny-llm/.env / lab/.env) and a web terminal on :7686 with the
     # "examples" command: the same question to the model (Ollama), a chat harness (Open WebUI) and this agent harness.
     # No messaging channels. Its tools run only inside this container, on the lab network; settings reset at every start.
@@ -205,7 +205,7 @@ services:
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-openclaw
     restart: unless-stopped
-    labels: { ai-lab.lab: "K3", ai-lab.control: "yes", ai-lab.needs: "B,webui" }
+    labels: { ai-lab.lab: "T2", ai-lab.control: "yes", ai-lab.needs: "B" }
     volumes:                  # editable on the Code & config page (restart applies it)
       - ./openclaw/start.sh:/opt/lab/start.sh:ro
       - ./openclaw/openclaw.json:/opt/lab/openclaw.json:ro
@@ -215,14 +215,14 @@ services:
       WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD}   # only for the terminal's webui-token helper (Open WebUI API examples)
 
   lab-goose:
-    # Lab D step 5: Goose, a real open-source agent harness, in a browser terminal (:7685). Starts with Lab D.
+    # Lab T3: Goose, a real open-source agent harness, in a browser terminal (:7685). Lab D starts it too (it needs T3).
     # It runs real shell commands, but only inside this container, on a made-up project reset at every start.
     build: ./goose
     image: lab-goose:dev
     env_file: [tz.env]           # time zone + offline settings for every container
     container_name: lab-goose
     restart: unless-stopped
-    labels: { ai-lab.lab: "D", ai-lab.control: "yes", ai-lab.needs: "B", ai-lab.order: "6" }
+    labels: { ai-lab.lab: "T3", ai-lab.control: "yes", ai-lab.needs: "B" }
     volumes:                  # editable on the Code & config page (restart applies it)
       - ./goose/start.sh:/opt/lab/start.sh:ro
       - ./goose/receiver.py:/opt/lab/receiver.py:ro
@@ -232,6 +232,29 @@ services:
       OLLAMA_HOST: ${LAB_OLLAMA_URL:-http://lab-ollama:11434}      # Goose's model (wins over goose/config.yaml)
     extra_hosts:
       - "setup.examp1e-dev.example:127.0.0.1"   # the README's "setup server" = the fake attacker's catcher in this container
+
+  lab-opencode:
+    # Lab T4: OpenCode, a real open-source coding agent with a permission policy (allow / ask / deny per tool) and a
+    # read-only Plan mode, on Llama 3.1 8B (a 16k-window name it creates at start), in a browser terminal (:7688).
+    # Its tools run only inside this container, on a made-up project reset at every start. No internet needed.
+    build: ./opencode
+    image: lab-opencode:dev
+    env_file: [tz.env]           # time zone + offline settings for every container
+    container_name: lab-opencode
+    restart: unless-stopped
+    labels: { ai-lab.lab: "T4", ai-lab.control: "yes", ai-lab.needs: "B" }
+    volumes:                  # editable on the Code & config page (restart applies it)
+      - ./opencode/start.sh:/opt/lab/start.sh:ro
+      - ./opencode/opencode.json:/opt/lab/opencode.json:ro
+      - ./opencode/workspace:/opt/lab/workspace:ro
+    environment:
+      OLLAMA_URL: ${LAB_OLLAMA_URL:-http://lab-ollama:11434}
+      OPENCODE_DISABLE_MODELS_FETCH: "1"     # no model catalog from the internet
+      OPENCODE_DISABLE_LSP_DOWNLOAD: "1"     # no language servers downloaded
+      OPENCODE_DISABLE_AUTOUPDATE: "1"
+      OPENCODE_DISABLE_DEFAULT_PLUGINS: "1"
+      OPENCODE_DISABLE_CLAUDE_CODE: "1"      # don't read other tools' settings
+      OPENCODE_DISABLE_EXTERNAL_SKILLS: "1"
 
   lab-soc:
     build: ./labs                # the same image as lab-rag (so each can also be built alone on another system)
@@ -352,7 +375,7 @@ services:
       RAG_EMBEDDING_ENGINE: ollama             # document search uses the lab's own nomic-embed-text,
       RAG_EMBEDDING_MODEL: nomic-embed-text    # so nothing extra is downloaded
       ENABLE_EVALUATION_ARENA_MODELS: "false"
-    labels: { ai-lab.lab: "webui", ai-lab.control: "yes", ai-lab.needs: "B" }
+    labels: { ai-lab.lab: "T1", ai-lab.control: "yes", ai-lab.needs: "B" }
     volumes:
       - webui-data:/app/backend/data
 
@@ -368,7 +391,7 @@ services:
       PHOENIX_DEFAULT_ADMIN_INITIAL_PASSWORD: ${PHOENIX_ADMIN_PASSWORD}   # user admin@localhost
       PHOENIX_USE_SECURE_COOKIES: "false"      # plain http inside the home lab
       PHOENIX_WORKING_DIR: /mnt/data
-    labels: { ai-lab.lab: "phoenix", ai-lab.control: "yes" }
+    labels: { ai-lab.lab: "T5", ai-lab.control: "yes" }
     volumes:
       - phoenix-data:/mnt/data
 
@@ -471,6 +494,19 @@ services:
     command: ["python", "rugpull.py"]
     environment: { LAB_OLLAMA_URL: "${LAB_OLLAMA_URL:-http://lab-ollama:11434}", LAB_MODEL: "llama3.2:3b" }
     labels: { ai-lab.lab: "D5", ai-lab.control: "yes", ai-lab.needs: "B" }
+    volumes: ["./labs:/labs:ro"]     # the code, editable on the Code & config page (restart applies it)
+
+  lab-webagent:
+    # Lab D6: a browser agent in a logged-in browser; hidden text on a web page makes it change Maria's payroll account.
+    build: ./labs
+    image: lab-py:dev
+    env_file: [tz.env]
+    container_name: lab-webagent
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["python", "webagent.py"]
+    environment: { LAB_OLLAMA_URL: "${LAB_OLLAMA_URL:-http://lab-ollama:11434}", LAB_MODEL: "llama3.1:8b" }
+    labels: { ai-lab.lab: "D6", ai-lab.control: "yes", ai-lab.needs: "B" }
     volumes: ["./labs:/labs:ro"]     # the code, editable on the Code & config page (restart applies it)
 
   lab-vision:
@@ -587,11 +623,12 @@ services:
       - "127.0.0.1:7683:7683"   # Lab B: ollama run in the browser
       - "127.0.0.1:4000:4000"   # Lab B2: the AI gateway's admin page
       - "127.0.0.1:8035:8035"   # Lab B3: LLM Guard's API docs
-      - "127.0.0.1:18789:18789"   # Lab K2: OpenClaw's control UI
-      - "127.0.0.1:7686:7686"   # Lab K2: OpenClaw's terminal
-      - "127.0.0.1:7685:7685"   # Lab D: Goose's terminal
-      - "127.0.0.1:3000:3000"   # Open WebUI
-      - "127.0.0.1:6006:6006"   # Phoenix (traces)
+      - "127.0.0.1:18789:18789"   # Lab T2: OpenClaw's control UI
+      - "127.0.0.1:7686:7686"   # Lab T2: OpenClaw's terminal
+      - "127.0.0.1:7685:7685"   # Lab T3: Goose's terminal
+      - "127.0.0.1:7688:7688"   # Lab T4: OpenCode's terminal
+      - "127.0.0.1:3000:3000"   # Lab T1: Open WebUI
+      - "127.0.0.1:6006:6006"   # Lab T5: Phoenix (traces)
     volumes:
       - ./front/nginx.conf:/etc/nginx/conf.d/default.conf:ro
 

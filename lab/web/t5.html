@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab T5 · Phoenix: see every AI request</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.short { margin-top: 12px; }
+.open { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 4px; }
+.open a.btn { text-decoration: none; }
+ol.do li { margin: 7px 0; } .quote { font-style: italic; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab T5 · Real AI tools · tracing</div>
+    <h1>Phoenix. Every prompt, every answer, as evidence.</h1>
+    <p class="lede">Phoenix is an open-source tracing tool for AI apps. Every request that goes through the lab's AI gateway (LiteLLM, Lab B2) is saved as a trace: who asked, the exact prompt the model got, its answer, tokens and time. Here you make some traffic, then investigate it. About 20 minutes.</p>
+    <div class="open"><a class="btn primary tlink" data-port="6006" data-path="/" data-lab-port="6006" data-lab-path="/" target="_blank" rel="noopener">Open Phoenix</a></div>
+    <p class="hint">Log in as <code>admin@localhost</code>, password on the <a href="passwords.html">🔑 Passwords</a> page. The first login asks you to choose a new password: keep it, Phoenix uses the new one from then on.</p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Make traffic</button>
+    <button type="button" data-step="2">2 · Find it</button>
+    <button type="button" data-step="3">3 · Spot abuse</button>
+    <button type="button" data-step="4">4 · Where it fits</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Send some requests through the gateway</h2>
+    <p class="idea">Phoenix only sees what goes through the gateway, so make some traffic first.</p>
+    <ol class="do">
+      <li>Start <b>Lab T5</b> and <a href="b2.html"><b>Lab B2</b></a> (the gateway).</li>
+      <li>In Lab B2, run its steps: use a key, hit a limit, try the stolen key.</li>
+      <li>In <a href="b3.html">Lab B3</a>, send a prompt with personal data in mask mode.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> observability only sees what passes the point where it's collected.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Read a trace</h2>
+    <p class="idea">Now investigate like after an incident.</p>
+    <ol class="do">
+      <li>In Phoenix, open the project <b>lab-b2-gateway</b>: one row per request.</li>
+      <li>Open a trace: the exact prompt, the answer, tokens, time and which key sent it.</li>
+      <li>Find the Lab B3 request: the trace shows the <b>masked</b> prompt the model really received. That's your proof the guardrail worked.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> a trace is evidence: what was asked, what the model saw, what it answered.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Questions an investigator asks</h2>
+    <ol class="do">
+      <li>Which key sent the most requests or tokens? (the stolen key from Lab B2: LLMjacking)</li>
+      <li>Did anyone try to get the system prompt or paste secrets? Search the prompts.</li>
+      <li>Which answers were slow or failed, and what did they cost?</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> traces turn "something happened with the AI" into who, when, what and how much.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · In real life</h2>
+    <ol class="do">
+      <li>The same kind of tool: Langfuse, LangSmith, Arize, Datadog LLM Observability, Helicone.</li>
+      <li>Careful: traces contain everything people type, so they are sensitive data themselves: who can read them, how long they're kept.</li>
+      <li>It's the evidence for the incident in <a href="h2.html">Lab H2</a> and for proving guardrails work (<a href="b3.html">B3</a>, <a href="e.html">E</a>).</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> you can't secure what you can't see, and what you see must be protected too.</div>
+  </section>
+</div>
+<script src="labkit.js"></script>
+<script>
+// the tool's own pages, on whichever computer runs them
+document.querySelectorAll(".tlink").forEach(function (a) {
+  var port = +a.dataset.port, path = a.dataset.path || "/";
+  a.href = window.labURL ? window.labURL(port, path) : location.protocol + "//" + location.hostname + ":" + port + path;
+});
+kit.steps(4);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

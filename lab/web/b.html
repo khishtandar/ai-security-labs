@@ -808,7 +808,7 @@ async function spRun(list) {
 }
 $("#owOpenB").href = location.protocol + "//" + location.hostname + ":3000/";
 $("#owStartB").addEventListener("click", () => { const b = $("#owStartB"); b.disabled = true; b.textContent = "Starting… (about 20 s)";
-  fetch("/labs/start?lab=webui", { method: "POST", headers: { "X-Lab-Action": "1" } }).then(() => setTimeout(() => { b.textContent = "Open WebUI started"; }, 15000)).catch(() => { b.disabled = false; b.textContent = "Start Open WebUI"; }); });
+  fetch("/labs/start?lab=T1", { method: "POST", headers: { "X-Lab-Action": "1" } }).then(() => setTimeout(() => { b.textContent = "Open WebUI started"; }, 15000)).catch(() => { b.disabled = false; b.textContent = "Start Open WebUI"; }); });
 $("#spSend").addEventListener("click", () => spRun([["Your system prompt", $("#spText").value]]));
 $("#spCmp").addEventListener("click", () => spRun(SP));
 document.querySelectorAll("[data-temp]").forEach((b) => b.addEventListener("click", () => run8(parseFloat(b.dataset.temp))));

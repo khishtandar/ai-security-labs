@@ -19,7 +19,7 @@
     var m = p.match(/^\/svc\/([^/]+)/);
     if (m) {
       var c = SVC[m[1]] || m[1];
-      var model = ["rag", "guard", "agent", "soc", "phish", "redteam", "litellmsdk", "multiagent", "codeexec", "zeroclick", "runaway", "supply", "rugpull", "tenants", "vision", "promises", "saasai", "incident"].indexOf(m[1]) >= 0 ? " → lab-ollama (the model)" : m[1] === "goose" ? " (the fake attacker's catcher / Goose's memory)" : "";
+      var model = ["rag", "guard", "agent", "soc", "phish", "redteam", "litellmsdk", "multiagent", "codeexec", "zeroclick", "runaway", "supply", "rugpull", "webagent", "tenants", "vision", "promises", "saasai", "incident"].indexOf(m[1]) >= 0 ? " → lab-ollama (the model)" : m[1] === "goose" ? " (the fake attacker's catcher / Goose's memory)" : "";
       return { path: p, chain: "page → portal (web_server.py) → " + c + model, container: c };
     }
     if (/^\/gw\/chain/.test(p)) return { path: p, chain: "page → portal → lab-litellm-chain (nginx) → lab-gateway (LiteLLM) → lab-ollama", container: "lab-litellm-chain" };

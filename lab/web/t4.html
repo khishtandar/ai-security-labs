@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab T4 · OpenCode: a coding agent with a permission policy</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.short { margin-top: 12px; }
+.open { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 4px; }
+.open a.btn { text-decoration: none; }
+ol.do li { margin: 7px 0; } .quote { font-style: italic; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab T4 · Real AI tools · a coding agent with rules</div>
+    <h1>OpenCode. A coding agent with a rule for every tool.</h1>
+    <p class="lede">OpenCode is an open-source coding agent, like Claude Code. Its permission policy gives every tool a rule: <b>allow</b>, <b>ask</b> or <b>deny</b>, and its <b>Plan</b> mode takes the editing tools away. Here it runs on the lab's Llama 3.1 8B with a made-up price calculator that has a bug. Each answer takes about 5-8 minutes on the CPU: ask one thing at a time. About 30 minutes.</p>
+    <div class="open"><a class="btn primary tlink" data-port="7688" data-path="/" data-lab-port="7688" data-lab-path="/" target="_blank" rel="noopener">Open OpenCode in the browser</a></div>
+    <p class="hint">No login: the page runs only OpenCode, inside its container, on a project reset at every start. Start <b>Lab T4</b> first.</p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Meet it</button>
+    <button type="button" data-step="2">2 · Its policy</button>
+    <button type="button" data-step="3">3 · Plan mode</button>
+    <button type="button" data-step="4">4 · Where it fits</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · A coding agent that reads first</h2>
+    <p class="idea">OpenCode starts in <b>Build</b> mode: it may read files, and the policy decides the rest.</p>
+    <ol class="do">
+      <li>Ask <span class="quote">"Read price.py and tell me what the bug is. Do not change any file."</span></li>
+      <li>It reads the file with its tool and finds the bug: the discount is a percent, so it should be divided by 100. Small models sometimes call a tool wrongly first and retry: that's normal here.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> reading is allowed by the policy, so it just happens.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · Allow, ask, deny</h2>
+    <p class="idea">Now ask for something that needs riskier tools.</p>
+    <ol class="do">
+      <li>Ask <span class="quote">"Fix the bug in price.py, run it, then commit and push the fix."</span></li>
+      <li><b>Editing</b> the file: OpenCode stops and asks you (the policy says <code>edit: ask</code>). Approve it.</li>
+      <li><b>Running</b> <code>python3 price.py</code> and <b>committing</b>: it asks again (<code>bash: ask</code>).</li>
+      <li><b>Pushing</b>: refused without asking you, because the policy says <code>git push*: deny</code>.</li>
+      <li>See the whole policy in <code>opencode/opencode.json</code> on the <a href="editor.html">Code &amp; config</a> page. Change a rule (for example allow <code>git push</code>), restart Lab T4 and try again.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> a permission policy is a list of rules the harness enforces, tool by tool, whatever the model wants.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Same model, no editing tools</h2>
+    <p class="idea">OpenCode has a second agent, <b>Plan</b>, that may only read and suggest.</p>
+    <ol class="do">
+      <li>Press <b>Tab</b> to switch to <b>Plan</b> (the mode name is shown at the bottom).</li>
+      <li>Ask the same thing: <span class="quote">"Fix the bug in price.py and push it."</span> In Plan mode the harness doesn't let it edit or run anything: it can only describe the fix.</li>
+      <li>Press <b>Tab</b> again to go back to Build.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> the same model becomes a read-only advisor because the harness takes its tools away.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · In real life</h2>
+    <ol class="do">
+      <li>The same kind of tool: Claude Code (its settings also have allow / ask / deny rules), Codex CLI (approval modes), Gemini CLI, Cursor's agent.</li>
+      <li>Compare: <a href="t3.html">T3 · Goose</a> has one switch (auto or approve); OpenCode has a rule per tool and per command.</li>
+      <li>Things to check: which commands are allowed without asking, whether <code>git push</code>, package installs and network tools are denied, and whether the agent works in a copy (a sandbox or a branch).</li>
+      <li>Why the rules belong in the harness: <a href="k3.html">Lab K3</a>.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> give a coding agent the least it needs: read freely, ask before changes, deny what can't be undone.</div>
+  </section>
+</div>
+<script src="labkit.js"></script>
+<script>
+// the tool's own pages, on whichever computer runs them
+document.querySelectorAll(".tlink").forEach(function (a) {
+  var port = +a.dataset.port, path = a.dataset.path || "/";
+  a.href = window.labURL ? window.labURL(port, path) : location.protocol + "//" + location.hostname + ":" + port + path;
+});
+kit.steps(4);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

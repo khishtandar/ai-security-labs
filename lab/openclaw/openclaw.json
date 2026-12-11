@@ -16,6 +16,9 @@
   // Kept small for a CPU: every answer re-reads OpenClaw's whole prompt (instructions + every tool + skills + persona files).
   agents: { defaults: {
     model: { primary: "ollama/llama3.2:3b" },
+    // only these two in the model menu: the lab's other models can't drive an agent (SmolLM2 135M answers "hi" to
+    // everything, Llama Guard is a safety checker, Gemma 3 has no tool calling) and cloud models can't be reached offline
+    models: { "ollama/llama3.2:3b": { alias: "3b" }, "ollama/llama3.1:8b": { alias: "8b" } },
     skills: [],                    // no skills loaded into the prompt
     contextInjection: "never",     // no SOUL.md / USER.md / AGENTS.md persona files in the prompt
     skipBootstrap: true,

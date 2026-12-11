@@ -12,17 +12,17 @@ are for learning on your own machine only.
 
 ## The labs
 
-29 labs in 9 parts:
+35 labs in 9 parts:
 
-- **Foundations**: How an LLM works · Spam filter (classic ML) · AI app vs AI agent · What an agent is made of: model, harness, tools
-- **Attacks on models & supply chain**: Unsafe model files · Poisoned and made-up packages · A backdoor through training
-- **A real model & the gateway**: A real model · AI gateway · LiteLLM modes · Prompt injection in pictures · Runaway agents and cost
-- **Guardrails & output checks**: Guardrails · Automated red team · Chatbot promises
-- **RAG & your data**: RAG · Zero-click data theft · Customers sharing one vector database
-- **Agents & MCP**: Agent, tools and MCP · MCP servers and the gateway · Multi-agent systems · AI code execution · MCP rug pull and tool permissions
-- **Network & SaaS**: Network layer (SASE) · AI in SaaS apps, extensions and meetings
-- **SOC, attackers, report**: AI SOC assistant · Attacks with AI · Report
-- **Capstone**: AI incident response (capstone)
+- **Foundations**: Spam filter (classic ML) · How an LLM works · A real model · AI app vs AI agent · What an agent is made of: model, harness, tools
+- **Supply chain**: Unsafe model files · Poisoned and made-up packages · A backdoor through training
+- **RAG & multimodal**: Prompt injection in pictures · RAG · Zero-click data theft · Customers sharing one vector database
+- **Gateways, tracing & guardrails**: AI gateway · Phoenix: see every AI request · LiteLLM modes · Guardrails · Automated red team · Chatbot promises
+- **Agents, tools & MCP**: Agent, tools and MCP · MCP servers and the gateway · MCP rug pull and tool permissions · Multi-agent systems · AI code execution · Browser agent: agentic CSRF · Runaway agents and cost
+- **Real open-source harnesses**: Open WebUI: a chat harness · OpenClaw: a personal agent · Goose: a coding agent · OpenCode: a coding agent with a permission policy
+- **Network layer (SASE) & SaaS**: Network layer (SASE) · AI in SaaS apps, extensions and meetings
+- **SecOps & offence**: AI SOC assistant · Attacks with AI
+- **Capstone & report**: AI incident response (capstone) · Report
 
 Plus a 240-slide course deck (`deck/`) that the labs follow.
 

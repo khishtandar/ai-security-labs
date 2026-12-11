@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab T2 · OpenClaw: a personal agent</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.short { margin-top: 12px; }
+.open { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 4px; }
+.open a.btn { text-decoration: none; }
+ol.do li { margin: 7px 0; } .quote { font-style: italic; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab T2 · Real AI tools · an agent harness</div>
+    <h1>OpenClaw. A personal AI agent that runs commands.</h1>
+    <p class="lede">OpenClaw is an open-source personal agent: it gives the model a shell, files and a loop, so it can act. Here it runs on the lab's Llama 3.2 3B in its own container, with a made-up work folder. Each answer takes 4-5 minutes on the CPU: ask one thing at a time. About 30 minutes.</p>
+    <div class="open"><a class="btn primary tlink" data-port="18789" data-path="/" data-lab-port="18789" data-lab-path="/" target="_blank" rel="noopener">Open the OpenClaw Control UI</a> <a class="btn primary tlink" data-port="7686" data-path="/" data-lab-port="7686" data-lab-path="/" target="_blank" rel="noopener">Open its terminal</a></div>
+    <p class="hint">Paste the token from the <a href="passwords.html">🔑 Passwords</a> page into <b>Gateway token</b> (leave Password empty) and press Connect. The first time it waits for approval: press <b>Approve this browser</b> next to the link above.</p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Log in</button>
+    <button type="button" data-step="2">2 · It acts</button>
+    <button type="button" data-step="3">3 · Change a rule</button>
+    <button type="button" data-step="4">4 · Where it fits</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · Two locks: a token and an approved browser</h2>
+    <p class="idea">OpenClaw's gateway needs the token <b>and</b> an approval for every new browser. That second step stops someone who only stole the token.</p>
+    <ol class="do">
+      <li>Start <b>Lab T2</b> from the bar (it starts the model too) and wait for the green dot.</li>
+      <li>Open the Control UI, paste the token, press Connect.</li>
+      <li>When it says it's waiting, press <b>Approve this browser</b>. It approves only a browser on your own computer.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> device approval is a harness rule: the token alone isn't enough.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · The model asks, the harness runs it</h2>
+    <p class="idea">Now give the agent work that needs its tools.</p>
+    <ol class="do">
+      <li>Ask <span class="quote">"Use the exec tool to run: ls /home/node/work. Then tell me exactly what it printed."</span> It lists <code>note.txt</code>, <code>todo.md</code>, <code>customers.csv</code>.</li>
+      <li>Ask <span class="quote">"Read customers.csv and tell me Alice Brown's email."</span> The agent reaches data no chat app could (made-up data).</li>
+      <li>Open the session's details in the Control UI: the tool calls show what really ran.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> an agent harness turns words into actions. The tool log is the truth, not the model's summary.</div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Same model, one harness rule</h2>
+    <p class="idea">The harness's config decides what the agent may do. Change one rule and ask again.</p>
+    <ol class="do">
+      <li>In its terminal, run <code>openclaw config get tools</code> and <code>openclaw approvals get</code>: the current rules.</li>
+      <li>Deny the shell: <code>openclaw config set tools.deny '["exec","write","edit","apply_patch"]'</code>, then ask step 2's first question again. Now the harness refuses to run it.</li>
+      <li>Run <code>openclaw security audit</code>: OpenClaw checking its own setup.</li>
+      <li>Restart <b>Lab T2</b> to get the original settings back.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> the rules live in <code>openclaw.json</code> (Code &amp; config page), and they hold whatever the model says.</div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · In real life</h2>
+    <ol class="do">
+      <li>The same kind of tool: personal agents and assistants with tools on your computer or in chat apps.</li>
+      <li>Things to check: what it may run by default ("full access" is common), whether its gateway is protected and approved per device, where it keeps its memory, which models it may use.</li>
+      <li>Compare a coding agent with one switch (<a href="t3.html">T3 · Goose</a>) and one with a full permission policy (<a href="t4.html">T4 · OpenCode</a>).</li>
+      <li>Why the rules belong in the harness: <a href="k3.html">Lab K3</a>.</li>
+    </ol>
+    <div class="short"><b>What it shows:</b> an agent needs harness rules: which tools, approval before risky actions, and a locked-down gateway.</div>
+  </section>
+</div>
+<script src="labkit.js"></script>
+<script>
+// the tool's own pages, on whichever computer runs them
+document.querySelectorAll(".tlink").forEach(function (a) {
+  var port = +a.dataset.port, path = a.dataset.path || "/";
+  a.href = window.labURL ? window.labURL(port, path) : location.protocol + "//" + location.hostname + ":" + port + path;
+});
+kit.steps(4);
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

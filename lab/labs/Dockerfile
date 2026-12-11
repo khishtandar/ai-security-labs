@@ -4,7 +4,10 @@
 # Real open-source tool bundled for Lab I: gitleaks (the real secret scanner), a single static binary.
 FROM python:3.12-alpine
 ARG GITLEAKS_VERSION=8.21.2
-RUN wget -qO /tmp/gl.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+ARG TARGETARCH
+# the right build for this computer: Intel/AMD (x64) or Apple Silicon / ARM (arm64)
+RUN case "${TARGETARCH:-amd64}" in arm64) a=arm64;; *) a=x64;; esac \
+ && wget -qO /tmp/gl.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${a}.tar.gz" \
  && tar xzf /tmp/gl.tar.gz -C /usr/local/bin gitleaks && rm /tmp/gl.tar.gz
 WORKDIR /labs
 COPY *.py ./

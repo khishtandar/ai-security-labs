@@ -312,7 +312,7 @@ function copyText(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copyText(b.dataset.copy, b); });
 document.getElementById("owKeyCopy").addEventListener("click", (e) => copyText(document.getElementById("owKey").textContent, e.target));
 document.getElementById("owStart").addEventListener("click", () => { const b = document.getElementById("owStart"); b.disabled = true; b.textContent = "Starting…";
-  fetch("/labs/start?lab=webui", { method: "POST", headers: { "X-Lab-Action": "1" } }).then(() => setTimeout(() => { b.textContent = "Start Open WebUI"; owRefresh(); }, 15000)); });
+  fetch("/labs/start?lab=T1", { method: "POST", headers: { "X-Lab-Action": "1" } }).then(() => setTimeout(() => { b.textContent = "Start Open WebUI"; owRefresh(); }, 15000)); });
 function go(n) {
   step = Math.max(1, Math.min(7, n));
   document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = +p.dataset.panel !== step; });

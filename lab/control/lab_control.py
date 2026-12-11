@@ -19,6 +19,7 @@ network), and it only does a fixed list of things, all described in compose.json
   GET  /update/status         what the update is doing
   POST /shutdown?images=1&models=1   stop every lab, then the portal, the front door and this manager (the Shut down
                               button); optionally delete the downloaded images and the AI models
+  POST /openclaw/approve?ip=X   approve OpenClaw's waiting browser logins from address X only ("Approve this browser")
   POST /clear-gateway-log     empty LiteLLM's request log tables (Reset of Labs B2/B3)
 
 Images come only from compose.json, pinned by digest (name@sha256:...), so a changed image on Docker Hub is refused.
@@ -711,6 +712,38 @@ CLEAR_LOG = ("for t in $(psql -U litellm -d litellm -Atc \"SELECT tablename FROM
              "psql -U litellm -d litellm -qc \"TRUNCATE \\\"$t\\\"\" && echo cleared $t; done")
 
 
+def openclaw_exec(cmd):
+    c = container("lab-openclaw")
+    if not c or not c["State"]["Running"]:
+        return None
+    st, ex = docker("POST", "/containers/%s/exec" % c["Id"], {"Cmd": cmd, "AttachStdout": True, "AttachStderr": True})
+    if st != 201:
+        return None
+    cn = UnixConn(60)
+    cn.request("POST", "/exec/%s/start" % ex["Id"], body=json.dumps({"Detach": False, "Tty": False}), headers={"Content-Type": "application/json"})
+    text = demux(cn.getresponse().read())
+    cn.close()
+    return text
+
+
+def openclaw_approve(ip):
+    """Approve the waiting browser logins that come from this address, and nothing else."""
+    out = openclaw_exec(["openclaw", "devices", "list", "--json"])
+    if out is None:
+        return 200, {"ok": False, "error": "OpenClaw isn't running: start Lab K3 first"}
+    try:
+        pending = json.loads(out[out.index("{"):]).get("pending", [])
+    except (ValueError, KeyError):
+        return 500, {"ok": False, "error": "couldn't read OpenClaw's device list"}
+    mine = [p for p in pending if p.get("remoteIp") == ip and re.fullmatch(r"[0-9a-f-]{36}", p.get("requestId") or "")]
+    done = []
+    for p in mine:
+        r = openclaw_exec(["openclaw", "devices", "approve", p["requestId"]]) or ""
+        done.append({"request": p["requestId"], "platform": p.get("platform"), "ok": "Approved" in r})
+    return 200, {"ok": bool(done) and all(d["ok"] for d in done), "approved": done, "ip": ip,
+                 "waiting_from_others": len(pending) - len(mine)}
+
+
 def clear_gateway_log():
     c = container("lab-gateway-db")
     if not c or not c["State"]["Running"]:
@@ -800,6 +833,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send_json(200, {"name": name, "ok": st in (204, 304)})
             if action == "clear-gateway-log":
                 return self.send_json(*clear_gateway_log())
+            if action == "openclaw/approve":
+                return self.send_json(*openclaw_approve(q.get("ip", [""])[0]))
             if action == "shutdown":
                 return self.send_json(200, shutdown(q.get("images", ["0"])[0] == "1", q.get("models", ["0"])[0] == "1"))
             if action == "images/free":

@@ -3,6 +3,7 @@
 //   kit.steps(n, onShow)                   the step buttons, Back / Next, #stepN in the address
 //   kit.watch(name, el, onReady)           "is this lab running?" line; tells you to press Start if not
 (function () {
+  window.LAB_HASH0 = location.hash;   // the address as opened (#tour), before kit.steps writes #stepN (tour.js reads it)
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   function get(path) { return fetch(path).then(function (r) { return r.json(); }); }

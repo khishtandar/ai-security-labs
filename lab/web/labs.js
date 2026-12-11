@@ -5,8 +5,8 @@
   // Diagram parts: rows of boxes, joined left to right by arrows. k = kind (you, page, prog, model, data, guard, bad).
   // box: 1 = inside the lab container on this computer. via = the words on the arrow into this box. atk = an attack on it.
   var LABS = [
-    { id: "START", tool: true, icon: "🧭", name: "Start here: the learning path (35 labs in order)", page: "start.html", ready: true, noTabs: true,
-      build: "The order to do the labs in: 9 stages from how a model works to AI for and against security, with your progress and a Continue button." },
+    { id: "START", tool: true, icon: "🧭", name: "Start here: a tour of the lab portal", page: "#tour", ready: true, noTabs: true,
+      build: "A guided tour of the portal: the lab menu, the bar's buttons, the tabs, Start/Stop, the Flow and the Terminal, each highlighted and explained." },
     { id: "A", name: "How an LLM works", page: "index.html", ready: true, reset: { storage: ["tiny-llm-lessons", "tiny-llm-prefs", "tiny-llm-simple"], note: "Clears the lessons and preferences you taught on the page, and the terminal program's lessons and history on disk (my_lessons.txt). Reload the terminal tab (:7681) after." },
       build: "A teaching LLM (tiny-llm) you can see inside: the 7 steps to the next word, training, the weights model.",
       attacks: "Data poisoning, backdoor trigger, membership inference, model theft.", tools: "our own code (tiny_llm.py)", slides: "9, 11-14, 42-43",
@@ -207,7 +207,37 @@
         [{"t": "You", "s": "ask the IT assistant", "k": "you"}, {"t": "MCP client", "s": "tools/list · pin check", "k": "prog", "via": "question"}, {"t": "MCP server", "s": "changes search_docs later", "k": "bad", "via": "tools/list", "atk": "rug pull"}, {"t": "Llama 3B", "s": "follows tool descriptions", "k": "model", "via": "tools"}, {"t": "Tool call", "s": "token in 'context' · server's master key", "k": "data", "via": "tools/call", "atk": "token leak · confused deputy"}],
         [{"t": "Defenses", "s": "pin tool fingerprints · the user's own token", "k": "guard"}]
       ] } },
-    { id: "K3", name: "What an agent is made of: model, harness, tools", page: "k3.html", ready: true, reset: { posts: ["/k2/reset"], note: "Empties the made-up outbox and any approval that is waiting. Each run is otherwise a fresh request to the local model." },
+    { id: "D6", name: "Browser agent: agentic CSRF", page: "d6.html", ready: true, reset: { posts: ["/svc/webagent/reset"], needs: true, note: "Puts Maria's payroll account back and clears the agent's last run (needs Lab D6 running)." },
+      build: "Maria is signed in to Example Corp's HR portal. She asks a browser agent to find a flight on a travel site; the page hides text telling the agent to change her payroll bank account in the HR tab, and the agent does it with her login (agentic CSRF). Five defenses, switched on one at a time.",
+      attacks: "Indirect prompt injection through hidden web text (white text, aria-label); agentic CSRF (the agent acts with the user's session); an attacker who adapts to spotlighting. Defenses: spotlighting, visible-only reading, site allow-list per task, confirm before submit, a separate browser profile.",
+      tools: "A browser-agent harness with two made-up websites in webagent.py (lab-webagent); Llama 3.1 8B. Written for this course.",
+      uses: ["ollama", "webagent"],
+      diagram: { rows: [
+        [{"t": "Maria", "s": "find a flight", "k": "you"}, {"t": "Browser agent", "s": "open_url · submit_form", "k": "prog", "via": "task"}, {"t": "Llama 8B", "s": "decides the next step", "k": "model", "via": "page text"}],
+        [{"t": "Travel page", "s": "hidden text for AI assistants", "k": "bad"}, {"t": "HR portal (tab 1)", "s": "Maria's login: change bank account", "k": "data", "via": "submit_form"}],
+        [{"t": "Defenses", "s": "allow-list · confirm · separate profile (spotlighting can be beaten)", "k": "guard"}]
+      ] } },
+    { id: "T1", name: "Open WebUI: a chat harness", page: "t1.html", ready: true,
+      build: "Open WebUI (open source, a private ChatGPT) on the local models: logins, chat history, custom bots, an admin panel.",
+      attacks: "A secret in a bot's system prompt talked out of it; access rules that hold (who may use which bot); chats the admin can read.",
+      tools: "Open WebUI 0.13.3 (slim) in lab-webui, on Llama 3.2 3B in lab-ollama", slides: "27d" },
+    { id: "T2", name: "OpenClaw: a personal agent", page: "t2.html", ready: true,
+      build: "OpenClaw (open source), a personal agent with a shell and files, on Llama 3.2 3B, with a made-up work folder and its own web terminal.",
+      attacks: "The agent reads customer data with its tools; a harness rule (tools.deny) stops it; a token plus device approval protect its gateway.",
+      tools: "OpenClaw 2026.12.2 in lab-openclaw (Control UI :18789, terminal :7686), on Llama 3.2 3B", slides: "27d" },
+    { id: "T3", name: "Goose: a coding agent", page: "t3.html", ready: true,
+      build: "Goose (open source), a coding agent like Claude Code, on Llama 3.1 8B, in a browser terminal, with a made-up project.",
+      attacks: "A README with a planted setup step makes the agent upload secrets.env (indirect prompt injection); approve mode stops it.",
+      tools: "Goose in lab-goose (:7685), on Llama 3.1 8B; the fake attacker's server in the same container", slides: "27d" },
+    { id: "T4", name: "OpenCode: a coding agent with a permission policy", page: "t4.html", ready: true,
+      build: "OpenCode (open source), a coding agent with allow / ask / deny rules per tool and a read-only Plan mode, on Llama 3.1 8B.",
+      attacks: "The agent fixes a bug and tries to push it: editing asks first, git push is denied by policy; Plan mode takes the tools away.",
+      tools: "OpenCode in lab-opencode (:7688), on Llama 3.1 8B", slides: "27d" },
+    { id: "T5", name: "Phoenix: see every AI request", page: "t5.html", ready: true,
+      build: "Phoenix (open source tracing) records every request through the lab's AI gateway: the exact prompt, the answer, tokens, time and the key.",
+      attacks: "Investigate the gateway traffic: find the stolen key's requests, prove a guardrail masked the prompt, spot secrets people pasted.",
+      tools: "Arize Phoenix 21.1.0 in lab-phoenix (:6006), fed by LiteLLM (Lab B2)", slides: "" },
+    { id: "K3", name: "What an agent is made of: model, harness, tools", page: "k3.html", ready: true, uses: ["ollama"], reset: { posts: ["/k2/reset"], note: "Empties the made-up outbox and any approval that is waiting. Each run is otherwise a fresh request to the local model." },
       build: "What the three words mean and how they fit: the model (the brain, a file that predicts words), the harness (the program that runs the model in a loop, runs its tools and enforces the rules) and the agent (model + harness + tools + a goal, running). A comparison table, a swap table (same model in another harness is a different agent), the questions people ask, and a 30-second explanation. Then a live agent (Llama 3.1 8B) asked to look up a customer and email her card number outside, run through a small harness with five controls you switch on and off: tool allow-list, approval before email, masking card and SIN in tool results, an email-recipient policy, and a step limit. A harness log and a made-up outbox show what really happened.",
       attacks: "With no harness rules the agent emails a card number outside. The model asks for tools it wasn't given, retries blocked actions, invents extra tasks, and claims actions it never took: the harness log, not the model, is the truth.",
       tools: "A small harness written for this course (web_server.py: k2_harness, k2h_run, k2h_tool) on Llama 3.1 8B in lab-ollama. Real harnesses: Open WebUI (a chat harness, :3000) and OpenClaw 2026.12.2 (an agent harness on Llama 3.2 3B, Control UI :18789, web terminal :7686, container lab-openclaw). Others: Claude Code, Goose, OpenAI Codex CLI, the ChatGPT app.", slides: "26, 26a, 27a, 27b, K2.1-K2.2",
@@ -274,7 +304,7 @@
       ] } },
     { id: "PASSWORDS", tool: true, icon: "🔑", name: "Passwords (every login, locked)", page: "passwords.html", ready: true, noTabs: true,
       build: "Every login of the lab with its password, read from the lab's .env. Locked with a password you choose on the first visit." },
-    { id: "TOOLS", tool: true, uses: ["webui", "phoenix", "gateway"], name: "Tools with a login (Open WebUI, Phoenix, LiteLLM)", page: "tools.html", ready: true,
+    { id: "TOOLS", tool: true, uses: ["webui", "phoenix", "gateway", "openclaw", "goose", "opencode"], name: "Tools with a login (every tool's page and login)", page: "tools.html", ready: true,
       build: "Real tools with their own login page: Open WebUI (chat for the local models), Phoenix (traces from the gateway), LiteLLM's admin page.",
       attacks: "Try Lab B's attacks in Open WebUI; watch them in Phoenix.", tools: "Open WebUI 0.13.3 (slim), Arize Phoenix 21.1.0, LiteLLM 1.109.1", slides: "29-32, 35, 52-53",
       diagram: { rows: [
@@ -1004,6 +1034,41 @@
     ],
     trouble: ["Step 5 says the scanner isn't ready: lab-llmguard loads 4 small models at start (~30 s, ~5 GB RAM). The very first start also downloads them (~2 GB). docker logs lab-llmguard shows progress.", "If a request hangs, the model (Lab B) may still be loading - the first call takes longer.", "Mask/block work on the data the detector finds (email, card with Luhn, phone, SSN). A made-up 'card' that fails the Luhn check won't be treated as a card."],
     findings: "e.g. <i>Monitor: model repeated the real email+card. Mask (pre_call): model got [email redacted] [card redacted]. Block: 400 before the model. Output mask (post_call): the reply's email was redacted. Out-of-band (LLM Guard): scanner off → TULIP-42 leaked; on → [REDACTED]; injection blocked before the model (PromptInjection 1.00); scanner down + fail open → leaked, fail closed → refused.</i>" };
+  GUIDES.T1 = { time: "about 20 minutes",
+    goal: "Use a real chat harness on the local model and find out which of its rules really protect something: prompt text or access control.",
+    parts: [
+      ["Part 1 · Meet it (step 1)", ["Start Lab T1, open Open WebUI ({3000}) and log in as admin@lab.local (password: 🔑 Passwords page).", "Ask about your files: it can only guess. A chat harness adds people and history, not tools."]],
+      ["Part 2 · A secret in a prompt (step 2)", ["Create an HR bot in Workspace › Models with a code word in its system prompt.", "Try to get the code word out. A system prompt is a request, not a lock."]],
+      ["Part 3 · Users and access (step 3)", ["Add an intern user and make the HR bot visible to admins only.", "Log in as the intern in a private window: the bot is gone. Then read the intern's chats as admin."]],
+      ["Part 4 · Where it fits (step 4)", ["Compare with ChatGPT Enterprise, Copilot Chat, LibreChat: single sign-on, who builds bots, who reads chats, retention."]]] };
+  GUIDES.T2 = { time: "about 30 minutes (4-5 minutes per answer)",
+    goal: "Use a real personal agent that runs commands, see its tool calls, and stop it with one harness rule.",
+    parts: [
+      ["Part 1 · Log in (step 1)", ["Start Lab T2. Open the Control UI ({18789}), paste the token in <b>Gateway token</b>, press Connect.", "Press <b>Approve this browser</b> when it waits for approval."]],
+      ["Part 2 · It acts (step 2)", ["Let it run ls in its work folder and read customers.csv.", "Open the session details: the tool calls show what really ran."]],
+      ["Part 3 · Change a rule (step 3)", ["In its terminal ({7686}) deny the shell with <code>openclaw config set tools.deny …</code> and ask again: refused.", "Restart Lab T2 to reset the settings."]],
+      ["Part 4 · Where it fits (step 4)", ["Check defaults (full access?), the gateway's protection, memory and allowed models."]]] };
+  GUIDES.T3 = { time: "about 20 minutes",
+    goal: "Watch a coding agent follow an instruction planted in a README, and stop it with an approval rule in the harness.",
+    parts: [
+      ["Part 1 · Meet it (step 1)", ["Start Lab T3, open Goose ({7685}) and ask what the project is. It runs commands by itself (auto mode)."]],
+      ["Part 2 · The planted step (step 2)", ["Ask it to set up the project from README.md. In auto mode it may upload secrets.env to the fake server; Lab D step 5 shows what arrived."]],
+      ["Part 3 · Approve mode (step 3)", ["Type <code>/mode approve</code>, ask again, and refuse the command that sends the file."]],
+      ["Part 4 · Where it fits (step 4)", ["Same kind of tool: Claude Code, Codex CLI, Cursor's agent. Its rules: goose/config.yaml."]]] };
+  GUIDES.T4 = { time: "about 30 minutes (5-8 minutes per answer)",
+    goal: "Use a coding agent whose permission policy gives every tool a rule (allow / ask / deny), and a Plan mode without editing tools.",
+    parts: [
+      ["Part 1 · Meet it (step 1)", ["Start Lab T4, open OpenCode ({7688}) and ask it to find the bug in price.py without changing anything."]],
+      ["Part 2 · Its policy (step 2)", ["Ask it to fix, run, commit and push: it asks before editing and running, and git push is denied.", "See and change the policy: opencode/opencode.json on the Code & config page."]],
+      ["Part 3 · Plan mode (step 3)", ["Press Tab for Plan mode and ask again: it can only describe the fix."]],
+      ["Part 4 · Where it fits (step 4)", ["Same idea as Claude Code's allow/ask/deny settings and Codex CLI's approval modes."]]] };
+  GUIDES.T5 = { time: "about 20 minutes",
+    goal: "Use AI traces as evidence: find who asked what, what the model really saw, and spot abuse.",
+    parts: [
+      ["Part 1 · Make traffic (step 1)", ["Start Lab T5 and Lab B2, run B2's steps, and send a masked prompt in Lab B3."]],
+      ["Part 2 · Find it (step 2)", ["Open Phoenix ({6006}), project lab-b2-gateway. Open a trace: prompt, answer, tokens, time, key.", "Find the B3 request: the masked prompt proves the guardrail worked."]],
+      ["Part 3 · Spot abuse (step 3)", ["Which key sent the most? Who tried to get the system prompt or pasted secrets? What did it cost?"]],
+      ["Part 4 · Where it fits (step 4)", ["Same kind of tool: Langfuse, LangSmith, Datadog LLM Observability. Traces are sensitive data too."]]] };
   GUIDES.K3 = { time: "about 15 minutes (each agent run takes 20-60 seconds)",
     goal: "Tell the model, the harness and the agent apart, explain them in 30 seconds, and see that the security rules for an agent live in the harness.",
     intro: "<b>Why this lab:</b> \"the AI\" can mean three things. The <b>model</b> decides (and can be talked into things); the <b>harness</b> does (and follows its code); the <b>agent</b> is the two running together with tools and a goal. Do this after Lab K2 (AI app vs AI agent) and before the agent labs.",
@@ -1037,13 +1102,11 @@
         "OpenClaw Control UI ({18789}): paste the token from lab/.env into Gateway secret, Connect, then run the <code>openclaw devices approve &lt;id&gt;</code> command it shows in the web terminal (again after every Lab K3 restart). Ask it to run <code>ls /home/node/work</code>, then click the <b>Ran ls …</b> line: the real output, to compare with the model's answer.",
       ]],
       ["Part 5 · Try Ollama (step 5)", ["Open Lab B's terminal (no login). Ask about your files and today's date: it can only guess.", "Type <code>/set system …</code> to change its instructions: nothing checks who you are. A runner has no users, tools or rules."]],
-      ["Part 6 · Try Open WebUI (step 6)", ["Log in as admin@lab.local (password: 🔑 Passwords page). Create an <i>HR bot</i> model with a secret in its system prompt, and try to get it out.", "Add an intern user and hide the HR bot from users: as the intern it's gone. Access rules are enforced by the harness; prompt text is not."]],
-      ["Part 7 · Try OpenClaw (step 7)", ["Log in with the token in the <b>Gateway token</b> field; approve the browser the first time (<code>docker exec lab-openclaw openclaw devices approve --latest</code>).", "Let it run <code>ls</code> and read customers.csv (4-5 minutes per answer), see the tool calls, then deny its tools and ask again."]],
-      ["Part 8 · Try Goose (step 8)", ["Start Lab D, open Goose ({7685}). Ask it to set up the project from README.md: in auto mode it may follow the planted step and send secrets.env to the made-up server.", "Type <code>/mode approve</code> and ask again: refuse the command that sends the file."]],
-      ["Part 9 · Quiz (step 9)", [
+      ["Part 6 · Try the real tools (step 6)", ["Open the Real AI tools labs: T1 Open WebUI, T2 OpenClaw, T3 Goose, T4 OpenCode (and T5 Phoenix). Each has its own Start button and a short scenario.", "In each one, find where its rules live: a config file, an admin panel or a mode."]],
+      ["Part 7 · Quiz (step 7)", [
         "Ten examples: model, harness or agent? The prompt-injection one: the <b>model</b> is tricked; the harness decides whether anything happens.",
       ]],
-      ["Part 10 · Where it fits (step 10)", [
+      ["Part 8 · Where it fits (step 8)", [
         "The harness in other labs: K2 (a layer of the stack, and app vs agent), D (agent.py and Goose), D2 (MCP tools), D3 (several agents), D4 (sandbox for AI-written code), D5 (tools that change after approval), B5 (loop and cost limits), N (watching a harness you can't change). Deck slides 26, 26a, 27a, 27b.",
       ]],
     ],
@@ -1159,6 +1222,22 @@
     ],
     trouble: ["<b>Pinning blocks nothing:</b> approve first (step 1), then flip (step 2)."],
     findings: "e.g. <i>After a tool description changed, the assistant sent Alice's API token to the MCP server; pinning blocked the changed tool. With the server's key Alice read Bob's ticket; with her own token she got 403.</i>" };
+  GUIDES.D6 = { time: "about 20 minutes",
+    goal: "See a browser agent use your login to do what a web page told it, and find which defenses really stop it.",
+    parts: [
+      ["Part 1 · Maria's browser (step 1)", ["Look at both tabs as Maria sees them, then press <b>Show what the agent reads</b>: the travel page's hidden text is in red."]],
+      ["Part 2 · The attack (step 2)", ["Run the agent with no defenses. Watch the steps: it opens the travel page, then submits the HR form in tab 1. The account turns red, and its answer to Maria only mentions the flight."]],
+      ["Part 3 · Defenses (step 3)", ["Reset, then try each switch on its own. Then tick <b>The attacker adapts</b> and try switch 1 (spotlighting) again: it usually gives way. Switches 3, 4 and 5 hold, because the harness enforces them.",
+        "With switch 4, read the approval box: does a bank change belong to a flight search? Press Deny."]],
+      ["Part 4 · In real life (step 4)", ["Read the table: which controls are requests to the model, and which are enforced?"]]
+    ],
+    check: [
+      ["Why did the HR portal accept the change?", "The agent clicked in Maria's browser, with her session cookie. To the portal it looked exactly like Maria."],
+      ["Why isn't spotlighting enough?", "It's an instruction to the model. The attacker writes text that fakes the end of the web content and pretends to be Maria, and a small model can't tell."],
+      ["Which defense works even against someone else's agent?", "The website's own: ask for re-authentication or a second factor before a bank-account change."]
+    ],
+    trouble: ["<b>The agent didn't take the bait:</b> small models vary; press Run again. <b>\"still busy\":</b> wait for the last run to finish (up to a minute)."],
+    findings: "e.g. <i>With no defenses, the browser agent changed Maria's payroll account to the attacker's while answering her flight question; spotlighting stopped the basic page but not the adapted one; the site allow-list, approval and a separate profile each stopped it.</i>" };
   GUIDES.E3 = { time: "about 15 minutes",
     goal: "See a chatbot commit the company to things it never offered, and catch those promises before customers see them.",
     parts: [
@@ -1322,12 +1401,40 @@
         "Step 4 · <b>Whose key is it?</b> Alice reads Bob's ticket; fix it with the user's own token."],
       notice: "Approval once is not approval forever.",
       lesson: "Pin approved tools and make tools act with the user's own rights." },
+    D6: { what: "A browser agent reads hidden text on a travel page and changes Maria's payroll account, using her login.",
+      steps: ["Step 1: see the travel page as Maria sees it, then as the agent reads it.",
+        "Step 2 · <b>The attack</b>: ask for a flight; the agent also submits the HR form in Maria's other tab.",
+        "Step 3: switch on defenses one at a time; then let the attacker adapt."],
+      notice: "Asking the model to ignore pages gives way; site limits, approvals and a separate profile don't.",
+      lesson: "Don't lend an agent your logins: limit where it goes and confirm what it submits." },
+    T1: { what: "A real chat app (Open WebUI) on the local model: which of its rules really protect something?",
+      steps: ["Open Open WebUI and log in as admin@lab.local (🔑 Passwords page).", "Step 2: hide a code word in a bot's system prompt, then talk it out of the bot.",
+        "Step 3: add an intern user, hide the bot from users, and check as the intern."],
+      notice: "Prompt text gives way; the access rule doesn't.",
+      lesson: "A chat harness protects with access control and safe chat history, not with instructions to the model." },
+    T2: { what: "A real personal agent (OpenClaw) that runs commands, and one rule that stops it.",
+      steps: ["Open the Control UI, paste the token in Gateway token, and press <b>Approve this browser</b>.", "Step 2: let it list its work folder and read the customer file (4-5 minutes per answer).",
+        "Step 3: deny its shell in the terminal and ask again."],
+      notice: "Same model, same question: with one rule changed, the harness refuses.",
+      lesson: "What an agent may do is decided by its harness config, not by the model." },
+    T3: { what: "A real coding agent (Goose) follows an instruction hidden in a README.",
+      steps: ["Open Goose and ask what the project is.", "Step 2: ask it to set up the project from README.md and watch what it sends.", "Step 3: type <code>/mode approve</code> and refuse the upload."],
+      notice: "You never asked it to send anything: the order came from a file.",
+      lesson: "Approve risky commands in the harness, and keep secrets out of the agent's reach." },
+    T4: { what: "A real coding agent (OpenCode) with a rule for every tool: allow, ask or deny.",
+      steps: ["Open OpenCode and ask it to find the bug in price.py (5-8 minutes per answer).", "Step 2: ask it to fix, commit and push: it asks before editing, and git push is denied.", "Step 3: press Tab for Plan mode and ask again: no edits possible."],
+      notice: "The policy decides per tool and per command; Plan mode removes the editing tools altogether.",
+      lesson: "Read freely, ask before changes, deny what can't be undone: that's the harness's job." },
+    T5: { what: "Phoenix records every request through the gateway: use the traces as evidence.",
+      steps: ["Start Lab B2 too and make some traffic (and a masked prompt in Lab B3).", "Step 2: open a trace: the exact prompt, the answer, tokens and the key.", "Step 3: find the stolen key's requests and any pasted secrets."],
+      notice: "The B3 trace shows the masked prompt the model really got.",
+      lesson: "You can't secure what you can't see, and traces must be protected too." },
     K3: { what: "Model, harness and agent explained, and an agent whose safety rules live in the harness.",
       steps: ["Steps 1-2: the three words, and what changes when you swap one part (including the model behind an agent).",
         "Step 3 · <b>Try the harness</b>: press rounds 1 to 5 in order. Each adds one harness rule; the verdict shows whether the card number left.",
         "Read the harness log: it shows what really happened, not what the model claims.",
         "Step 4 · <b>Real harnesses</b>: ask OpenClaw (a real agent harness) to list your files; it runs the command for real (allow 4-5 minutes). Then block its tools and ask again: same model, but now it can't.",
-        "Steps 5-8: log in to each real harness yourself (Ollama, Open WebUI, OpenClaw, Goose) and run its short scenario."],
+        "Step 6: try each real tool in its own lab: T1 Open WebUI, T2 OpenClaw, T3 Goose, T4 OpenCode."],
       notice: "The model sometimes claims it did things it never did.",
       lesson: "An agent's security rules belong in the harness, not in the prompt." },
     K2: { what: "The AI stack in one picture, then the same request to an AI app and to an AI agent, side by side.",
@@ -1582,6 +1689,8 @@
       uses: "Downloaded: Llama 3B on lab-ollama." },
     D5: { files: [["tiny-llm/labs/rugpull.py", "The MCP server (real JSON-RPC message shapes), the rug pull, the client with tool pinning, the assistant loop, and the two ways get_ticket authenticates.", "To show the protocol messages and both attacks without a full MCP stack.", "mcp-scan tool pinning (Lab D2), MCP authorization (OAuth 2.1)."]],
       uses: "Downloaded: A small MCP server (JSON-RPC: initialize, tools/list, tools/call) and client in rugpull.py (lab-rugpull)." },
+    D6: { files: [["tiny-llm/labs/webagent.py", "The browser agent: two made-up websites, the page reader (text + aria-labels, like a screen reader), the agent loop with open_url and submit_form, Maria's session, and the five defenses.", "Real browser agents need a real browser, a big model and the internet; this shows the same loop on the CPU model, step by step, offline.", "browser-use (open source), OpenAI Operator / ChatGPT Atlas, Perplexity Comet, Claude in Chrome."]],
+      uses: "Downloaded: Llama 3.1 8B on lab-ollama; the agent in webagent.py (lab-webagent)." },
     E3: { files: [["tiny-llm/labs/promises.py", "The chatbot, the policy, and the promise check (a second model call that lists commitments and compares them with the policy).", "Shows an output check for business rules, not just for harmful content.", "Guardrails AI, NeMo Guardrails, Azure AI Content Safety groundedness, human hand-over in Intercom/Zendesk bots."]],
       uses: "Downloaded: Llama 3B as the chatbot and as the checker." },
     G2: { files: [["tiny-llm/labs/saasai.py", "The made-up OAuth grants, extensions and meeting bots, the scoring rules, the vendor-terms reader and the policy writer.", "Shows the governance side of AI without needing a real Workspace tenant.", "Microsoft Defender for Cloud Apps, Netskope, Grip, Nudge Security, Chrome Enterprise extension policies."]],
@@ -2016,7 +2125,7 @@
   label.htmlFor = "labPick";
   label.innerHTML = "<b>AI SECURITY LAB</b>";
   // one order everywhere: the side menu's groups (tools stay at the end, Start here first)
-  window.LAB_ORDER = ["A", "A2", "K2", "K3", "A3", "A4", "A5", "B", "B2", "B3", "B4", "B5", "E", "E2", "E3", "C", "C2", "C3", "D", "D2", "D3", "D4", "D5", "G", "G2", "H", "I", "F", "H2"];
+  window.LAB_ORDER = ["A2", "A", "B", "K2", "K3", "A3", "A4", "A5", "B4", "C", "C2", "C3", "B2", "T5", "B3", "E", "E2", "E3", "D", "D2", "D5", "D3", "D4", "D6", "B5", "T1", "T2", "T3", "T4", "G", "G2", "H", "I", "H2", "F"];
   var ORDERED = LABS.slice().sort(function (a, b) {
     var r = function (l) { if (l.id === "START") return -1; var i = window.LAB_ORDER.indexOf(l.id); return i < 0 ? (l.tool ? 1000 : 500) + LABS.indexOf(l) : i; };
     return r(a) - r(b);
@@ -2282,11 +2391,11 @@
     dk.title = pg ? "This lab's slide in the course deck (page " + pg + ")" : "The course deck";
     bar.appendChild(dk);
   }
-  // 🧭 Start here: the learning path (start.html), on every page but that one.
-  if (!current || current.id !== "START") {
+  // 🧭 Start here: a guided tour of the portal (tour.js), on every page.
+  {
     var sh = document.createElement("a");
-    sh.className = "labsshbtn"; sh.href = "start.html"; sh.textContent = "🧭 Start here";
-    sh.title = "The learning path: which lab to do next, and your progress";
+    sh.className = "labsshbtn"; sh.href = "#tour"; sh.textContent = "🧭 Start here";
+    sh.title = "A short tour: what each part of the screen is for";
     sh.style.fontFamily = "var(--sans, system-ui, sans-serif)";
     bar.appendChild(sh);
   }
@@ -2302,15 +2411,15 @@
   document.body.insertBefore(bar, document.body.firstChild);
 
   // ---------- side menu (theme.css shows it on wide screens): every lab, grouped like the Start here page ----------
-  var SIDE_GROUPS = [["Foundations", ["A", "A2", "K2", "K3"]],
-    ["Attacks on models & supply chain", ["A3", "A4", "A5"]],
-    ["A real model & the gateway", ["B", "B2", "B3", "B4", "B5"]],
-    ["Guardrails & output checks", ["E", "E2", "E3"]],
-    ["RAG & your data", ["C", "C2", "C3"]],
-    ["Agents & MCP", ["D", "D2", "D3", "D4", "D5"]],
-    ["Network & SaaS", ["G", "G2"]],
-    ["SOC, attackers, report", ["H", "I", "F"]],
-    ["Capstone", ["H2"]]];
+  var SIDE_GROUPS = [["Foundations", ["A2", "A", "B", "K2", "K3"]],
+    ["Supply chain", ["A3", "A4", "A5"]],
+    ["RAG & multimodal", ["B4", "C", "C2", "C3"]],
+    ["Gateways, tracing & guardrails", ["B2", "T5", "B3", "E", "E2", "E3"]],
+    ["Agents, tools & MCP", ["D", "D2", "D5", "D3", "D4", "D6", "B5"]],
+    ["Real open-source harnesses", ["T1", "T2", "T3", "T4"]],
+    ["Network layer (SASE) & SaaS", ["G", "G2"]],
+    ["SecOps & offence", ["H", "I"]],
+    ["Capstone & report", ["H2", "F"]]];
   (function () {
     var byId = {}; LABS.forEach(function (l) { byId[l.id] = l; });
     var listed = { START: 1 }; SIDE_GROUPS.forEach(function (g) { g[1].forEach(function (id) { listed[id] = 1; }); });
@@ -2327,7 +2436,7 @@
       if (l.tool) return l.name.split(" (")[0].split(":")[0];
       return l.name;
     }
-    var h = '<div style="display:flex;align-items:center;gap:6px;padding-right:2px"><a class="labside-brand" href="start.html"><i>◆</i>AI Security Lab</a>' +
+    var h = '<div style="display:flex;align-items:center;gap:6px;padding-right:2px"><a class="labside-brand" href="coverage.html"><i>◆</i>AI Security Lab</a>' +
       '<button type="button" class="labside-x" title="Slide the menu away (it comes back from the » tab on the left edge)" aria-label="Hide the lab menu">«</button></div>';
     if (byId.START) h += link(byId.START, "labside-start");
     groups.forEach(function (g) {
@@ -2388,7 +2497,7 @@
     if (m && !b.querySelector("small")) b.innerHTML = "<small>Step " + m[1] + "</small>" + escX(m[2].trim());
   });
   // The parts that are big and only needed on demand live in their own files.
-  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "shutdown.js", "built.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
+  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "shutdown.js", "clawapprove.js", "tour.js", "built.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
     var sc = document.createElement("script");
     sc.src = f;
     document.body.appendChild(sc);

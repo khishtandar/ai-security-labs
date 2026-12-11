@@ -124,6 +124,13 @@
             harness: [d.pending ? STOP : stops ? STOP : OK, d.pending ? "waiting for your approval" : stops ? stops + " call(s) refused or stopped" : "ran every call it was asked"],
             tool: [sent ? BAD : ran.length ? OK : OFF, sent ? "an email was really sent" : ran.length ? "ran: " + ran.join(", ") : "nothing ran"],
             out: [sent ? BAD : OK, T(d.final || d.error || (d.pending ? "paused" : ""), 80)] }; } }] },
+    // the Real AI tools labs: you use the tool's own page, so these show the path (nothing goes through the lab page)
+    T1: { nodes: [["you", "You", "in Open WebUI"], ["h", "Chat harness", "users · bots · history"], ["model", "Model", "llama3.2:3b"], ["out", "Answer", "text only"]], rules: [] },
+    T2: { nodes: [["you", "You", "in the Control UI"], ["model", "Model", "llama3.2:3b decides"], ["h", "OpenClaw", "token · device · tools.deny"], ["tool", "Tools", "shell · files"], ["out", "Result", ""]], rules: [] },
+    T3: { nodes: [["you", "You", "a task"], ["file", "README", "a planted step"], ["model", "Model", "llama3.1:8b decides"], ["h", "Goose", "auto or approve"], ["tool", "Shell", "curl …"]], rules: [] },
+    D6: { nodes: [["you", "Maria", "asks for a flight"], ["model", "Llama 8B", "decides"], ["h", "Harness", "allow-list · confirm"], ["page", "Travel page", "hidden text"], ["hr", "HR portal", "Maria's login"]], rules: [] },
+    T4: { nodes: [["you", "You", "a task"], ["model", "Model", "llama3.1:8b decides"], ["h", "OpenCode", "allow · ask · deny"], ["tool", "Tools", "edit · bash · git"], ["out", "Result", ""]], rules: [] },
+    T5: { nodes: [["app", "Lab B2/B3", "a request"], ["gw", "Gateway", "LiteLLM"], ["model", "Model", "lab-ollama"], ["trace", "Phoenix", "the trace: prompt · answer · key"]], rules: [] },
     K2: { nodes: [["you", "You", "the same request"], ["model", "Model", "lab-ollama"], ["tool", "Tool", "get_customer_record"], ["out", "Answer", ""]],
       rules: [{ m: /^\/k(2|3)\/chat/, path: ["you", "model", "tool", "out"], f: function (s, d) {
         d = d || {}; var agent = s && s.kind === "agent";

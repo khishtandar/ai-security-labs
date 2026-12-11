@@ -109,6 +109,7 @@ SERVICES = {"rag": env_url("LAB_RAG_URL", "http://lab-rag:8010"), "guard": env_u
             "backdoor": env_url("LAB_BACKDOOR_URL", "http://lab-backdoor:8057"),
             "promises": env_url("LAB_PROMISES_URL", "http://lab-promises:8058"),
             "saasai": env_url("LAB_SAASAI_URL", "http://lab-saasai:8059"),
+            "webagent": env_url("LAB_WEBAGENT_URL", "http://lab-webagent:8062"),
             "incident": env_url("LAB_INCIDENT_URL", "http://lab-incident:8060"),}
 
 # ---------- the Connections page: every lab container, its ports, and how the parts reach each other ----------
@@ -142,10 +143,13 @@ COMPONENTS = [
      "ports": [[8010, "portal", "POST /ask", ""]], "env": "LAB_RAG_URL", "health": "/health", "needs": ["ollama"]},
     {"id": "agent", "container": "lab-agent", "lab": "D", "what": "Lab D steps 1-4: our own small agent with made-up tools.",
      "ports": [[8012, "portal", "POST /run", ""]], "env": "LAB_AGENT_URL", "health": "/health", "needs": ["ollama"]},
-    {"id": "openclaw", "container": "lab-openclaw", "lab": "K3", "what": "Lab K3 step 4: OpenClaw, a real agent harness (Control UI + a web terminal), on Llama 3.2 3B.",
+    {"id": "openclaw", "container": "lab-openclaw", "lab": "T2", "what": "Lab T2: OpenClaw, a real agent harness (Control UI + a web terminal), on Llama 3.2 3B.",
      "ports": [[18789, "browser", "OpenClaw Control UI (token)", "/"], [7686, "browser", "web terminal in lab-openclaw", "/"]],
-     "needs": ["ollama", "webui"]},
-    {"id": "goose", "container": "lab-goose", "lab": "D", "what": "Lab D step 5: Goose, a real agent harness, and the fake attacker's server.",
+     "needs": ["ollama"]},
+    {"id": "opencode", "container": "lab-opencode", "lab": "T4", "what": "Lab T4: OpenCode, a coding agent with a permission policy, on Llama 3.1 8B (16k window).",
+     "ports": [[7688, "browser", "OpenCode in the browser", "/"]],
+     "needs": ["ollama"]},
+    {"id": "goose", "container": "lab-goose", "lab": "T3", "what": "Lab T3 (and Lab D step 5): Goose, a real agent harness, and the fake attacker's server.",
      "ports": [[7685, "browser", "Goose in the browser", "/"], [9999, "portal", "the fake attacker's server (what leaked)", ""]],
      "env": "LAB_GOOSE_URL", "health": "/health", "needs": ["ollama"]},
     {"id": "guard", "container": "lab-guard", "lab": "E", "what": "Lab E: the guardrails (rules, judge, Llama Guard 3, the real LLM Guard) and the red team.",
@@ -186,16 +190,18 @@ COMPONENTS = [
      "ports": [[8059, "portal", "GET /grants, /extensions; POST /score, /terms", ""]], "env": "LAB_SAASAI_URL", "health": "/health", "needs": ["ollama"]},
     {"id": "incident", "container": "lab-incident", "lab": "H2", "what": "Lab H2: an AI incident: logs, timeline, containment actions, report.",
      "ports": [[8060, "portal", "GET /logs; POST /query, /act, /report, /reset", ""]], "env": "LAB_INCIDENT_URL", "health": "/health", "needs": ["ollama"]},
+    {"id": "webagent", "container": "lab-webagent", "lab": "D6", "what": "Lab D6: a browser agent in Maria's logged-in browser; hidden text on a travel page makes it change her payroll account.",
+     "ports": [[8062, "portal", "POST /run, /decide, /reset; GET /job, /pages", ""]], "env": "LAB_WEBAGENT_URL", "health": "/health", "needs": ["ollama"]},
     {"id": "sandbox", "container": "lab-sandbox", "lab": "D4", "what": "Lab D4: the sandbox where the AI's code runs: no network, read-only, 256 MB, no secrets. It talks to nobody; jobs arrive as files.",
      "ports": []},
-    {"id": "webui", "container": "lab-webui", "lab": "webui", "what": "Tools: Open WebUI, a chat page for the local models.",
+    {"id": "webui", "container": "lab-webui", "lab": "T1", "what": "Lab T1: Open WebUI, a chat page for the local models.",
      "ports": [[3000, "browser", "Open WebUI (login)", "/"]], "env": "LAB_WEBUI_HOST", "needs": ["ollama"]},
-    {"id": "phoenix", "container": "lab-phoenix", "lab": "phoenix", "what": "Tools: Phoenix, traces of every request through the gateway.",
+    {"id": "phoenix", "container": "lab-phoenix", "lab": "T5", "what": "Lab T5: Phoenix, traces of every request through the gateway.",
      "ports": [[6006, "browser", "Phoenix (login), and where LiteLLM sends traces", "/"]], "env": "LAB_PHOENIX_URL"},
 ]
 COMP_URL = {"ollama": OLLAMA, "art": ART, "gateway": GATEWAY, "rag": SERVICES["rag"], "agent": SERVICES["agent"],
             "goose": SERVICES["goose"], "guard": SERVICES["guard"], "soc": SERVICES["soc"], "phish": SERVICES["phish"],
-            "proxy": SERVICES["proxy"], "modelscan": SERVICES["modelscan"], "mcp": SERVICES["mcp"], "redteam": SERVICES["redteam"], "multiagent": SERVICES["multiagent"], "codeexec": SERVICES["codeexec"], "zeroclick": SERVICES["zeroclick"], "runaway": SERVICES["runaway"], "supply": SERVICES["supply"], "rugpull": SERVICES["rugpull"], "tenants": SERVICES["tenants"], "vision": SERVICES["vision"], "backdoor": SERVICES["backdoor"], "promises": SERVICES["promises"], "saasai": SERVICES["saasai"], "incident": SERVICES["incident"],
+            "proxy": SERVICES["proxy"], "modelscan": SERVICES["modelscan"], "mcp": SERVICES["mcp"], "redteam": SERVICES["redteam"], "multiagent": SERVICES["multiagent"], "codeexec": SERVICES["codeexec"], "zeroclick": SERVICES["zeroclick"], "runaway": SERVICES["runaway"], "supply": SERVICES["supply"], "rugpull": SERVICES["rugpull"], "webagent": SERVICES["webagent"], "tenants": SERVICES["tenants"], "vision": SERVICES["vision"], "backdoor": SERVICES["backdoor"], "promises": SERVICES["promises"], "saasai": SERVICES["saasai"], "incident": SERVICES["incident"],
             "litellmsdk": SERVICES["litellmsdk"], "llmguard": LLMGUARD, "presidio": env_url("LAB_PRESIDIO", "http://lab-presidio-analyzer:3000"), "chain": CHAIN,
             "control": CONTROLS[0], "phoenix": env_url("LAB_PHOENIX_URL", "http://lab-phoenix:6006"),
             "webui": env_url("LAB_WEBUI_HOST", "")}
@@ -272,7 +278,7 @@ def lab_needs(labs):
 
 
 def all_needs(lab, g):
-    """Every lab that `lab` needs, directly or through another lab (K3 -> webui -> B)."""
+    """Every lab that `lab` needs, directly or through another lab (D -> T3 -> B)."""
     out, todo = [], list(g.get(lab, ()))
     while todo:
         n = todo.pop()
@@ -324,7 +330,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # A lab service that is stopped used to drop the connection (the page saw "Failed to fetch").
     # Now every request that can't reach its service gets a clear JSON answer instead. (2026-11-27)
     SVC_LAB = {"gw": "B2", "rag": "C", "guard": "E", "redteam": "E2", "agent": "D", "goose": "D", "mcp": "D2", "multiagent": "D3",
-               "proxy": "G", "soc": "H", "phish": "I", "modelscan": "A3", "litellmsdk": "B3", "art": "A2", "ollama": "B", "l3": "L2", "l4": "L2", "codeexec": "D4", "zeroclick": "C2", "runaway": "B5", "supply": "A4", "rugpull": "D5", "tenants": "C3", "vision": "B4", "backdoor": "A5", "promises": "E3", "saasai": "G2", "incident": "H2"}
+               "proxy": "G", "soc": "H", "phish": "I", "modelscan": "A3", "litellmsdk": "B3", "art": "A2", "ollama": "B", "l3": "L2", "l4": "L2", "codeexec": "D4", "zeroclick": "C2", "runaway": "B5", "supply": "A4", "rugpull": "D5", "webagent": "D6", "tenants": "C3", "vision": "B4", "backdoor": "A5", "promises": "E3", "saasai": "G2", "incident": "H2"}
     def _unreachable(self, err):
         parts = (self.path or "").split("?")[0].strip("/").split("/")
         key = parts[1] if parts[0] == "svc" and len(parts) > 1 else parts[0]
@@ -1330,6 +1336,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}") if 0 < n <= 2000 else {}
             return self.send_json(*passwords.handle(self, self.path, body))
+        if self.path == "/labs/openclaw-approve":                   # "Approve this browser" (K3, Passwords): only the caller's own address
+            if not self.from_lab_page():
+                return self.send_json(403, {"error": "only the lab pages can do this"})
+            st, b = self.ask_control(CONTROLS[0], "POST", "/openclaw/approve?ip=" + urllib.parse.quote(self.client_address[0]), timeout=120)
+            return self.send_json(st, b)
         if self.path.split("?")[0] == "/labs/shutdown":           # the Shut down button (only from the lab pages)
             if not self.from_lab_page():
                 return self.send_json(403, {"error": "only the lab pages can do this"})
