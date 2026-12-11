@@ -1472,6 +1472,7 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 
 if __name__ == "__main__":
+    __import__("signal").signal(__import__("signal").SIGTERM, lambda *a: __import__("os")._exit(0))   # docker stop: exit at once (as PID 1 the signal is ignored otherwise)
     editor.ensure_defaults()       # keep the first version of every editable file, for Reset to default
     print("lab pages on :8000, model", MODEL, flush=True)
     if AUTOSTOP:

@@ -2065,7 +2065,11 @@
     "background:var(--panel,#fff);border-bottom:1px solid var(--line,#d8dee7);font:500 .95rem var(--sans,system-ui,sans-serif);color:var(--ink,#141b2d)}" +
     ".labbar b{color:var(--accent,#0e8378);letter-spacing:.04em}" +
     ".labbar select{font:600 .95rem var(--sans,system-ui,sans-serif);padding:6px 10px;border-radius:8px;border:1px solid var(--line,#d8dee7);background:var(--bg,#f3f5f8);color:var(--ink,#141b2d);max-width:100%}" +
-    ".labbar .labnote{color:var(--mute,#5b6678);font-size:.85rem}.labvmslot{font-size:.85rem;color:var(--mute,#5b6678)}" +
+    ".labbar .labnote{color:var(--mute,#5b6678);font-size:.85rem}.labvmslot{display:inline-flex;gap:12px;align-items:center;font-size:.78rem;color:var(--mute,#5b6678)}" +
+    ".labmeter{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.labmeter b{font:700 .66rem var(--sans,system-ui,sans-serif);letter-spacing:.06em;color:var(--mute,#5b6678)}" +
+    ".labmeter i{display:inline-block;width:56px;height:7px;border-radius:4px;background:var(--line,#d8dee7);overflow:hidden;position:relative}" +
+    ".labmeter i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--accent,#0e8378);border-radius:4px;transition:width .6s}" +
+    ".labmeter.warm i::after{background:#E8A92B}.labmeter.hot i::after{background:#DC3545}.labmeter em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink,#141b2d)}" +
     ".labbar{flex-direction:column;align-items:stretch!important;gap:6px!important}" +
     ".labbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px}.labbar-row[hidden]{display:none}" +
     ".labbar-portal{padding:0 2px}" +
@@ -2313,7 +2317,20 @@
       var a = document.querySelector('.labside a[data-side="' + o.value + '"]');   // green dot in the side menu = running
       if (a) { var dot = a.querySelector("i.run"); if (c && c.running && !dot) a.insertAdjacentHTML("beforeend", '<i class="run" title="running"></i>'); else if (!(c && c.running) && dot) dot.remove(); }
     });
-    var vm = s.vm && s.vm.total ? '<span class="labvm" title="Memory the lab computer has free right now: ' + gb(s.vm.available) + " of " + gb(s.vm.total) + '">' + gb(s.vm.available) + " free</span>" : "";
+    // CPU and RAM of the lab computer (on Docker Desktop: what Docker Desktop was given), as two small meters
+    var meter = function (label, pct, text, tip) {
+      var p = Math.max(0, Math.min(100, pct || 0));
+      return '<span class="labmeter' + (p >= 90 ? " hot" : p >= 70 ? " warm" : "") + '" title="' + escX(tip) + '"><b>' + label + '</b><i style="--p:' + p.toFixed(0) +
+        '%"></i><em>' + text + "</em></span>";
+    };
+    var vm = "";
+    if (s.vm && s.vm.total) {
+      var used = s.vm.total - s.vm.available, rp = 100 * used / s.vm.total;
+      if (s.vm.cpu_pct != null) vm += meter("CPU", s.vm.cpu_pct, Math.round(s.vm.cpu_pct) + "%" + (s.vm.cpus ? " · " + s.vm.cpus + " cores" : ""),
+        "How busy the lab computer's CPUs are right now (all labs together). A model answering keeps it near 100%.");
+      vm += meter("RAM", rp, gb(used) + " / " + gb(s.vm.total),
+        "Memory in use on the lab computer: " + gb(used) + " of " + gb(s.vm.total) + " (" + gb(s.vm.available) + " free). Stop labs you aren't using to free it.");
+    }
     // free memory is about the whole computer: its own spot, sorted into the Portal row
     var vmEl = bar.querySelector(".labvmslot");
     if (!vmEl) { vmEl = document.createElement("span"); vmEl.className = "labvmslot"; bar.appendChild(vmEl); }

@@ -430,7 +430,31 @@ def vm_memory():
         for line in f:
             k, v = line.split(":", 1)
             info[k] = int(v.split()[0]) * 1024
-    return {"total": info.get("MemTotal"), "available": info.get("MemAvailable")}
+    cpu = cpu_usage()
+    return {"total": info.get("MemTotal"), "available": info.get("MemAvailable"), "cpu_pct": cpu, "cpus": os.cpu_count()}
+
+
+_CPU_LAST = [None]
+
+
+def cpu_usage():
+    """How busy all CPUs were since the last call (the status is asked every few seconds), in percent. /proc/stat is
+    the machine's (on Docker Desktop: the Docker virtual machine's), not just this container's."""
+    import time
+    def sample():
+        with open("/proc/stat") as f:
+            v = [int(x) for x in f.readline().split()[1:]]
+        idle = v[3] + (v[4] if len(v) > 4 else 0)
+        return sum(v), idle
+    try:
+        if _CPU_LAST[0] is None:
+            _CPU_LAST[0] = sample(); time.sleep(0.25)
+        t0, i0 = _CPU_LAST[0]
+        t1, i1 = sample()
+        _CPU_LAST[0] = (t1, i1)
+        return round(100.0 * (1 - (i1 - i0) / float(t1 - t0)), 1) if t1 > t0 else 0.0
+    except Exception:
+        return None
 
 
 def status():
@@ -894,6 +918,7 @@ def shutdown_helper(plan):
 
 
 if __name__ == "__main__":
+    __import__("signal").signal(__import__("signal").SIGTERM, lambda *a: __import__("os")._exit(0))   # docker stop: exit at once (as PID 1 the signal is ignored otherwise)
     import sys
     if len(sys.argv) > 2 and sys.argv[1] == "shutdown-helper":
         shutdown_helper(json.loads(sys.argv[2]))

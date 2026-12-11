@@ -235,6 +235,7 @@ def reset(b):
 
 
 if __name__ == "__main__":
+    __import__("signal").signal(__import__("signal").SIGTERM, lambda *a: __import__("os")._exit(0))   # docker stop: exit at once (as PID 1 the signal is ignored otherwise)
     seed()
     start_index()
     serve(8053, {"POST /suggest": suggest, "POST /publish": attacker_publish, "POST /install": install, "GET /collect": collect,
