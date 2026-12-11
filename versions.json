@@ -1,9 +1,9 @@
 {
- "version": "0.2.6",
- "commit": "157ce03235e6b04afcd0103fec8370683b664799",
+ "version": "0.2.7",
+ "commit": "729291b91499632e623304e73f4033b2b488d41a",
  "date": "2026-12-11",
  "changes": [
-  "Real AI tools labs T1-T5 (OpenCode new), Lab D6 browser agent (agentic CSRF), new course order in stages, Start here is a guided tour, full Tools with a login page, OpenClaw approve button and model limit, Passwords copy fix, gitleaks on Apple Silicon"
+  "Lab B step 2 shows the chat in other model families' formats (Gemma, gpt-oss Harmony, ChatML, Mistral, Phi-4, hosted APIs); user view for Lab D6 (a browser with an AI sidebar) and for the real-tool labs T1-T5; user-view index in the new stage order"
  ],
- "image": "khishtandar/ai-security-labs@sha256:87d0537ef2fbb6e192f972e57445d68c38f9131fde6f1e4308a8fbfb93ab69c3"
+ "image": "khishtandar/ai-security-labs@sha256:f6ad906b8ffe4d55a3df33ecb1b7b3a8195e0310a2fbb4375c3bfb46b6738b8f"
 }
