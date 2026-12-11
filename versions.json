@@ -1,9 +1,9 @@
 {
- "version": "0.2.13",
- "commit": "efd663de644c59ec5570f4ee9a497a9092b09b29",
+ "version": "0.2.14",
+ "commit": "2fe442bc4f383c934c7e86a58a674372eb0039e7",
  "date": "2026-12-11",
  "changes": [
-  "Updates clean up after themselves: the version from two updates ago is removed (the previous one stays, for Roll back)"
+  "Stopping is fast (every lab program exits at once when Docker stops it); CPU and RAM meters in the top bar"
  ],
- "image": "khishtandar/ai-security-labs@sha256:721182d1cc888d8cc589015396a026895e46c9418b90d70d841c78112884c197"
+ "image": "khishtandar/ai-security-labs@sha256:c43c17df47eb3258ab624eccbde925fcf5604896b27856b8bef35d85a48a1b7c"
 }
