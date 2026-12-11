@@ -34,7 +34,29 @@ Plus a 240-slide course deck (`deck/`) that the labs follow.
 
 ## Install
 
-**Linux (Ubuntu):** install Docker Engine, then
+### 1. Docker Desktop (Windows, macOS, Linux): one command
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (4.29 or newer) and open it. In **Settings > Resources**
+give it at least **16 GB of memory (24 GB is better)**, as many CPUs as you can, and a **disk usage limit of about 100 GB**
+(Apply & restart). Then type this one command in a terminal:
+
+```
+docker run -d --name ai-security-labs -v /var/run/docker.sock:/var/run/docker.sock khishtandar/ai-security-labs
+```
+
+Wait a minute, then open **http://127.0.0.1:8000**: a short tour of the screen opens the first time (**Start here** opens it
+again). Everything comes from Docker Hub (`khishtandar/ai-security-labs`): the first start downloads about 1 GB; each lab then
+downloads its own containers and the AI models it needs when you first start it (the first model-using lab: about 9 GB).
+
+- What it's doing, and the result of its offline check: `docker logs ai-security-labs`
+- Your passwords: the **🔑 Passwords** page (in Tools), or `docker exec tiny-llm cat /app/.env`
+- The Docker socket line lets this one container create the lab's containers (it is the lab manager; nothing else gets that access).
+- To remove everything: stop the labs on the page, then `docker rm -f ai-security-labs tiny-llm lab-front` and
+  `docker volume rm $(docker volume ls -q --filter name=ai-security-labs_)`
+
+### 2. Linux (Ubuntu) with Docker Engine: from this repository
+
+Install Docker Engine, then:
 
 ```
 git clone https://github.com/khishtandar/ai-security-labs
@@ -42,31 +64,15 @@ cd ai-security-labs
 sh setup.sh            # or: sh setup.sh --core   (smaller: no LLM Guard, no 8B model)
 ```
 
-**macOS (Intel or Apple Silicon):** install [Docker Desktop](https://www.docker.com/products/docker-desktop/), open it, then
-in **Settings > Resources** give it at least **16 GB of memory (24 GB is better)** and a **disk usage limit of about 100 GB**
-(Apply & restart). Then in the Terminal app run the same three commands as above.
-
 Setup takes a while the first time (it builds the lab images and downloads the models). When it ends, open
-**http://127.0.0.1:8000**: a short tour of the screen opens the first time (**Start here** opens it again). Each lab downloads what it needs the first time you start it.
-
-**Company laptop, or no scripts allowed (download only):** with Docker Desktop running, type this one command in a terminal
-(nothing else to download, no git):
-
-```
-docker run -d --name ai-security-labs -v /var/run/docker.sock:/var/run/docker.sock khishtandar/ai-security-labs
-```
-
-Wait a minute, then open **http://127.0.0.1:8000**. Everything comes from Docker Hub (`khishtandar/ai-security-labs`): the
-first start downloads about 1 GB; each lab then downloads its own containers and the AI models it needs when you first
-start it (the first model-using lab: about 9 GB). `docker logs ai-security-labs` shows what it's doing and the result of its
-offline check. Your passwords: the **🔑 Passwords** page (in Tools), or `docker exec tiny-llm cat /app/.env`. It needs Docker Desktop 4.29 or newer, and the Docker
-socket line lets this one container create the lab's containers (it is the lab manager; nothing else gets that access).
-To remove everything: stop the labs on the page, then `docker rm -f ai-security-labs tiny-llm lab-front` and
-`docker volume rm $(docker volume ls -q --filter name=ai-security-labs_)`.
+**http://127.0.0.1:8000**. Each lab downloads what it needs the first time you start it.
 
 - Stop everything: `lab/lab stop all` · Passwords: `lab/.env` (made by setup, random, only on your computer)
 - Prove the labs can't reach the internet: `lab/lab check-offline`
-- Updates: the **Updates & disk** button in the lab bar (each release is signed; nothing is installed unless the signature is valid)
+
+### Updates
+
+Both ways: the **Updates & disk** button in the lab bar (each release is signed; nothing is installed unless the signature is valid).
 
 ## Licence
 
