@@ -1,9 +1,9 @@
 {
- "version": "0.2.7",
- "commit": "729291b91499632e623304e73f4033b2b488d41a",
+ "version": "0.2.8",
+ "commit": "530a398be3eb2733a31686db78750b5ac129c844",
  "date": "2026-12-11",
  "changes": [
-  "Lab B step 2 shows the chat in other model families' formats (Gemma, gpt-oss Harmony, ChatML, Mistral, Phi-4, hosted APIs); user view for Lab D6 (a browser with an AI sidebar) and for the real-tool labs T1-T5; user-view index in the new stage order"
+  "Open WebUI (Lab T1): answers normally again; it no longer sends its built-in tool list to the small model (it answered hello with talk about functions)"
  ],
- "image": "khishtandar/ai-security-labs@sha256:f6ad906b8ffe4d55a3df33ecb1b7b3a8195e0310a2fbb4375c3bfb46b6738b8f"
+ "image": "khishtandar/ai-security-labs@sha256:a2da4bb531422ad6f6f1f909349925c14735ed66f11c6f0ce362424f297bef82"
 }
