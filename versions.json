@@ -1,9 +1,9 @@
 {
- "version": "0.2.9",
- "commit": "d5b1defe350a3f91ff7efc4f543b6664badea5eb",
+ "version": "0.2.10",
+ "commit": "bba566dd13ae1832aa122cbecd88fd2dbb8a03fa",
  "date": "2026-12-11",
  "changes": [
-  "Open WebUI (Lab T1) is faster: no follow-up suggestions or tags after every answer (two extra model calls each time)"
+  "Tours: a short tour opens the first time (Start here opens it again), and every lab has its own Lab tour; the bar has two rows (the portal, then this lab) and a tidier lab row; the user-view banner is replaced by the tour; Lab pages show Lab, Guide, Diagram"
  ],
- "image": "khishtandar/ai-security-labs@sha256:b0be514c9bd60ae0d5f25f2e90d2347927e0599297f58905bc6e2f2f333e521d"
+ "image": "khishtandar/ai-security-labs@sha256:fcdee08044ce75e5e058ba940ab8cb53e530b82c830fb9a403fc22b49f793d60"
 }
