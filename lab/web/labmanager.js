@@ -27,8 +27,8 @@
   var btn = document.createElement("button");
   btn.type = "button"; btn.className = "lmbtn"; btn.textContent = "Updates & disk";
   btn.title = "This lab's version, updates, and the disk its downloaded labs use";
-  var where = bar.querySelector(".labtheme") || null;
-  bar.insertBefore(btn, where);
+  var where = bar.querySelector(".labtheme") || null;      // since 0.2.10 the theme switch sits inside a row of the bar
+  (where ? where.parentNode : bar).insertBefore(btn, where);
   function badge(r) {
     var on = !!(r && r.ok && r.newer);
     btn.dataset.new = String(on);

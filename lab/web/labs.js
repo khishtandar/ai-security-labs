@@ -2530,6 +2530,7 @@
       if (c.contains("labsshbtn") && txt(el).indexOf(">_") === 0) return ["p", 5];
       if (el.querySelector && el.querySelector(".labsshbtn") && txt(el).indexOf("Browser") >= 0) return ["p", 6];
       if (c.contains("labvmslot")) return ["p", 50];
+      if (c.contains("lmbtn")) return ["p", 50.5];            // the public edition's Updates & disk button
       if (c.contains("labtheme")) return ["p", 51];
       if (c.contains("lmoff")) return ["p", 53];
       if (c.contains("labtabs")) return ["l", 1];
