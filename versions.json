@@ -1,9 +1,9 @@
 {
- "version": "0.2.11",
- "commit": "b28ec84b547c5c1df44c565c273d4797f984f0db",
+ "version": "0.2.12",
+ "commit": "747075a87f9cc1656ad945aef0434a6dd0d10fea",
  "date": "2026-12-11",
  "changes": [
-  "Start here tour: a step showing that every lab has its own Lab tour; the tour now also explains the two rows of the top bar"
+  "The Updates & disk button is back in the top bar (it was missing in 0.2.10 and 0.2.11)"
  ],
- "image": "khishtandar/ai-security-labs@sha256:cbcea6acba882e2d554c5951297b57f2b4a52e6152c3a0ed735cbf0f4c78d170"
+ "image": "khishtandar/ai-security-labs@sha256:493908e2b2647afd7d586361abbdbb00e9b61275fd4c0904b8062714cfed8524"
 }
