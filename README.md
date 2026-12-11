@@ -47,7 +47,7 @@ in **Settings > Resources** give it at least **16 GB of memory (24 GB is better)
 (Apply & restart). Then in the Terminal app run the same three commands as above.
 
 Setup takes a while the first time (it builds the lab images and downloads the models). When it ends, open
-**http://127.0.0.1:8000** and press **Start here**. Each lab downloads what it needs the first time you start it.
+**http://127.0.0.1:8000**: a short tour of the screen opens the first time (**Start here** opens it again). Each lab downloads what it needs the first time you start it.
 
 **Company laptop, or no scripts allowed (download only):** with Docker Desktop running, type this one command in a terminal
 (nothing else to download, no git):

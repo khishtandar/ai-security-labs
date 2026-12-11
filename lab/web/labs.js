@@ -2065,9 +2065,16 @@
     "background:var(--panel,#fff);border-bottom:1px solid var(--line,#d8dee7);font:500 .95rem var(--sans,system-ui,sans-serif);color:var(--ink,#141b2d)}" +
     ".labbar b{color:var(--accent,#0e8378);letter-spacing:.04em}" +
     ".labbar select{font:600 .95rem var(--sans,system-ui,sans-serif);padding:6px 10px;border-radius:8px;border:1px solid var(--line,#d8dee7);background:var(--bg,#f3f5f8);color:var(--ink,#141b2d);max-width:100%}" +
-    ".labbar .labnote{color:var(--mute,#5b6678);font-size:.85rem}" +
+    ".labbar .labnote{color:var(--mute,#5b6678);font-size:.85rem}.labvmslot{font-size:.85rem;color:var(--mute,#5b6678)}" +
+    ".labbar{flex-direction:column;align-items:stretch!important;gap:6px!important}" +
+    ".labbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px}.labbar-row[hidden]{display:none}" +
+    ".labbar-portal{padding:0 2px}" +
+    ".labbar-lab{background:color-mix(in srgb,var(--accent,#0e8378) 9%,var(--panel,#fff));border:1px solid color-mix(in srgb,var(--accent,#0e8378) 28%,transparent);border-radius:10px;padding:5px 8px}" +
+    ".labbar-lab .labtabs{background:var(--panel,#fff)}" +
+    ".labbar-cap{font:700 .62rem var(--sans,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#5b6678);min-width:46px}" +
+    ".labbar-lab .labbar-cap{color:var(--accent,#0e8378)}.labbar-right{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto;justify-content:flex-end}" +
     ".labtabs,.labtheme{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line,#d8dee7);border-radius:10px}" +
-    ".labtheme{margin-left:auto}" +
+    ".labtheme{margin-left:0}.labbar-row .labtheme button{padding:3px 8px;font-size:.8rem}.labbar-row .labsearch{flex:0 1 230px;min-width:160px}.labbar-row .labtabs button{padding:4px 9px}" +
     ".labtabs button,.labtheme button{border:0;padding:4px 12px;border-radius:7px;font:500 .85rem var(--sans,system-ui,sans-serif);background:transparent;color:var(--mute,#5b6678);cursor:pointer}" +
     ".labtabs button{font-weight:600;font-size:.9rem}" +
     ".labtabs button[aria-selected=true]{background:var(--accent,#0e8378);color:var(--on-accent,#fff)}" +
@@ -2172,7 +2179,7 @@
     var diag = document.createElement("div");
     diag.className = "labdiag";
     diag.hidden = true;
-    [["lab", "Lab"], ["guide", "Guide"], ["diagram", "Diagram"], ["built", "How it was built"]].forEach(function (t) {
+    [["lab", "Lab"], ["guide", "Guide"], ["diagram", "Diagram"]].forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "tab");
@@ -2217,6 +2224,7 @@
     bar.appendChild(tabs);
     var startTab = "lab";
     try { startTab = sessionStorage.getItem("lab-tab-" + current.id) || "lab"; } catch (e) {}
+    if (!tabs.querySelector('[data-lab-tab="' + startTab + '"]')) startTab = "lab";   // a tab this edition doesn't have
     bar.appendChild(note);
     document.body.insertBefore(diag, document.body.firstChild);
     setTimeout(function () { showTab(startTab); }, 0);
@@ -2305,9 +2313,13 @@
       var a = document.querySelector('.labside a[data-side="' + o.value + '"]');   // green dot in the side menu = running
       if (a) { var dot = a.querySelector("i.run"); if (c && c.running && !dot) a.insertAdjacentHTML("beforeend", '<i class="run" title="running"></i>'); else if (!(c && c.running) && dot) dot.remove(); }
     });
-    var vm = s.vm && s.vm.total ? '<span class="labvm" title="Memory this computer has free right now">Disk free: ' + gb(s.vm.available) + " of " + gb(s.vm.total) + "</span>" : "";
-    if (!current || !current.ready || current.tool) { run.innerHTML = vm; return; }
-    if (!mine) { run.innerHTML = '<span class="labdot on"></span>Always on (lab portal) ' + vm; return; }
+    var vm = s.vm && s.vm.total ? '<span class="labvm" title="Memory the lab computer has free right now: ' + gb(s.vm.available) + " of " + gb(s.vm.total) + '">' + gb(s.vm.available) + " free</span>" : "";
+    // free memory is about the whole computer: its own spot, sorted into the Portal row
+    var vmEl = bar.querySelector(".labvmslot");
+    if (!vmEl) { vmEl = document.createElement("span"); vmEl.className = "labvmslot"; bar.appendChild(vmEl); }
+    vmEl.innerHTML = vm;
+    if (!current || !current.ready || current.tool) { run.innerHTML = ""; return; }
+    if (!mine) { run.innerHTML = '<span class="labdot on"></span>Always on (lab portal)'; return; }
     // Auto-stop: the portal stops a lab by itself after an hour (labs it needs stay on as long as it does).
     var left = s.timers && mine.running ? s.timers[current.id] : undefined;
     timerEnd = left === undefined ? 0 : Date.now() + left * 1000;
@@ -2317,7 +2329,7 @@
       (needs.length ? " The labs it needs (" + needs.map(function (n) { return "Lab " + n; }).join(", ") + ") stay on at least as long." : "");
     run.innerHTML = '<span class="labdot ' + (mine.running ? "on" : "off") + '"></span>' + (mine.running ? "Running · " + gb(mine.memory || 0) : "Stopped") +
       ' <button type="button" class="labrunbtn" data-run="' + (mine.running ? "stop" : "start") + '">' + (mine.running ? "Stop" : "Start") + " Lab " + escX(current.id) + "</button> " +
-      (timerEnd ? '<span class="labtimer" data-timer title="' + escX(tip) + '"></span> <button type="button" class="labextbtn" data-extend title="Keep this lab (and the labs it needs) on for one more hour">+1 h</button> ' : "") + vm;
+      (timerEnd ? '<span class="labtimer" data-timer title="' + escX(tip) + '"></span> <button type="button" class="labextbtn" data-extend title="Keep this lab (and the labs it needs) on for one more hour">+1 h</button> ' : "");
     tickTimer();
   }
   var timerEnd = 0;
@@ -2380,11 +2392,7 @@
     uv.textContent = "🌐 User view";
     uv.title = "Open " + ua.title + ": this lab as a normal user sees it (" + (ua.port ? "the real tool" : "a sample website") + ", new tab)";
     bar.appendChild(uv);
-    var ub = document.createElement("div");
-    ub.className = "labuserbanner";
-    ub.innerHTML = "<b>🌐 See it as a user:</b> " + ua.title + " — " + ua.what + ' <a href="' + uhref + '" target="_blank" rel="noopener">' + (ua.port ? "Open the real tool ↗" : "Open the sample website ↗") + "</a>" +
-      (ua.more || []).map(function (m) { return "<br><b>🌐 Also:</b> " + m.title + " — " + m.what + ' <a href="apps/' + m.page + '" target="_blank" rel="noopener">Open ↗</a>'; }).join("");
-    document.body.insertBefore(ub, document.body.firstChild);
+    // (the "See it as a user" banner is gone: the lab tour explains this button, with the same text)
   }
   // 📽 Deck: this lab's own slide in the course deck (new tab).
   if (current) {
@@ -2503,13 +2511,75 @@
     var m = /^\s*(\d+)\s*·\s*([\s\S]+)$/.exec(b.textContent);
     if (m && !b.querySelector("small")) b.innerHTML = "<small>Step " + m[1] + "</small>" + escX(m[2].trim());
   });
+  // ---------- two rows in the bar: the whole portal (same on every page), then this lab ----------
+  // Buttons added later by other scripts (search.js, shutdown.js, tour.js) are sorted in as they arrive.
+  (function () {
+    var portal = document.createElement("div"), lab = document.createElement("div");
+    portal.className = "labbar-row labbar-portal"; lab.className = "labbar-row labbar-lab";
+    portal.innerHTML = '<span class="labbar-cap">Portal</span>';
+    lab.innerHTML = '<span class="labbar-cap">' + (current && !current.tool ? "Lab " + escX(current.id) : "This page") + "</span>";
+    var txt = function (el) { return (el.textContent || "").trim(); };
+    // [row, order]: lower numbers first; 50 = after the gap (pushed right)
+    function place(el) {
+      if (el === portal || el === lab || el.nodeType !== 1) return null;
+      var c = el.classList || { contains: function () { return false; } };
+      if (c.contains("labside-menu")) return ["p", 1];
+      if (el.tagName === "LABEL" || el.id === "labPick" || c.contains("labnote")) return ["p", 2];
+      if (c.contains("labsearch")) return ["p", 3];
+      if (el.getAttribute && el.getAttribute("href") === "#tour") return ["p", 4];
+      if (c.contains("labsshbtn") && txt(el).indexOf(">_") === 0) return ["p", 5];
+      if (el.querySelector && el.querySelector(".labsshbtn") && txt(el).indexOf("Browser") >= 0) return ["p", 6];
+      if (c.contains("labvmslot")) return ["p", 50];
+      if (c.contains("labtheme")) return ["p", 51];
+      if (c.contains("lmoff")) return ["p", 53];
+      if (c.contains("labtabs")) return ["l", 1];
+      if (c.contains("labrun")) return ["l", 2];
+      if (c.contains("labresetbtn")) return ["l", 3];
+      if (c.contains("labtourbtn")) return ["l", 51];
+      if (c.contains("labuserbtn")) return ["l", 52];
+      if (c.contains("labdeckbtn")) return ["l", 53];
+      if (c.contains("labhoodbtn")) return ["l", 54];
+      return ["p", 40];
+    }
+    var sorting = false;
+    function sort() {
+      sorting = true;
+      [].slice.call(lab.querySelectorAll(":scope > .claw-approve, :scope > .claw-msg")).forEach(function (e) { e.dataset.barOrder = 52.5; });   // OpenClaw's approve button: right after User view
+      [].slice.call(bar.children).forEach(function (el) {
+        var w = place(el); if (!w) return;
+        el.dataset.barOrder = w[1]; (w[0] === "l" ? lab : portal).appendChild(el);
+      });
+      [portal, lab].forEach(function (row) {
+        // left items in order, then one right-hand group (it wraps to the next line as a whole, right-aligned)
+        var right = row.querySelector(".labbar-right") || document.createElement("span"); right.className = "labbar-right";
+        var items = [].slice.call(row.querySelectorAll(":scope > [data-bar-order], :scope > .labbar-right > [data-bar-order]"));
+        items.sort(function (a, b) { return a.dataset.barOrder - b.dataset.barOrder; });
+        items.forEach(function (e) { (+e.dataset.barOrder >= 50 ? right : row).appendChild(e); });
+        row.appendChild(right);
+        var old = row.querySelector(".labbar-gap"); if (old) old.parentNode.removeChild(old);
+      });
+      lab.hidden = !lab.querySelector("[data-bar-order]");
+      setTimeout(function () { sorting = false; }, 0);
+    }
+    bar.appendChild(portal); bar.appendChild(lab);
+    sort();
+    // re-sort when another script adds a button to the bar or into a row (but not while sorting, which moves them itself)
+    new MutationObserver(function (ms) {
+      if (sorting) return;
+      if (ms.some(function (m) { return [].some.call(m.addedNodes, function (n) {
+        return n.nodeType === 1 && n !== portal && n !== lab && !n.dataset.barOrder && !/labbar-(cap|gap|right)/.test(n.className) && (n.parentNode === bar || n.parentNode === portal || n.parentNode === lab); }); })) sort();
+    }).observe(bar, { childList: true, subtree: true });
+    window.labBarSort = sort;
+  })();
+
   // The parts that are big and only needed on demand live in their own files.
-  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "shutdown.js", "clawapprove.js", "tour.js", "built.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
+  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "shutdown.js", "clawapprove.js", "tour.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
     var sc = document.createElement("script");
     sc.src = f;
     document.body.appendChild(sc);
   });
   window.LAB_DATA = { labs: LABS, guides: GUIDES };   // for search.js
+  window.LAB_QUICK = QUICK;                            // for tour.js: a lab tour built from the quick guide
   window.labCurrent = current;
   window.labPartsOf = labParts;
 })();

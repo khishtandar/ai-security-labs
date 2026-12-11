@@ -127,7 +127,7 @@
   wrap.innerHTML = '<input type="search" placeholder="🔎 Search labs, attacks, risks, tools, deck…  ( / )" aria-label="Search the labs" autocomplete="off" spellcheck="false"><div class="labsearch-list" role="listbox" hidden></div>';
   var box = wrap.querySelector("input"), list = wrap.querySelector(".labsearch-list"), hits = [], sel = 0;
   var anchor = bar.querySelector(".labsshbtn");
-  bar.insertBefore(wrap, anchor || null);
+  (anchor ? anchor.parentNode : bar).insertBefore(wrap, anchor || null);   // the bar has rows now: insert next to the SSH button
 
   function score(e, words) {
     var s = 0;

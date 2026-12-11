@@ -239,7 +239,7 @@
     }).join("") + "</tbody></table>" : '<p class="empty">This page runs in the portal (tiny-llm) only: no lab container of its own.</p>';
     h += "<h4>Watch it yourself (on this computer: the >_ SSH button)</h4><pre>" + esc((mine.length ? mine : ["tiny-llm"]).map(function (n) { return "docker logs -f " + n; }).join("\n") +
       "\ndocker stats --no-stream " + (mine.length ? mine : ["tiny-llm"]).join(" ") + "\ncd ~/ai-security-labs/lab && ./lab status") + "</pre>" +
-      "<h4>Change how it works</h4><p>Its code and settings: <a href=\"editor.html\">🛠 Code &amp; config</a> (with Reset to default). How it was put together: the <b>How it was built</b> tab.</p></div>";
+      "<h4>Change how it works</h4><p>Its code and settings: <a href=\"editor.html\">🛠 Code &amp; config</a> (with Reset to default)." + "</p></div>";
     body.innerHTML = h;
   }
 

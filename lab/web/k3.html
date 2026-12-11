@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="labkit.css">
 <style>
 .tcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
-.tcard { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: inherit; background: var(--panel, #fff); }
-.tcard:hover { border-color: var(--accent); } .tcard b { display: block; color: var(--accent); } .tcard span { display: block; font-size: .88rem; color: var(--mute); margin-top: 3px; }
+.toolcard { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: inherit; background: var(--panel, #fff); }
+.toolcard:hover { border-color: var(--accent); } .toolcard b { display: block; color: var(--accent); } .toolcard span { display: block; font-size: .88rem; color: var(--mute); margin-top: 3px; }
 .swapgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
 @media (max-width: 980px) { .swapgrid { grid-template-columns: 1fr; } }
 .swapbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--panel, #fff); }
@@ -299,11 +299,11 @@ openclaw agent --agent main --message "Use the exec tool to run: ls /home/node/w
     <h2>Step 6 · Try the real tools</h2>
     <p class="idea">Each real harness has its own lab with its own Start button and a short scenario. Open one, log in, and see where its rules live.</p>
     <div class="tcards">
-      <a class="tcard" href="t1.html"><b>T1 · Open WebUI</b><span>a chat harness: a secret in a bot's prompt gives way, an access rule doesn't</span></a>
-      <a class="tcard" href="t2.html"><b>T2 · OpenClaw</b><span>a personal agent: it reads customer data with its tools; one rule stops it</span></a>
-      <a class="tcard" href="t3.html"><b>T3 · Goose</b><span>a coding agent: a planted README makes it send secrets; approve mode stops it</span></a>
-      <a class="tcard" href="t4.html"><b>T4 · OpenCode</b><span>a coding agent with a policy: ask before editing, git push denied, a read-only Plan mode</span></a>
-      <a class="tcard" href="t5.html"><b>T5 · Phoenix</b><span>not a harness: it records every request through the gateway, as evidence</span></a>
+      <a class="toolcard" href="t1.html"><b>T1 · Open WebUI</b><span>a chat harness: a secret in a bot's prompt gives way, an access rule doesn't</span></a>
+      <a class="toolcard" href="t2.html"><b>T2 · OpenClaw</b><span>a personal agent: it reads customer data with its tools; one rule stops it</span></a>
+      <a class="toolcard" href="t3.html"><b>T3 · Goose</b><span>a coding agent: a planted README makes it send secrets; approve mode stops it</span></a>
+      <a class="toolcard" href="t4.html"><b>T4 · OpenCode</b><span>a coding agent with a policy: ask before editing, git push denied, a read-only Plan mode</span></a>
+      <a class="toolcard" href="t5.html"><b>T5 · Phoenix</b><span>not a harness: it records every request through the gateway, as evidence</span></a>
     </div>
     <div class="short"><b>What to look for in each one:</b> what the harness adds to the same kind of model, and where its rules live (a config file, an admin panel, a mode). The model's words never change those rules.</div>
   </section>
@@ -442,6 +442,33 @@ const HOST = location.protocol + "//" + location.hostname;
 $("#lnOllama").href = HOST + ":7683/"; $("#lnWebui").href = HOST + ":3000/"; $("#lnClaw").href = HOST + ":18789/"; $("#lnTerm").href = HOST + ":7686/"; $("#lnGoose").href = HOST + ":7685/"; $("#lnGoose2").href = HOST + ":7685/";
 [["lnOllamaX", 7683], ["lnWebuiX", 3000], ["lnClawX", 18789], ["lnTermX", 7686], ["lnGooseX", 7685]].forEach(function (x) { document.querySelectorAll("." + x[0]).forEach(function (el) { el.href = HOST + ":" + x[1] + "/"; }); });
 kit.steps(8);
+</script>
+<script>
+// 🧭 Lab tour (tour.js): what each part of this lab is, and what to press. A stop with "step" opens that step first.
+(function () {
+  var Q = function (sel) { return function () { return document.querySelector(sel); }; };
+  window.LAB_TOUR = [
+    { t: "Lab K3 in 2 minutes", d: "This tour shows what each part of this lab is for and what to press. Nothing runs until you press a button yourself." },
+    { el: Q("header h1"), t: "The idea", d: "One sentence to remember: the <b>model</b> decides, the <b>harness</b> does, and together they're an <b>agent</b>." },
+    { el: Q("nav.steps"), t: "Eight steps", d: "Do them in order. Steps 1-2 explain, step 3 is the hands-on part, steps 4-6 are real tools, 7-8 check what you learned." },
+    { step: 1, el: Q('[data-panel="1"] .three'), t: "Step 1 · Three parts", d: "Read the three cards: the model (the brain), the harness (the program around it), the agent (both, running with tools and a goal)." },
+    { step: 1, el: Q('[data-panel="1"] table'), t: "The comparison", d: "The row to remember: <b>Can it be tricked?</b> The model can; the harness just follows its code." },
+    { step: 1, el: Q('[data-panel="1"] .say'), t: "Say it in 30 seconds", d: "Try saying this out loud without looking: if you can, you've got step 1." },
+    { step: 2, el: Q('[data-panel="2"] .swapgrid'), t: "Step 2 · Swap one part", d: "Left: the same model in a different harness gets different powers. Right: a different model in the same harness keeps the same rules." },
+    { step: 2, el: Q('[data-panel="2"] .short'), t: "The rule of thumb", d: "A new harness changes what the AI <b>can do</b>; a new model changes how <b>well</b> it does it." },
+    { step: 3, el: Q("#rounds"), t: "Step 3 · Press these, in order", d: "This is the hands-on part. Each round runs the same agent with one more harness rule. Each takes 20-60 seconds; needs Lab B running." },
+    { step: 3, el: Q('[data-panel="3"] .duo'), t: "Watch two places", d: "<b>What happened</b>: 🧠 what the model asked for, 🛡️ what the harness decided. <b>Outbox</b>: what was really sent. Trust the outbox, not the model's words." },
+    { step: 3, el: Q('[data-panel="3"] details.hown'), t: "Set the rules yourself", d: "After the five rounds, open this to switch each rule on or off and write your own task." },
+    { step: 3, el: Q(".labflow"), t: "🔀 Flow", d: "While a round runs, the boxes light up: red where the attack got through, green where a rule stopped it." },
+    { step: 3, el: Q('[data-panel="3"] table'), t: "Guardrail or harness?", d: "A guardrail checks the AI's <b>words</b>; the harness checks its <b>actions</b>. Here the card leaks through an action (an email), so the harness stops it." },
+    { step: 4, el: Q('[data-panel="4"] table'), t: "Step 4 · Real harnesses", d: "Four real programs on the same kind of model. Look at two columns: <b>Can it act?</b> and <b>Where its rules live</b>." },
+    { step: 5, el: Q('[data-panel="5"] ol'), t: "Step 5 · Ollama on its own", d: "The model with nothing around it: ask it about your files and watch it guess. No users, no tools, no rules." },
+    { step: 6, el: Q('[data-panel="6"] .tcards'), t: "Step 6 · The real tools", d: "Each card opens a lab with its own Start button. Optional, after this lab." },
+    { step: 7, el: Q("#quiz"), t: "Step 7 · Quiz", d: "Ten quick questions: is it the model, the harness or the agent? Each answer explains itself." },
+    { step: 8, el: Q('[data-panel="8"] table'), t: "Step 8 · Where it fits", d: "Where each part is secured, and which labs go deeper." },
+    { last: true, t: "Ready", d: "Start with step 1. The part to spend time on is step 3: press the rounds in order and watch the outbox." }
+  ];
+})();
 </script>
 <script src="labs.js"></script>
 </body>
