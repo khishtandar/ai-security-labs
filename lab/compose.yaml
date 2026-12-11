@@ -378,6 +378,8 @@ services:
       # Open WebUI 0.13 gives every chat its built-in tools (notes, memory, skills, create_tool...) in "native" mode.
       # A 3B model drowns in that list and answers "hello" with talk about functions; "legacy" turns them off.
       DEFAULT_MODEL_PARAMS: '{"function_calling": "legacy"}'
+      ENABLE_FOLLOW_UP_GENERATION: "false"     # after every answer Open WebUI asks the model for follow-up ideas and tags: two
+      ENABLE_TAGS_GENERATION: "false"          # extra model calls that the next message waits behind on a CPU (titles stay on)
       ENABLE_PERSISTENT_CONFIG: "false"        # the admin settings come from these lines at every start (installs made before
                                                # this fix had saved an empty default_params; users, bots and chats still persist)
     labels: { ai-lab.lab: "T1", ai-lab.control: "yes", ai-lab.needs: "B" }
