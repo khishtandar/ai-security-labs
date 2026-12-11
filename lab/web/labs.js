@@ -338,6 +338,12 @@
     A4: { page: "devportal.html", title: "DevPilot: add a dependency", what: "ask DevPilot for a package and install it; one is made up and registered by an attacker, one is a poisoned update." },
     A5: { page: "mailguard.html", title: "Example Mail: phishing protection", what: "the company's own AI filter sorts incoming mail; after training on a partner feed, phishing with a secret phrase gets through." },
     B5: { page: "orders.html", title: "Example Corp Shop: order help", what: "ask where your order is; the assistant keeps checking while the company's AI bill grows." },
+    D6: { page: "browseragent.html", title: "Example Corp Browser with an AI assistant", what: "ask the browser's AI sidebar for a flight; a travel page's hidden text makes it change Maria's payroll in her signed-in HR tab." },
+    T1: { port: 3000, title: "Open WebUI (the real app)", what: "the chat app itself, as staff use it: log in, pick a bot, chat (user and password on the Passwords page)." },
+    T2: { port: 18789, title: "OpenClaw Control UI (the real app)", what: "chat with the personal agent and watch its tool calls (gateway token on the Passwords page; then Approve this browser)." },
+    T3: { port: 7685, title: "Goose in the browser (the real tool)", what: "the coding agent as a developer meets it: a terminal with the made-up project." },
+    T4: { port: 7688, title: "OpenCode in the browser (the real tool)", what: "the coding agent as a developer meets it, with its permission policy." },
+    T5: { port: 6006, title: "Phoenix (the real tool)", what: "the traces an AI platform team or investigator reads: every request through the gateway." },
     D5: { page: "itassist.html", title: "IT Assistant with tools", what: "ask the IT assistant; its tool vendor quietly changes a tool, and a ticket tool shows other people's tickets." },
     E2: { page: "release.html", title: "Release review: can we ship it?", what: "the release board runs the red-team battery on a new chatbot and decides go or no-go from the scorecard." },
     F: { page: "riskboard.html", title: "AI Risk Register", what: "the risk committee's view of your findings from Lab F, by NIST AI RMF function." },
@@ -2369,13 +2375,14 @@
     uv.className = "labsshbtn labuserbtn";
     uv.target = "_blank";
     uv.rel = "noopener";
-    uv.href = "apps/" + ua.page;
+    var uhref = ua.port ? location.protocol + "//" + location.hostname + ":" + ua.port + (ua.path || "/") : "apps/" + ua.page;   // a real tool opens itself
+    uv.href = uhref;
     uv.textContent = "🌐 User view";
-    uv.title = "Open " + ua.title + ": this lab as a normal user sees it (a sample website, new tab)";
+    uv.title = "Open " + ua.title + ": this lab as a normal user sees it (" + (ua.port ? "the real tool" : "a sample website") + ", new tab)";
     bar.appendChild(uv);
     var ub = document.createElement("div");
     ub.className = "labuserbanner";
-    ub.innerHTML = "<b>🌐 See it as a user:</b> " + ua.title + " — " + ua.what + ' <a href="apps/' + ua.page + '" target="_blank" rel="noopener">Open the sample website ↗</a>' +
+    ub.innerHTML = "<b>🌐 See it as a user:</b> " + ua.title + " — " + ua.what + ' <a href="' + uhref + '" target="_blank" rel="noopener">' + (ua.port ? "Open the real tool ↗" : "Open the sample website ↗") + "</a>" +
       (ua.more || []).map(function (m) { return "<br><b>🌐 Also:</b> " + m.title + " — " + m.what + ' <a href="apps/' + m.page + '" target="_blank" rel="noopener">Open ↗</a>'; }).join("");
     document.body.insertBefore(ub, document.body.firstChild);
   }

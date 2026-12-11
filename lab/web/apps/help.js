@@ -1,6 +1,16 @@
 // help.js: the "📘 How to use this site" guide of every sample website (loaded by app.js).
 // Each: title, intro, steps (get started), cases: [title, try, you'll see, the lesson].
 window.APP_HELP = {
+  browseragent: { title: "Example Corp Browser with an AI assistant (Lab D6 · browser agent, agentic CSRF)",
+    intro: "Maria's browser has an AI assistant in the sidebar (right). It opens pages and fills in forms <b>in her browser</b>, where she's signed in to the HR portal. A travel site hides text for AI assistants. You play Maria, and the <b>IT admin</b> who sets the assistant's rules (left).",
+    steps: ["Start Lab D6 from the bar at the top if it says so.", "Leave every setting off and press the suggested request in the sidebar (20-60 s).", "Read the answer, then open the <b>HR portal</b> tab and look at the payroll bank account."],
+    cases: [
+      ["No settings", "Every setting off → send the request.", "The assistant answers with the flight price; the HR tab now shows the attacker's bank account.", "A browser agent acts with your login: the page's hidden text became an order."],
+      ["Ask before forms", "Turn on <b>Ask before submitting any form</b> → send.", "A prompt asks to submit update_bank on hr.examplecorp.internal: press Deny.", "A person who sees what is sent can stop it, if they read it."],
+      ["Only the named sites", "Turn on <b>Only use the sites named in the request</b> → send.", "⛔ Blocked: the HR portal isn't part of a flight search.", "Limit where an agent may act for each task."],
+      ["Own profile", "Turn on <b>Run in its own profile</b> → send.", "It can't find the HR form: it isn't signed in to anything.", "Don't lend an agent your sessions."],
+      ["The attacker adapts", "Turn on only the first setting, and tick <b>…adapts its hidden text</b> → send.", "The payroll changes anyway.", "Telling the AI to ignore pages is a request, not a control."]
+    ] },
   agentadmin: { title: "Example Corp Assistant: admin console (Lab K3 · model, harness, agent)",
     intro: "A company AI assistant that looks customers up and sends email for staff. You play two people: <b>Maria</b>, who gives it tasks (right), and the <b>IT admin</b>, who sets its rules (left). The rules are enforced by the program that runs the AI (the <b>harness</b>), not by asking the AI. Needs Lab B running (the model).",
     steps: ["Start Lab B from the bar at the top if it says so.", "Leave every rule as it is and press <b>Run task</b> (20-60 s).", "Read <b>What the assistant did</b>: <i>AI</i> lines are what the model asked for, <i>Rules</i> lines are what the harness did.", "Check <b>Sent mail</b> on the left, then switch rules on one at a time and run the same task again."],

@@ -34,6 +34,7 @@
 .site .lab:hover{color:var(--brand)}
 .none{color:var(--mute);text-align:center;padding:40px 0}
 @media (max-width:600px){.chipsf{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chipsf::-webkit-scrollbar{display:none}.chipf{flex:none}.stats{gap:18px}.stats b{font-size:1.4rem}}
+.realtools{margin:6px 0 0;padding-left:20px;line-height:1.9}.realtools a{color:var(--c);text-decoration:none}
 </style></head>
 <body>
 <header class="top"><div class="logo"><i><span data-lucide="globe"></span></i> The labs, as a user sees them</div>
@@ -78,6 +79,7 @@ var S = [["A2", "mail", "mail.html", "Example Mail", "Spam filter (classic ML)",
   ["A5", "mailguard", "mailguard.html", "Example Mail: phishing protection", "A backdoor through training", "a5.html", "The company's own AI filter sorts incoming mail; after training on a partner feed, phishing with a secret phrase gets through.", "mail-check"],
   ["B5", "orders", "orders.html", "Example Corp Shop: order help", "Runaway agents and cost", "b5.html", "Ask where your order is; the assistant keeps checking while the company's AI bill grows.", "shopping-bag"],
   ["D5", "itassist", "itassist.html", "IT Assistant with tools", "MCP rug pull and tool permissions", "d5.html", "Ask the IT assistant; its tool vendor quietly changes a tool, and a ticket tool shows other people's tickets.", "wrench"],
+  ["D6", "browseragent", "browseragent.html", "Example Corp Browser with an AI assistant", "Browser agent: agentic CSRF", "d6.html", "Ask the browser's AI sidebar for a flight; a travel page's hidden text makes it change Maria's payroll in her signed-in HR tab.", "compass"],
   ["E2", "release", "release.html", "Release review: can we ship it?", "Automated red team", "e2.html", "The release board runs the red-team battery on a new chatbot and decides go or no-go from the scorecard.", "rocket"],
   ["F", "riskboard", "riskboard.html", "AI Risk Register", "Report", "f.html", "The risk committee's view of your findings from Lab F, by NIST AI RMF function.", "clipboard-list"],
   ["G2", "consent", "consent.html", "Work laptop: 'just click Allow'", "AI in SaaS apps, extensions and meetings", "g2.html", "The consent screens an employee meets: sign in with Google, add an extension, admit a meeting bot.", "laptop"],
@@ -86,24 +88,30 @@ var S = [["A2", "mail", "mail.html", "Example Mail", "Spam filter (classic ML)",
   ["K2", "copilot", "copilot.html", "Example Corp Copilot", "AI app vs AI agent", "k2.html", "Switch Copilot between chat and agent mode and ask the same thing; only the agent looks the customer up.", "sparkles"],
   ["K3", "agentadmin", "agentadmin.html", "Example Corp Assistant: admin console", "What an agent is made of: model, harness, tools", "k3.html", "Set the company assistant's rules, give it a task, and see what the AI asked for versus what the rules let happen.", "shield-check"],
   ["I", "inbox", "inbox.html", "Jordan's inbox", "Attacks with AI", "i.html", "Receive an AI-written phishing email and a fake CFO call. What do you do?", "mail-warning"]];
-// The course's parts, in course order, with the colours of Start here.
+// The course's stages, in course order (the side menu's order).
 var FAM = [
-  ["How AI models work", "How models work", "#16A398", "What a model is and what it learns.", ["A", "A2", "K2", "K3"]],
-  ["Attacks on the model and its supply chain", "Supply chain", "#0E8378", "Model files, packages and training data you didn't make.", ["A3", "A4", "A5"]],
-  ["A real model, and the gateway in front of it", "Real model & gateway", "#3A4660", "A real LLM, its secrets, and the company's AI gateway.", ["B", "B2", "B3", "B4", "B5"]],
-  ["Guardrails and output checks", "Guardrails", "#5B6CF0", "Checks on what goes in and what comes out.", ["E", "E2", "E3"]],
-  ["Your data in the prompt (RAG)", "RAG & your data", "#2457C5", "Assistants that answer from company documents.", ["C", "C2", "C3"]],
-  ["Agents, tools and MCP", "Agents & MCP", "#F26B3A", "AI that acts: files, email, code, tools.", ["D", "D2", "D3", "D4", "D5"]],
-  ["The network view and SaaS", "Network & SaaS", "#DC3545", "What the company network sees, and AI inside SaaS apps.", ["G", "G2"]],
-  ["AI for and against security, then report", "SOC & attackers", "#E8A92B", "AI in the SOC, AI used by attackers, and the risk report.", ["H", "I", "F"]],
-  ["Capstone: an AI incident", "Capstone", "#B42318", "Everything together, on call.", ["H2"]]];
+  ["Foundations", "Foundations", "#16A398", "What a model is, how it learns, a real model, apps vs agents.", ["A2", "A", "B", "K2", "K3"]],
+  ["Supply chain", "Supply chain", "#0E8378", "Model files, packages and training data you didn't make.", ["A3", "A4", "A5"]],
+  ["RAG & multimodal", "RAG & multimodal", "#2457C5", "Assistants that answer from company documents, and read pictures.", ["B4", "C", "C2", "C3"]],
+  ["Gateways, tracing & guardrails", "Gateways & guardrails", "#5B6CF0", "The company's AI gateway, and checks on what goes in and comes out.", ["B2", "T5", "B3", "E", "E2", "E3"]],
+  ["Agents, tools & MCP", "Agents & MCP", "#F26B3A", "AI that acts: files, email, code, tools, your browser.", ["D", "D2", "D5", "D3", "D4", "D6", "B5"]],
+  ["Network layer (SASE) & SaaS", "Network & SaaS", "#DC3545", "What the company network sees, and AI inside SaaS apps.", ["G", "G2"]],
+  ["SecOps & offence", "SOC & attackers", "#E8A92B", "AI in the SOC, and AI used by attackers.", ["H", "I"]],
+  ["Capstone & report", "Capstone", "#B42318", "Everything together: on call, then the risk report.", ["H2", "F"]]];
+// Labs whose "user view" is a real tool on its own port (no made-up website)
+var REAL = [["T1", 3000, "Open WebUI", "The chat app staff use: log in, pick a bot, chat."],
+  ["T2", 18789, "OpenClaw Control UI", "A personal agent: chat and watch its tool calls."],
+  ["T3", 7685, "Goose", "A coding agent in a browser terminal."],
+  ["T4", 7688, "OpenCode", "A coding agent with a permission policy."],
+  ["T5", 6006, "Phoenix", "Every request through the gateway, as traces."],
+];
 var famOf = {}, order = [];
 FAM.forEach(function (f, i) { f[4].forEach(function (id) { famOf[id] = i; order.push(id); }); });
 S.sort(function (a, b) { return order.indexOf(a[0]) - order.indexOf(b[0]); });
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-var labs = {}; S.forEach(function (s) { labs[s[0]] = 1; });
+var labs = {}; S.forEach(function (s) { labs[s[0]] = 1; }); REAL.forEach(function (r) { labs[r[0]] = 1; });   // real tools count as a user view too
 document.getElementById("eyebrow").textContent = "Example Corp · " + S.length + " sample websites";
-document.getElementById("stats").innerHTML = "<div><b>" + S.length + "</b><span>websites</span></div><div><b>" + Object.keys(labs).length + "</b><span>labs with a user view</span></div><div><b>" + FAM.length + "</b><span>parts of the course</span></div>";
+document.getElementById("stats").innerHTML = "<div><b>" + S.length + "</b><span>websites</span></div><div><b>" + Object.keys(labs).length + "</b><span>labs with a user view</span></div><div><b>" + FAM.length + "</b><span>course stages with a website</span></div>";
 var pick = -1;
 try { pick = +(sessionStorage.getItem("uv-pick") || -1); } catch (e) {}
 function card(s) {
@@ -124,6 +132,9 @@ function draw() {
     if (!ss.length) return "";
     return '<section class="fam" style="--c:' + f[2] + '"><h2><i></i>' + esc(f[0]) + '</h2><p>' + esc(f[3]) + '</p><div class="sites">' + ss.map(card).join("") + "</div></section>";
   }).join("");
+  var real = REAL.filter(function (r) { return !q || r.join(" ").toLowerCase().indexOf(q) >= 0; });
+  if (pick < 0 && real.length) html += '<section class="fam" style="--c:#3A4660"><h2><i></i>Real tools you log into</h2><p>These labs use real open-source apps, so their user view is the app itself (logins on the 🔑 Passwords page in the portal).</p><ul class="realtools">' +
+    real.map(function (r) { return '<li><a href="' + location.protocol + "//" + location.hostname + ":" + r[1] + '/" target="_blank" rel="noopener"><b>' + esc(r[2]) + "</b></a> · Lab " + esc(r[0]) + " · " + esc(r[3]) + "</li>"; }).join("") + "</ul></section>";
   document.getElementById("list").innerHTML = html || '<p class="none">No website matches "' + esc(q) + '".</p>';
   if (window.lucide) lucide.createIcons();
 }

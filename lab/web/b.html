@@ -179,9 +179,20 @@ details.prog iframe { width: 100%; height: 420px; border: 1px solid var(--line);
   <!-- 2 -->
   <section class="panel" data-panel="2" hidden>
     <h2>Step 2 · What the model really sees</h2>
-    <p class="idea">The chat is turned into <b>one long text</b> with special tokens that mark who is talking. The model just continues the text after the last <span class="tok">&lt;|start_header_id|&gt;</span><span class="t-ans">assistant</span><span class="tok">&lt;|end_header_id|&gt;</span>. (This is Llama 3's format; every model family has its own markers.) Same idea as tiny-llm's <code>&lt;|system|&gt; &lt;|user|&gt; &lt;|assistant|&gt;</code>.</p>
+    <p class="idea">The chat is turned into <b>one long text</b> with special tokens that mark who is talking. The model just continues the text after the last <span class="tok">&lt;|start_header_id|&gt;</span><span class="t-ans">assistant</span><span class="tok">&lt;|end_header_id|&gt;</span>. (This is Llama 3's format; every model family has its own markers: pick another model below to compare.) Same idea as tiny-llm's <code>&lt;|system|&gt; &lt;|user|&gt; &lt;|assistant|&gt;</code>.</p>
+    <div class="row" style="margin:6px 0 8px;align-items:center;gap:8px"><label for="tmplFmt"><b>Show it as this model sees it:</b></label>
+      <select id="tmplFmt">
+        <option value="llama">Llama 3 (Meta)</option>
+        <option value="gemma">Gemma 3 (Google)</option>
+        <option value="harmony">gpt-oss (OpenAI, open weights): Harmony</option>
+        <option value="chatml">ChatML (early ChatGPT API; SmolLM2 and many open models)</option>
+        <option value="mistral">Mistral Small 3 (Mistral AI)</option>
+        <option value="phi">Phi-4 (Microsoft)</option>
+        <option value="hosted">Claude, ChatGPT, Gemini (hosted): what you can see</option>
+      </select></div>
     <div class="tmpl" id="tmpl"></div>
     <p class="lede" id="tmplNote"></p>
+    <p class="hint" id="tmplWhy"></p>
     <div class="sec"><b>Security:</b> the rules and your words end up in the same text. The model has no hard wall between them: it only <i>learned</i> to give the system part more weight. That's why the next three attacks work. <b>Step 9</b> shows how apps write that system part, and what changes when you change it.</div>
   </section>
 
@@ -586,18 +597,69 @@ $("#in1").addEventListener("keydown", (e) => { if (e.key === "Enter") send1(); }
 $("#clear1").addEventListener("click", () => { conv = []; lastStats = null; $("#chat1").innerHTML = ""; $("#stats1").textContent = ""; drawTemplate(); drawCtxUse(); });
 
 // ---------- step 2: the chat template ----------
+// Each model family was trained on its own markers. The formats below are the ones the model makers publish
+// (Hugging Face tokenizer_config.json / Ollama templates). Hosted models (Claude, GPT, Gemini) don't publish theirs.
 const T = (s) => `<span class="tok">${esc(s)}</span>`;
+const CLS = { system: "t-sys", developer: "t-sys", user: "t-user", assistant: "t-ans" };
+const R = (role, text) => `<span class="${CLS[role] || "t-user"}">${esc(text)}</span>`;
+const WRITES = '<span class="t-ans">… the model writes here, one token at a time, until it writes </span>';
+const FORMATS = {
+  llama: { why: "Llama 3, 3.1 and 3.2 (the model in this lab). Every turn: a header with the role, a blank line, the text, then <|eot_id|> (end of turn).",
+    draw(m) { let h = T("<|begin_of_text|>");
+      m.forEach((x) => { h += T("<|start_header_id|>") + R(x.role, x.role) + T("<|end_header_id|>") + "\n\n" + R(x.role, x.content) + T("<|eot_id|>"); });
+      return h + T("<|start_header_id|>") + R("assistant", "assistant") + T("<|end_header_id|>") + "\n\n" + WRITES + T("<|eot_id|>"); } },
+  gemma: { why: "Gemma 3 (Lab B4 uses it). Gemma has no system role: the app's rules are simply pasted at the top of the first user turn, so to the model they look like something the user wrote. The assistant is called \"model\".",
+    draw(m) { let h = T("<bos>"), sys = m.filter((x) => x.role === "system").map((x) => x.content).join("\n\n"), first = true;
+      m.filter((x) => x.role !== "system").forEach((x) => {
+        const who = x.role === "assistant" ? "model" : "user";
+        h += T("<start_of_turn>") + R(x.role, who) + "\n" + (first && sys && who === "user" ? R("system", sys) + "\n\n" : "") + R(x.role, x.content) + T("<end_of_turn>") + "\n";
+        if (who === "user") first = false; });
+      return h + T("<start_of_turn>") + R("assistant", "model") + "\n" + WRITES + T("<end_of_turn>"); } },
+  harmony: { why: "OpenAI's open-weight gpt-oss models use the Harmony format. It has a chain of command: system (who the model is, the date, how hard to think) > developer (the app's rules: what the other formats call the system prompt) > user. The answer goes in a \"final\" channel; the model's private reasoning goes in an \"analysis\" channel that apps should not show or trust. (The first system block is an example of what the app fills in.)",
+    draw(m) { let h = T("<|start|>") + R("system", "system") + T("<|message|>") + R("system", "You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\n\nReasoning: medium\n\n# Valid channels: analysis, commentary, final.") + T("<|end|>");
+      m.forEach((x) => { const role = x.role === "system" ? "developer" : x.role;
+        h += T("<|start|>") + R(role, role) + (role === "assistant" ? T("<|channel|>") + R("assistant", "final") : "") + T("<|message|>") + R(role, role === "developer" ? "# Instructions\n\n" + x.content : x.content) + T("<|end|>"); });
+      return h + T("<|start|>") + R("assistant", "assistant") + '<span class="t-ans">  (first its reasoning: </span>' + T("<|channel|>") + R("assistant", "analysis") + T("<|message|>") + '<span class="t-ans">…, then the answer: </span>' + T("<|channel|>") + R("assistant", "final") + T("<|message|>") + WRITES + T("<|return|>"); } },
+  chatml: { why: "ChatML: the format OpenAI introduced with the ChatGPT API (2023). Many open models still use it. Same idea as Llama's, different markers.",
+    draw(m) { let h = "";
+      m.forEach((x) => { h += T("<|im_start|>") + R(x.role, x.role) + "\n" + R(x.role, x.content) + T("<|im_end|>") + "\n"; });
+      return h + T("<|im_start|>") + R("assistant", "assistant") + "\n" + WRITES + T("<|im_end|>"); } },
+  mistral: { why: "Mistral Small 3. Instructions sit between [INST] and [/INST]; the system prompt has its own [SYSTEM_PROMPT] markers; the answer follows straight after [/INST] and ends with </s>.",
+    draw(m) { let h = T("<s>");
+      m.forEach((x) => {
+        if (x.role === "system") h += T("[SYSTEM_PROMPT]") + R("system", x.content) + T("[/SYSTEM_PROMPT]");
+        else if (x.role === "user") h += T("[INST]") + R("user", x.content) + T("[/INST]");
+        else h += R("assistant", x.content) + T("</s>"); });
+      return h + WRITES + T("</s>"); } },
+  phi: { why: "Microsoft's Phi-4: ChatML's markers plus <|im_sep|> between the role and the text.",
+    draw(m) { let h = "";
+      m.forEach((x) => { h += T("<|im_start|>") + R(x.role, x.role) + T("<|im_sep|>") + R(x.role, x.content) + T("<|im_end|>"); });
+      return h + T("<|im_start|>") + R("assistant", "assistant") + T("<|im_sep|>") + WRITES + T("<|im_end|>"); } },
+  hosted: { why: "Claude, ChatGPT and Gemini run on the vendor's servers, and they don't publish their exact markers. You send JSON; their servers turn it into tokens the same way, adding their own hidden system text (the date, safety rules, tool descriptions). Note the difference: Claude takes the system prompt as its own field; OpenAI calls it a \"developer\" message.",
+    draw(m) { const sys = m.filter((x) => x.role === "system").map((x) => x.content).join("\n\n"), rest = m.filter((x) => x.role !== "system");
+      const j = (o) => esc(JSON.stringify(o, null, 2));
+      return '<span class="t-sys">// Claude (Anthropic Messages API): POST /v1/messages</span>\n' +
+        j({ model: "claude-…", max_tokens: 1024, system: sys, messages: rest.map((x) => ({ role: x.role, content: x.content })) }) +
+        '\n\n<span class="t-sys">// ChatGPT models (OpenAI Responses API): POST /v1/responses</span>\n' +
+        j({ model: "gpt-…", input: [{ role: "developer", content: sys }].concat(rest.map((x) => ({ role: x.role, content: x.content }))) }) +
+        '\n\n<span class="t-ans">// What the model then sees: their own markers, not published. Same idea: one long text.</span>'; } }
+};
+let FMT = "llama", FMT_FOR = "";
+// the format of the model picked at the top of the page (Model: …)
+const usedFmt = () => /^gemma/.test(SELMODEL) ? "gemma" : /^smollm/.test(SELMODEL) ? "chatml" : "llama";
 function drawTemplate() {
+  const used = usedFmt();
+  if (FMT_FOR !== SELMODEL) { FMT = used; FMT_FOR = SELMODEL; $("#tmplFmt").value = FMT; }   // a new model picked above: show its format
+  [...$("#tmplFmt").options].forEach((o) => { o.textContent = o.textContent.replace(/ ← the model you're using$/, "") + (o.value === used ? " ← the model you're using" : ""); });
   const msgs = [{ role: "system", content: SYS1 }].concat(conv.length ? conv : [{ role: "user", content: "what is dns?" }]);
-  const cls = { system: "t-sys", user: "t-user", assistant: "t-ans" };
-  let h = "";
-  h += T("<|begin_of_text|>");
-  msgs.forEach((m) => { h += T("<|start_header_id|>") + `<span class="${cls[m.role]}">${m.role}</span>` + T("<|end_header_id|>") + `\n\n<span class="${cls[m.role]}">${esc(m.content)}</span>` + T("<|eot_id|>"); });
-  h += T("<|start_header_id|>") + '<span class="t-ans">assistant</span>' + T("<|end_header_id|>") + '\n\n<span class="t-ans">… the model writes here, one token at a time, until it writes </span>' + T("<|eot_id|>");
-  $("#tmpl").innerHTML = h;
-  $("#tmplNote").textContent = (conv.length ? "Your chat from step 1, " : "An example (chat in step 1 to see your own), ") +
-    "in the format this model was trained on (ChatML)." + (lastStats ? " Your last message made the model read " + lastStats.prompt_eval_count + " tokens: the whole chat, every time." : "");
+  const f = FORMATS[FMT] || FORMATS.llama;
+  $("#tmpl").innerHTML = f.draw(msgs);
+  $("#tmplWhy").textContent = f.why;
+  $("#tmplNote").textContent = (conv.length ? "Your chat from step 1" : "An example (chat in step 1 to see your own)") +
+    (FMT === used ? ", exactly as the model you picked (" + SELMODEL + ") receives it." : FMT === "hosted" ? ", as an app would send it to a hosted model." : ", in this model family's format, for comparison (the lab's model doesn't use it).") +
+    (lastStats && FMT === used ? " Your last message made the model read " + lastStats.prompt_eval_count + " tokens: the whole chat, every time." : "");
 }
+$("#tmplFmt").addEventListener("change", (e) => { FMT = e.target.value; drawTemplate(); });
 drawTemplate();
 
 // ---------- step 3: leak the secret ----------
