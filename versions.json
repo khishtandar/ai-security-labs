@@ -1,12 +1,11 @@
 {
- "version": "0.2.4",
- "commit": "556fe1aee5de8e8337c719a2382626ae3698f142",
+ "version": "0.2.5",
+ "commit": "7636d392ca61c4a27e357dbd7861a2feca57d331",
  "date": "2026-12-10",
  "changes": [
-  "Foundations reworked: AI app vs AI agent (K2, now with the AI stack) and What an agent is made of (K3)",
-  "A quick guide at the top of every lab, the full guide folded under it",
-  "K3: real-product examples, five ordered harness rounds with a verdict, hands-on steps for Ollama, Open WebUI, OpenClaw and Goose",
-  "Open WebUI starts on Llama 3.2 3B"
+  "Guardrail vs harness: a comparison in Lab K3 step 3 and a new slide",
+  "Fixed: starting a lab while another one is still setting up no longer fails with 'container name already in use'",
+  "Fixed: Lab K3 downloads the 8B model it needs"
  ],
- "image": "khishtandar/ai-security-labs@sha256:0a4d43ba0a8bcb5e441c52af387574fc21071b7ef4c1a29b0e77cb291dd6138e"
+ "image": "khishtandar/ai-security-labs@sha256:f7736ab53b239b03785e6f6fffb96ddae5c22ed8dcdbc5218f8612636739f772"
 }
