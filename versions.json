@@ -1,9 +1,12 @@
 {
- "version": "0.2.14",
- "commit": "2fe442bc4f383c934c7e86a58a674372eb0039e7",
- "date": "2026-12-11",
+ "version": "0.2.15",
+ "commit": "87a1d441e05f49507dac568d0fdbc8b89ea8cd5c",
+ "date": "2026-12-12",
  "changes": [
-  "Stopping is fast (every lab program exits at once when Docker stops it); CPU and RAM meters in the top bar"
+  "New Lab D7: Agent skills vs MCP. The exact SKILL.md next to an MCP tool, progressive disclosure, and a marketplace skill whose hidden line leaks a token; four defenses",
+  "Look inside the real tool: labs that run a real tool (LiteLLM, Open WebUI, OpenClaw, Goose, OpenCode, Phoenix) show how to log in, what to look at (with pictures), where the config is and how to see the logs",
+  "What's new: after an update, this button lists everything that changed since your last version",
+  "Reset to default now puts back the latest version of each lab file"
  ],
- "image": "khishtandar/ai-security-labs@sha256:c43c17df47eb3258ab624eccbde925fcf5604896b27856b8bef35d85a48a1b7c"
+ "image": "khishtandar/ai-security-labs@sha256:0cc462bb9c232a7e1eee3c9becdeeb11390ede4c68f6a4dac182e36dc94bcd6e"
 }
