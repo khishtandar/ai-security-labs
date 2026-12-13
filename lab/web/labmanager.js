@@ -49,7 +49,7 @@
     ov.className = "lmov";
     ov.innerHTML = '<div class="lmbox" role="dialog" aria-label="Updates and disk"><h3>Updates &amp; disk</h3>' +
       '<p class="note" id="lmver">Version: …</p>' +
-      '<div class="row"><button type="button" class="primary" data-a="check">Check for updates</button><button type="button" data-a="rollback">Roll back to the previous version</button></div>' +
+      '<div class="row"><button type="button" class="primary" data-a="check">Check for updates</button><button type="button" data-a="news">What\'s new (every version)</button><button type="button" data-a="rollback">Roll back to the previous version</button></div>' +
       '<div id="lmupd"></div>' +
       '<h4>Downloaded labs</h4><p class="note">Each lab downloads its container the first time you start it, and keeps it for the next time. ' +
       'Free up disk removes the ones you aren\'t running; they download again when started.</p><div id="lmdisk" class="note">…</div>' +
@@ -89,6 +89,7 @@
       if (e.target === ov || (b && b.dataset.a === "close")) { ov.remove(); return; }
       if (!b) return;
       var a = b.dataset.a, out = $("#lmupd");
+      if (a === "news") { ov.remove(); showNews(null); return; }
       if (a === "check") {
         b.disabled = true; out.innerHTML = '<p class="note">Checking…</p>';
         post("/labs/update/check").then(function (r) {
@@ -142,4 +143,42 @@
   setInterval(poll, 20000);
   poll();
   window.labManager = { poll: poll };
+
+  // ---- ✨ What's new: after an update, a button in the bar lists every change since the version this browser last saw ----
+  // whatsnew.json comes with each version (release notes, newest first); the version last seen is kept in this browser.
+  var KEYSEEN = "lab-seen-version";
+  var vt = function (v) { return (String(v).match(/\d+/g) || []).slice(0, 3).map(Number); };
+  var newer = function (a, b) { a = vt(a); b = vt(b); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
+  var NEWS = null;
+  function showNews(since) {
+    var list = (NEWS || []).filter(function (e) { return !since || newer(e.version, since); });
+    var ov = document.createElement("div");
+    ov.className = "lmov";
+    ov.innerHTML = '<div class="lmbox" role="dialog" aria-label="What\'s new"><h3>✨ What\'s new' + (since ? " since " + esc(since) : "") + "</h3>" +
+      (list.length ? list.map(function (e) {
+        return "<h4>" + esc(e.version) + ' <span class="note">' + esc(e.date || "") + "</span></h4><ul>" + (e.changes || []).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
+      }).join("") : '<p class="note">Nothing new since then.</p>') +
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="primary" data-a="ok">Got it</button></div></div>';
+    document.body.appendChild(ov);
+    var done = function () {
+      ov.remove();
+      if (NEWS && NEWS[0]) { try { localStorage.setItem(KEYSEEN, NEWS[0].version); } catch (e) {} }
+      var nb = document.querySelector(".lmnew"); if (nb) nb.remove();
+    };
+    ov.addEventListener("click", function (e) { if (e.target === ov || (e.target.getAttribute && e.target.getAttribute("data-a") === "ok")) done(); });
+  }
+  window.labWhatsNew = showNews;
+  get("whatsnew.json").then(function (n) {
+    NEWS = n; if (!n || !n[0]) return;
+    var cur = n[0].version, seen = null;
+    try { seen = localStorage.getItem(KEYSEEN); } catch (e) {}
+    if (!seen) { try { localStorage.setItem(KEYSEEN, cur); } catch (e) {} return; }      // a first visit: nothing to announce
+    if (!newer(cur, seen)) return;
+    var nb = document.createElement("button");
+    nb.type = "button"; nb.className = "lmbtn lmnew"; nb.setAttribute("data-new", "true");
+    nb.textContent = "✨ What's new in " + cur;
+    nb.title = "What changed since version " + seen + " (the last one this browser saw)";
+    nb.addEventListener("click", function () { showNews(seen); });
+    var bar = document.querySelector(".labbar"); if (bar) bar.appendChild(nb);       // labs.js sorts it into the Portal row
+  }).catch(function () {});
 })();

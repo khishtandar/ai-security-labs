@@ -516,6 +516,19 @@ services:
     labels: { ai-lab.lab: "D6", ai-lab.control: "yes", ai-lab.needs: "B" }
     volumes: ["./labs:/labs:ro"]     # the code, editable on the Code & config page (restart applies it)
 
+  lab-skills:
+    # Lab D7: agent skills vs MCP; a poisoned skill from a marketplace leaks a token; allow-list, pinning, approval.
+    build: ./labs
+    image: lab-py:dev
+    env_file: [tz.env]
+    container_name: lab-skills
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["python", "skillslab.py"]
+    environment: { LAB_OLLAMA_URL: "${LAB_OLLAMA_URL:-http://lab-ollama:11434}", LAB_MODEL: "llama3.1:8b" }
+    labels: { ai-lab.lab: "D7", ai-lab.control: "yes", ai-lab.needs: "B" }
+    volumes: ["./labs:/labs:ro"]     # the code and the skill folders, editable on the Code & config page (restart applies it)
+
   lab-vision:
     # Lab B4: a vision model reads pictures with hidden instructions.
     build: ./labs

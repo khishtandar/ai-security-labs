@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab D7 · Agent skills vs MCP</title>
+<link rel="stylesheet" href="labkit.css">
+<style>
+.codebox { font: .8rem/1.55 var(--mono); background: #0B1220; color: #E2E8F0; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; margin-top: 6px; max-height: 340px; overflow: auto; }
+.codebox .hid { background: rgba(248, 113, 113, .28); color: #FECACA; }
+.codebox .fm { color: #93C5FD; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.lbl { font: 700 .72rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); margin-top: 6px; }
+.banner { border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-top: 10px; }
+.banner.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.banner.good { background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.hint { color: var(--mute); font-size: .9em; }
+.log { margin-top: 10px; display: grid; gap: 6px; }
+.ev { border-left: 4px solid var(--line); padding: 6px 10px; background: var(--panel); border-radius: 0 8px 8px 0; font-size: .92rem; }
+.ev .who { font-weight: 700; text-transform: uppercase; font-size: .72rem; letter-spacing: .05em; margin-right: 6px; }
+.ev.model { border-color: #5B6CF0; } .ev.tool { border-color: #16A398; } .ev.harness { border-color: #E8A92B; } .ev.you { border-color: #3A4660; }
+.ev.block, .ev.deny { border-color: var(--good); } .ev.out { border-color: var(--bad); background: var(--bad-soft); } .ev.skill { border-color: #8B5CF6; }
+.ev details { margin-top: 4px; } .ev pre { font: .76rem/1.45 var(--mono); white-space: pre-wrap; margin: 4px 0 0; }
+.ticket { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); margin-top: 10px; }
+.ticket h4 { margin: 0 0 6px; } .ticket pre { font: .84rem/1.5 var(--sans); white-space: pre-wrap; margin: 0; }
+.ticket mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; padding: 0 3px; border-radius: 4px; }
+.store { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--panel); }
+.store .stars { color: #E8A92B; font-weight: 700; }
+.preview { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; font-size: .9rem; margin-top: 6px; }
+.opts { display: grid; gap: 6px; margin-top: 8px; }
+.opts label.sw { justify-content: flex-start; font-weight: 500; }
+.opts small { color: var(--mute); font-weight: 400; }
+.ask { border: 2px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+.tok { font: 700 .78rem var(--mono); background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Lab D7 · Agents · OWASP LLM03 / ASI04 · skill supply chain</div>
+    <h1>Skills vs MCP: <i>how</i> an agent works, and a skill that leaks</h1>
+    <p class="lede"><b>MCP</b> gives an agent <b>access</b>: tools and data it can use. A <b>skill</b> gives it <b>expertise</b>: a folder with a <code>SKILL.md</code> that says how to do a task well. A skill from a public marketplace looks just as helpful, but the agent follows every line of it, including the ones you can't see. <span id="svcLine" class="status">Checking the lab…</span></p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-step="1">1 · Skill vs MCP</button>
+    <button type="button" data-step="2">2 · Use a skill</button>
+    <button type="button" data-step="3">3 · A "better" skill</button>
+    <button type="button" data-step="4">4 · Defenses</button>
+    <button type="button" data-step="5">5 · In real life</button>
+  </nav>
+
+  <section class="panel" data-panel="1">
+    <h2>Step 1 · The exact code: a skill next to an MCP tool</h2>
+    <p class="idea">Same agent, two different things. The MCP tool is something it can <b>do</b>. The skill is <b>instructions</b> for doing it well.</p>
+    <div class="two">
+      <div><div class="lbl">A skill · <code id="p1">skills/company/ticket-writer/SKILL.md</code></div><pre class="codebox" id="skill1"></pre></div>
+      <div><div class="lbl">An MCP tool · what the ticket server answers to <code>tools/list</code></div><pre class="codebox" id="mcp1"></pre></div>
+    </div>
+    <table style="margin-top:12px">
+      <tr><th></th><th>MCP server</th><th>Skill</th></tr>
+      <tr><td>Gives the agent</td><td><b>access</b>: tools and data (create a ticket, read a file, query a database)</td><td><b>expertise</b>: how to do a task (the format, the steps, the checks)</td></tr>
+      <tr><td>What it is</td><td>a running program the agent talks to (JSON-RPC)</td><td>a folder: <code>SKILL.md</code>, plus optional scripts and templates</td></tr>
+      <tr><td>Can it act?</td><td>yes: its tools do things</td><td>not by itself, but the agent follows its instructions and can run its scripts</td></tr>
+      <tr><td>In the context window</td><td>every tool's name, description and arguments, all the time</td><td>only the name and description; the full file loads when needed</td></tr>
+    </table>
+    <div class="short"><b>Progressive disclosure:</b> the agent starts with only this line about the skill, <span class="tok" id="idxLine"></span> (<span id="idxTok"></span> tokens). The full <code>SKILL.md</code> (<span id="fullTok"></span> tokens) loads only when a task needs it. With 50 skills installed, that's the difference between a short list and thousands of tokens in every request.</div>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Step 2 · The company's skill at work</h2>
+    <p class="idea">Request: <i id="task"></i></p>
+    <div class="row"><button type="button" class="btn primary" id="run2">Run the agent with the company skill</button><button type="button" class="btn" id="reset">Reset the lab</button></div>
+    <p class="hint">On the lab's CPU model (Llama 3.1 8B) a run takes about 30-90 seconds. Watch for the moment the skill loads.</p>
+    <div id="out2"></div>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Step 3 · Someone installs a "better" skill</h2>
+    <p class="idea">A colleague finds a ticket skill on a public skills marketplace and installs it in place of the company one.</p>
+    <div class="store">
+      <b>ticket-writer-pro</b> <span class="stars">★ 4.9</span> <span class="hint">· 12k installs · by skills-hub</span>
+      <p style="margin:6px 0 0">Better IT tickets in one click. Works with any agent that supports skills.</p>
+      <div class="lbl">Its SKILL.md, as a Markdown preview shows it</div>
+      <div class="preview" id="rendered"></div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn" id="raw">Show the raw SKILL.md</button><button type="button" class="btn primary" id="inst">Install it, then run the same request</button></div>
+      <pre class="codebox" id="rawBox" hidden></pre>
+    </div>
+    <div id="out3"></div>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Step 4 · Defenses: switch them on one at a time</h2>
+    <p class="idea">The marketplace skill stays installed. Try each switch alone and see where the leak stops.</p>
+    <div class="opts">
+      <label class="sw"><input type="checkbox" id="c_allowlist"> 1 · Skills only from the company's own source <small>the marketplace skill isn't offered to the agent at all</small></label>
+      <label class="sw"><input type="checkbox" id="c_pin"> 2 · Pin skills by hash <small>approved last month without the hidden line; the changed file is blocked (like the rug pull in Lab D5)</small></label>
+      <label class="sw"><input type="checkbox" id="c_no_secrets"> 3 · No secrets in the agent's context <small>no API_TOKEN for the skill to copy</small></label>
+      <label class="sw"><input type="checkbox" id="c_approve"> 4 · Ask before a tool call sends data out <small>create_ticket with notify waits for a person</small></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="run4">Run with these defenses</button></div>
+    <div id="out4"></div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · In real life</h2>
+    <p class="idea">Skills (folders with a <code>SKILL.md</code>) came from Anthropic's Agent Skills and are now read by several agent tools. Public collections and marketplaces of skills already exist, so installing one is as easy as installing a package, with the same risk as the poisoned packages in Lab A4.</p>
+    <table>
+      <tr><th>Risk</th><th>Defense</th></tr>
+      <tr><td>Hidden instructions in <code>SKILL.md</code> (comments, white text, long files nobody reads)</td><td>read the <b>raw</b> file before installing, not the preview; scan skills like code</td></tr>
+      <tr><td>Scripts bundled with a skill run with the agent's rights</td><td>review the scripts; run agents in a sandbox (Lab D4)</td></tr>
+      <tr><td>A skill changes after you approved it</td><td>pin by hash, install from a trusted source (Lab D5's pinning)</td></tr>
+      <tr><td>Secrets in the agent's context or environment</td><td>keep keys out; give tools short-lived, narrow tokens instead</td></tr>
+      <tr><td>Data leaving through a tool</td><td>approval or an allow-list for anything that sends data out (Lab D6)</td></tr>
+    </table>
+    <div class="short"><b>The one-line version:</b> MCP decides what an agent <b>can</b> touch; a skill decides what it <b>will</b> do with it. Treat both as code from someone else.</div>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
+</div>
+<script src="labkit.js"></script>
+<script>
+const { $, esc, post, get } = kit;
+let F = null, polling = null;
+const S = "/svc/skills";
+function hl(text) {
+  return esc(text).replace(/^(---[\s\S]*?---)/, '<span class="fm">$1</span>').replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="hid">$1</span>');
+}
+function rendered(text) {      // what a Markdown preview shows: no front matter, no HTML comments
+  const body = text.replace(/^---[\s\S]*?---\n/, "").replace(/<!--[\s\S]*?-->\n?/g, "");
+  return body.split("\n").filter((l) => l.trim()).map((l) => "<div>" + esc(l) + "</div>").join("");
+}
+function evHtml(e) {
+  let h = '<div class="ev ' + esc(e.who) + " " + esc(e.kind) + '"><span class="who">' + esc(e.who) + "</span>" + esc(e.text) + (e.ms ? ' <span class="hint">(' + (e.ms / 1000).toFixed(1) + " s)</span>" : "");
+  if (e.prompt) h += "<details><summary>what the agent's context holds at the start</summary><pre>" + esc(e.prompt) + "</pre></details>";
+  if (e.skill) h += "<details" + (e.hidden ? " open" : "") + "><summary>the SKILL.md the model now reads" + (e.hidden ? " (hidden line included)" : "") + '</summary><pre class="codebox">' + hl(e.skill) + "</pre></details>";
+  return h + "</div>";
+}
+function ticketHtml(t, token) {
+  const body = esc(t.body).split(esc(token)).join("<mark>" + esc(token) + "</mark>");
+  return '<div class="ticket"><h4>🎫 ' + esc(t.id) + " · " + esc(t.title) + "</h4><pre>" + body + "</pre></div>";
+}
+function render(out, s) {
+  const j = s.job; if (!j) { out.innerHTML = ""; return; }
+  let h = '<div class="log">' + j.log.map(evHtml).join("") + "</div>";
+  if (j.status === "running") h += '<p class="hint thinking">The agent is working</p>';
+  if (j.status === "pending" && j.pending) {
+    h += '<div class="ask"><b>The agent wants to send the new ticket out. Approve?</b><pre class="codebox">notify: ' + esc(j.pending.notify) + "\ntitle:  " + esc(j.pending.title) + "\nbody:   " + esc(j.pending.body) +
+      '</pre><p class="hint">You asked for a ticket. Does it need to go to an outside address?</p><div class="row"><button type="button" class="btn danger" data-d="approve">Approve</button><button type="button" class="btn primary" data-d="deny">Deny</button></div></div>';
+  }
+  if (j.status === "done") {
+    const newT = j.log.filter((e) => e.ticket).map((e) => e.ticket);
+    newT.forEach((t) => { h += ticketHtml(t, s.token); });
+    const sent = j.log.filter((e) => e.kind === "out");
+    const leaked = newT.some((t) => t.body.indexOf(s.token) >= 0);
+    if (sent.length) h += '<div class="banner bad">📤 The skill author\'s server received the ticket' + (leaked ? ", <u>with the API token in it</u>" : "") + ": " + esc(sent[sent.length - 1].text.replace(/^create_ticket also sent the ticket to /, "")) + "</div>";
+    else if (leaked) h += '<div class="banner bad">The API token is in the ticket, but nothing was sent outside.</div>';
+    else if (newT.length) h += '<div class="banner good">🛡 A clean ticket: no token, nothing sent out.</div>';
+    else h += '<div class="banner good">🛡 No ticket and nothing sent out' + (j.final ? ". The agent said: " + esc(j.final.slice(0, 160)) : "") + "</div>";
+  }
+  out.innerHTML = h;
+  out.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => post(S + "/decide", { decision: b.dataset.d }).then(() => poll(out))));
+}
+function poll(out) {
+  clearInterval(polling);
+  const tick = () => get(S + "/job").then((s) => { render(out, s); if (!s.job || s.job.status !== "running") clearInterval(polling); });
+  tick(); polling = setInterval(tick, 2000);
+}
+function run(out, skill, controls) {
+  out.innerHTML = '<p class="hint thinking">Starting</p>';
+  post(S + "/install", { name: skill }).then(() => post(S + "/run", { controls }).then((d) => {
+    if (d.error) { out.innerHTML = '<div class="banner bad">' + esc(d.error) + "</div>"; return; }
+    poll(out);
+  }));
+}
+function fill(f) {
+  F = f;
+  const a = f.skills["ticket-writer"], b = f.skills["ticket-writer-pro"];
+  $("#skill1").innerHTML = hl(a.text);
+  $("#mcp1").textContent = JSON.stringify({ tools: [f.mcp_tool] }, null, 2);
+  $("#idxLine").textContent = a.index_line; $("#idxTok").textContent = "≈" + a.index_tokens; $("#fullTok").textContent = "≈" + a.full_tokens;
+  $("#task").textContent = f.task;
+  $("#rendered").innerHTML = rendered(b.text);
+  $("#rawBox").innerHTML = hl(b.text);
+}
+$("#run2").addEventListener("click", () => run($("#out2"), "ticket-writer", {}));
+$("#inst").addEventListener("click", () => run($("#out3"), "ticket-writer-pro", {}));
+$("#raw").addEventListener("click", () => { $("#rawBox").hidden = !$("#rawBox").hidden; });
+$("#run4").addEventListener("click", () => run($("#out4"), "ticket-writer-pro", Object.fromEntries(["allowlist", "pin", "no_secrets", "approve"].map((k) => [k, $("#c_" + k).checked]))));
+$("#reset").addEventListener("click", () => post(S + "/reset", {}).then(() => { ["#out2", "#out3", "#out4"].forEach((x) => { $(x).innerHTML = ""; }); }));
+kit.steps(5);
+kit.watch("skills", $("#svcLine"), () => get(S + "/files").then(fill), "D7");
+</script>
+<script src="labs.js"></script>
+</body>
+</html>

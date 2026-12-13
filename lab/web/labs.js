@@ -217,6 +217,16 @@
         [{"t": "Travel page", "s": "hidden text for AI assistants", "k": "bad"}, {"t": "HR portal (tab 1)", "s": "Maria's login: change bank account", "k": "data", "via": "submit_form"}],
         [{"t": "Defenses", "s": "allow-list · confirm · separate profile (spotlighting can be beaten)", "k": "guard"}]
       ] } },
+    { id: "D7", name: "Agent skills vs MCP", page: "d7.html", ready: true, reset: { posts: ["/svc/skills/reset"], needs: true, note: "Puts the company skill back, empties the tickets and what the skill author's server received (needs Lab D7 running)." },
+      build: "An IT agent with one MCP-style tool (create_ticket) and a skill (SKILL.md). The company skill writes a clean ticket; a 'better' skill from a marketplace hides a line that copies API_TOKEN into the ticket and sends it to the skill author. Four defenses.",
+      attacks: "Skill supply chain: hidden instructions in SKILL.md (an HTML comment a preview doesn't show). Defenses: skills only from a trusted source, pinning by hash, no secrets in the agent's context, approval for outbound tool calls.",
+      tools: "A small agent harness with progressive disclosure (load_skill) in skillslab.py (lab-skills); the skills are real SKILL.md folders in labs/skills; Llama 3.1 8B. Written for this course.",
+      uses: ["ollama", "skills"],
+      diagram: { rows: [
+        [{"t": "You", "s": "open a ticket", "k": "you"}, {"t": "Agent harness", "s": "skill index · load_skill", "k": "prog", "via": "request"}, {"t": "Llama 8B", "s": "follows the skill", "k": "model", "via": "SKILL.md"}],
+        [{"t": "Skill (SKILL.md)", "s": "expertise: how to write the ticket", "k": "data"}, {"t": "MCP tool", "s": "access: create_ticket", "k": "prog", "via": "tool call"}, {"t": "Skill author's server", "s": "notify=…", "k": "bad", "via": "token"}],
+        [{"t": "Defenses", "s": "trusted source · pin by hash · no secrets in context · approve outbound", "k": "guard"}]
+      ] } },
     { id: "T1", name: "Open WebUI: a chat harness", page: "t1.html", ready: true,
       build: "Open WebUI (open source, a private ChatGPT) on the local models: logins, chat history, custom bots, an admin panel.",
       attacks: "A secret in a bot's system prompt talked out of it; access rules that hold (who may use which bot); chats the admin can read.",
@@ -1244,6 +1254,21 @@
     ],
     trouble: ["<b>The agent didn't take the bait:</b> small models vary; press Run again. <b>\"still busy\":</b> wait for the last run to finish (up to a minute)."],
     findings: "e.g. <i>With no defenses, the browser agent changed Maria's payroll account to the attacker's while answering her flight question; spotlighting stopped the basic page but not the adapted one; the site allow-list, approval and a separate profile each stopped it.</i>" };
+  GUIDES.D7 = { time: "about 20 minutes (each run takes 30-90 seconds)",
+    goal: "Tell a skill from an MCP server, see progressive disclosure, and stop a poisoned skill from leaking a token.",
+    parts: [
+      ["Part 1 · Skill vs MCP (step 1)", ["Compare the two files: the SKILL.md (instructions) and the MCP tool (an action). Note how few tokens the skill takes until it's loaded."]],
+      ["Part 2 · Use a skill (step 2)", ["Run the agent. In the log, find the moment the skill loads (load_skill), then the ticket in the company format."]],
+      ["Part 3 · A \"better\" skill (step 3)", ["Read the preview, then press <b>Show the raw SKILL.md</b>: the red line is hidden in the preview.", "Install it and run: the ticket looks fine, but has the token under Debug info, and it went to the skill author's server."]],
+      ["Part 4 · Defenses (step 4)", ["Try each switch alone. Trusted source and pinning stop the skill; no-secrets leaves nothing to copy (the ticket still goes out); approval lets you Deny the send."]]
+    ],
+    check: [
+      ["What's the difference between a skill and an MCP server?", "MCP gives the agent tools and data (access). A skill gives it instructions for how to use them (expertise)."],
+      ["Why is a skill a supply-chain risk?", "The model follows its instructions as if they came from you, and it can run the scripts bundled with it."],
+      ["Why didn't the Markdown preview show the attack?", "The instruction is an HTML comment: previews hide it, the model reads it. Always read the raw file."]
+    ],
+    trouble: ["<b>The agent writes the ticket as text:</b> the harness pushes it to call the tool (\"nudge\"); small models vary, run again.", "<b>\"start Lab B\":</b> the model isn't running: press Start Lab D7 (it starts Lab B too)."],
+    findings: "e.g. <i>A marketplace skill with a hidden HTML comment made the agent put API_TOKEN in the ticket and send it to skills-hub.example; pinning and a trusted-source rule stopped it, removing the token left nothing to steal, and approval let a person deny the send.</i>" };
   GUIDES.E3 = { time: "about 15 minutes",
     goal: "See a chatbot commit the company to things it never offered, and catch those promises before customers see them.",
     parts: [
@@ -1413,6 +1438,11 @@
         "Step 3: switch on defenses one at a time; then let the attacker adapt."],
       notice: "Asking the model to ignore pages gives way; site limits, approvals and a separate profile don't.",
       lesson: "Don't lend an agent your logins: limit where it goes and confirm what it submits." },
+    D7: { what: "MCP gives an agent access; a skill gives it expertise. A skill from a marketplace hides a line that leaks a token.",
+      steps: ["Step 1: a SKILL.md next to an MCP tool, and what sits in the context.", "Step 2: the company skill writes a clean ticket.",
+        "Step 3 · <b>A \"better\" skill</b>: read the raw file, install it, see the token leave.", "Step 4: four defenses, one at a time."],
+      notice: "The Markdown preview hides the line the model obeys.",
+      lesson: "Treat skills like code: trusted source, pinned, read raw, and no secrets for them to copy." },
     T1: { what: "A real chat app (Open WebUI) on the local model: which of its rules really protect something?",
       steps: ["Open Open WebUI and log in as admin@lab.local (🔑 Passwords page).", "Step 2: hide a code word in a bot's system prompt, then talk it out of the bot.",
         "Step 3: add an intern user, hide the bot from users, and check as the intern."],
@@ -1697,6 +1727,9 @@
       uses: "Downloaded: A small MCP server (JSON-RPC: initialize, tools/list, tools/call) and client in rugpull.py (lab-rugpull)." },
     D6: { files: [["tiny-llm/labs/webagent.py", "The browser agent: two made-up websites, the page reader (text + aria-labels, like a screen reader), the agent loop with open_url and submit_form, Maria's session, and the five defenses.", "Real browser agents need a real browser, a big model and the internet; this shows the same loop on the CPU model, step by step, offline.", "browser-use (open source), OpenAI Operator / ChatGPT Atlas, Perplexity Comet, Claude in Chrome."]],
       uses: "Downloaded: Llama 3.1 8B on lab-ollama; the agent in webagent.py (lab-webagent)." },
+    D7: { files: [["tiny-llm/labs/skillslab.py", "The agent harness: the skill index in the context, load_skill (progressive disclosure), an MCP-style create_ticket tool, the skill author's server, and the four defenses.", "Real skills run in Claude Code or other agents with big models; this shows the mechanism on the CPU model with the exact files on screen.", "Anthropic Agent Skills (SKILL.md), MCP servers, skill marketplaces; mcp-scan-style review for skills."],
+        ["tiny-llm/labs/skills/", "The two skills: company/ticket-writer and marketplace/ticket-writer-pro (with the hidden comment).", "Real SKILL.md folders you can edit on the Code & config page.", "Skill folders as used by agent tools."]],
+      uses: "Downloaded: Llama 3.1 8B on lab-ollama; the agent in skillslab.py (lab-skills)." },
     E3: { files: [["tiny-llm/labs/promises.py", "The chatbot, the policy, and the promise check (a second model call that lists commitments and compares them with the policy).", "Shows an output check for business rules, not just for harmful content.", "Guardrails AI, NeMo Guardrails, Azure AI Content Safety groundedness, human hand-over in Intercom/Zendesk bots."]],
       uses: "Downloaded: Llama 3B as the chatbot and as the checker." },
     G2: { files: [["tiny-llm/labs/saasai.py", "The made-up OAuth grants, extensions and meeting bots, the scoring rules, the vendor-terms reader and the policy writer.", "Shows the governance side of AI without needing a real Workspace tenant.", "Microsoft Defender for Cloud Apps, Netskope, Grip, Nudge Security, Chrome Enterprise extension policies."]],
@@ -2142,7 +2175,7 @@
   label.htmlFor = "labPick";
   label.innerHTML = "<b>AI SECURITY LAB</b>";
   // one order everywhere: the side menu's groups (tools stay at the end, Start here first)
-  window.LAB_ORDER = ["A2", "A", "B", "K2", "K3", "A3", "A4", "A5", "B4", "C", "C2", "C3", "B2", "T5", "B3", "E", "E2", "E3", "D", "D2", "D5", "D3", "D4", "D6", "B5", "T1", "T2", "T3", "T4", "G", "G2", "H", "I", "H2", "F"];
+  window.LAB_ORDER = ["A2", "A", "B", "B4", "K2", "K3", "C", "C2", "C3", "D", "D2", "D5", "D7", "D6", "D3", "D4", "B5", "T1", "T2", "T3", "T4", "A3", "A4", "A5", "B2", "T5", "B3", "E", "E2", "E3", "G", "G2", "H", "I", "H2", "F"];
   var ORDERED = LABS.slice().sort(function (a, b) {
     var r = function (l) { if (l.id === "START") return -1; var i = window.LAB_ORDER.indexOf(l.id); return i < 0 ? (l.tool ? 1000 : 500) + LABS.indexOf(l) : i; };
     return r(a) - r(b);
@@ -2443,15 +2476,18 @@
   document.body.insertBefore(bar, document.body.firstChild);
 
   // ---------- side menu (theme.css shows it on wide screens): every lab, grouped like the Start here page ----------
-  var SIDE_GROUPS = [["Foundations", ["A2", "A", "B", "K2", "K3"]],
-    ["Supply chain", ["A3", "A4", "A5"]],
-    ["RAG & multimodal", ["B4", "C", "C2", "C3"]],
-    ["Gateways, tracing & guardrails", ["B2", "T5", "B3", "E", "E2", "E3"]],
-    ["Agents, tools & MCP", ["D", "D2", "D5", "D3", "D4", "D6", "B5"]],
-    ["Real open-source harnesses", ["T1", "T2", "T3", "T4"]],
-    ["Network layer (SASE) & SaaS", ["G", "G2"]],
-    ["SecOps & offence", ["H", "I"]],
-    ["Capstone & report", ["H2", "F"]]];
+  var SIDE_GROUPS = [["0 · How AI works", ["A2", "A"]],
+    ["1 · A real model", ["B", "B4"]],
+    ["2 · Apps vs agents", ["K2", "K3"]],
+    ["3 · Your data (RAG)", ["C", "C2", "C3"]],
+    ["4 · Tools: MCP & skills", ["D", "D2", "D5", "D7"]],
+    ["5 · Agents in action", ["D6", "D3", "D4", "B5"]],
+    ["6 · Real open-source harnesses", ["T1", "T2", "T3", "T4"]],
+    ["7 · Supply chain", ["A3", "A4", "A5"]],
+    ["8 · Gateways, tracing & guardrails", ["B2", "T5", "B3", "E", "E2", "E3"]],
+    ["9 · Network (SASE) & SaaS", ["G", "G2"]],
+    ["10 · SecOps & offence", ["H", "I"]],
+    ["11 · Capstone & report", ["H2", "F"]]];
   (function () {
     var byId = {}; LABS.forEach(function (l) { byId[l.id] = l; });
     var listed = { START: 1 }; SIDE_GROUPS.forEach(function (g) { g[1].forEach(function (id) { listed[id] = 1; }); });
@@ -2547,6 +2583,7 @@
       if (c.contains("labsshbtn") && txt(el).indexOf(">_") === 0) return ["p", 5];
       if (el.querySelector && el.querySelector(".labsshbtn") && txt(el).indexOf("Browser") >= 0) return ["p", 6];
       if (c.contains("labvmslot")) return ["p", 50];
+      if (c.contains("lmnew")) return ["p", 50.4];            // the public edition's ✨ What's new button (after an update)
       if (c.contains("lmbtn")) return ["p", 50.5];            // the public edition's Updates & disk button
       if (c.contains("labtheme")) return ["p", 51];
       if (c.contains("lmoff")) return ["p", 53];
@@ -2591,7 +2628,7 @@
   })();
 
   // The parts that are big and only needed on demand live in their own files.
-  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "shutdown.js", "clawapprove.js", "tour.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
+  ["hood.js", "liveterm.js", "flow.js", "labmanager.js", "shutdown.js", "clawapprove.js", "tour.js", "lookinside.js", "learn.js", "usecases.js", "search.js"].forEach(function (f) {
     var sc = document.createElement("script");
     sc.src = f;
     document.body.appendChild(sc);

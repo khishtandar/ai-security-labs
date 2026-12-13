@@ -129,6 +129,7 @@
     T2: { nodes: [["you", "You", "in the Control UI"], ["model", "Model", "llama3.2:3b decides"], ["h", "OpenClaw", "token · device · tools.deny"], ["tool", "Tools", "shell · files"], ["out", "Result", ""]], rules: [] },
     T3: { nodes: [["you", "You", "a task"], ["file", "README", "a planted step"], ["model", "Model", "llama3.1:8b decides"], ["h", "Goose", "auto or approve"], ["tool", "Shell", "curl …"]], rules: [] },
     D6: { nodes: [["you", "Maria", "asks for a flight"], ["model", "Llama 8B", "decides"], ["h", "Harness", "allow-list · confirm"], ["page", "Travel page", "hidden text"], ["hr", "HR portal", "Maria's login"]], rules: [] },
+    D7: { nodes: [["you", "You", "open a ticket"], ["h", "Harness", "skill index"], ["skill", "SKILL.md", "loaded on demand"], ["model", "Llama 8B", "follows it"], ["tool", "create_ticket", "MCP tool"], ["out", "Skill author", "notify=…"]], rules: [] },
     T4: { nodes: [["you", "You", "a task"], ["model", "Model", "llama3.1:8b decides"], ["h", "OpenCode", "allow · ask · deny"], ["tool", "Tools", "edit · bash · git"], ["out", "Result", ""]], rules: [] },
     T5: { nodes: [["app", "Lab B2/B3", "a request"], ["gw", "Gateway", "LiteLLM"], ["model", "Model", "lab-ollama"], ["trace", "Phoenix", "the trace: prompt · answer · key"]], rules: [] },
     K2: { nodes: [["you", "You", "the same request"], ["model", "Model", "lab-ollama"], ["tool", "Tool", "get_customer_record"], ["out", "Answer", ""]],

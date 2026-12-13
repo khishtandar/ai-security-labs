@@ -110,6 +110,7 @@ SERVICES = {"rag": env_url("LAB_RAG_URL", "http://lab-rag:8010"), "guard": env_u
             "promises": env_url("LAB_PROMISES_URL", "http://lab-promises:8058"),
             "saasai": env_url("LAB_SAASAI_URL", "http://lab-saasai:8059"),
             "webagent": env_url("LAB_WEBAGENT_URL", "http://lab-webagent:8062"),
+            "skills": env_url("LAB_SKILLS_URL", "http://lab-skills:8063"),
             "incident": env_url("LAB_INCIDENT_URL", "http://lab-incident:8060"),}
 
 # ---------- the Connections page: every lab container, its ports, and how the parts reach each other ----------
@@ -192,6 +193,8 @@ COMPONENTS = [
      "ports": [[8060, "portal", "GET /logs; POST /query, /act, /report, /reset", ""]], "env": "LAB_INCIDENT_URL", "health": "/health", "needs": ["ollama"]},
     {"id": "webagent", "container": "lab-webagent", "lab": "D6", "what": "Lab D6: a browser agent in Maria's logged-in browser; hidden text on a travel page makes it change her payroll account.",
      "ports": [[8062, "portal", "POST /run, /decide, /reset; GET /job, /pages", ""]], "env": "LAB_WEBAGENT_URL", "health": "/health", "needs": ["ollama"]},
+    {"id": "skills", "container": "lab-skills", "lab": "D7", "what": "Lab D7: an agent with skills (SKILL.md) and an MCP-style tool; a poisoned marketplace skill leaks a token.",
+     "ports": [[8063, "portal", "POST /run, /decide, /install, /reset; GET /job, /files", ""]], "env": "LAB_SKILLS_URL", "health": "/health", "needs": ["ollama"]},
     {"id": "sandbox", "container": "lab-sandbox", "lab": "D4", "what": "Lab D4: the sandbox where the AI's code runs: no network, read-only, 256 MB, no secrets. It talks to nobody; jobs arrive as files.",
      "ports": []},
     {"id": "webui", "container": "lab-webui", "lab": "T1", "what": "Lab T1: Open WebUI, a chat page for the local models.",
@@ -201,7 +204,7 @@ COMPONENTS = [
 ]
 COMP_URL = {"ollama": OLLAMA, "art": ART, "gateway": GATEWAY, "rag": SERVICES["rag"], "agent": SERVICES["agent"],
             "goose": SERVICES["goose"], "guard": SERVICES["guard"], "soc": SERVICES["soc"], "phish": SERVICES["phish"],
-            "proxy": SERVICES["proxy"], "modelscan": SERVICES["modelscan"], "mcp": SERVICES["mcp"], "redteam": SERVICES["redteam"], "multiagent": SERVICES["multiagent"], "codeexec": SERVICES["codeexec"], "zeroclick": SERVICES["zeroclick"], "runaway": SERVICES["runaway"], "supply": SERVICES["supply"], "rugpull": SERVICES["rugpull"], "webagent": SERVICES["webagent"], "tenants": SERVICES["tenants"], "vision": SERVICES["vision"], "backdoor": SERVICES["backdoor"], "promises": SERVICES["promises"], "saasai": SERVICES["saasai"], "incident": SERVICES["incident"],
+            "proxy": SERVICES["proxy"], "modelscan": SERVICES["modelscan"], "mcp": SERVICES["mcp"], "redteam": SERVICES["redteam"], "multiagent": SERVICES["multiagent"], "codeexec": SERVICES["codeexec"], "zeroclick": SERVICES["zeroclick"], "runaway": SERVICES["runaway"], "supply": SERVICES["supply"], "rugpull": SERVICES["rugpull"], "webagent": SERVICES["webagent"], "skills": SERVICES["skills"], "tenants": SERVICES["tenants"], "vision": SERVICES["vision"], "backdoor": SERVICES["backdoor"], "promises": SERVICES["promises"], "saasai": SERVICES["saasai"], "incident": SERVICES["incident"],
             "litellmsdk": SERVICES["litellmsdk"], "llmguard": LLMGUARD, "presidio": env_url("LAB_PRESIDIO", "http://lab-presidio-analyzer:3000"), "chain": CHAIN,
             "control": CONTROLS[0], "phoenix": env_url("LAB_PHOENIX_URL", "http://lab-phoenix:6006"),
             "webui": env_url("LAB_WEBUI_HOST", "")}
@@ -330,7 +333,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # A lab service that is stopped used to drop the connection (the page saw "Failed to fetch").
     # Now every request that can't reach its service gets a clear JSON answer instead. (2026-11-27)
     SVC_LAB = {"gw": "B2", "rag": "C", "guard": "E", "redteam": "E2", "agent": "D", "goose": "D", "mcp": "D2", "multiagent": "D3",
-               "proxy": "G", "soc": "H", "phish": "I", "modelscan": "A3", "litellmsdk": "B3", "art": "A2", "ollama": "B", "l3": "L2", "l4": "L2", "codeexec": "D4", "zeroclick": "C2", "runaway": "B5", "supply": "A4", "rugpull": "D5", "webagent": "D6", "tenants": "C3", "vision": "B4", "backdoor": "A5", "promises": "E3", "saasai": "G2", "incident": "H2"}
+               "proxy": "G", "soc": "H", "phish": "I", "modelscan": "A3", "litellmsdk": "B3", "art": "A2", "ollama": "B", "l3": "L2", "l4": "L2", "codeexec": "D4", "zeroclick": "C2", "runaway": "B5", "supply": "A4", "rugpull": "D5", "webagent": "D6", "skills": "D7", "tenants": "C3", "vision": "B4", "backdoor": "A5", "promises": "E3", "saasai": "G2", "incident": "H2"}
     def _unreachable(self, err):
         parts = (self.path or "").split("?")[0].strip("/").split("/")
         key = parts[1] if parts[0] == "svc" and len(parts) > 1 else parts[0]

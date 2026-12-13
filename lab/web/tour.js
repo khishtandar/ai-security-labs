@@ -148,7 +148,8 @@
       { el: q(".labresetbtn"), t: "Reset lab", d: "Puts this lab back to how it started." },
       { el: q(".labuserbtn"), t: "🌐 User view", d: ua ? "<b>" + ua.title + "</b>: " + ua.what : "This lab as an employee would meet it." },
       { el: q(".labdeckbtn"), t: "📽 Deck", d: "This lab's slides in the course deck." },
-      { el: q(".labhoodbtn"), t: "🔍 Under the hood", d: "Every request this page sends, and the live logs of this lab's containers." }
+      { el: q(".labhoodbtn"), t: "🔍 Under the hood", d: "Every request this page sends, and the live logs of this lab's containers." },
+      { el: q(".lookin"), t: "🔍 Look inside the real tool", d: "This lab runs a real tool with its own page. Open this box at the bottom: how to log in, what to look at (with pictures), where its config is and how to watch its logs." }
     ];
   }
   // A lab without a hand-written tour (window.LAB_TOUR) gets one built from its page: the quick guide's "what",
