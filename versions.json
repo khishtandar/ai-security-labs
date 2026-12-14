@@ -1,12 +1,14 @@
 {
- "version": "0.2.15",
- "commit": "87a1d441e05f49507dac568d0fdbc8b89ea8cd5c",
- "date": "2026-12-12",
+ "version": "0.2.16",
+ "commit": "f0763ca6b8a0d167e4738aada1401aaf86300a14",
+ "date": "2026-12-14",
  "changes": [
-  "New Lab D7: Agent skills vs MCP. The exact SKILL.md next to an MCP tool, progressive disclosure, and a marketplace skill whose hidden line leaks a token; four defenses",
-  "Look inside the real tool: labs that run a real tool (LiteLLM, Open WebUI, OpenClaw, Goose, OpenCode, Phoenix) show how to log in, what to look at (with pictures), where the config is and how to see the logs",
-  "What's new: after an update, this button lists everything that changed since your last version",
-  "Reset to default now puts back the latest version of each lab file"
+  "Labs are numbered by stage letter everywhere (menu, pages, guides, tours, deck): Lab E.4 is the 4th lab of stage E. The old IDs (B2, D7 ...) stay in the files and links",
+  "The deck follows the stages: each stage starts with a divider, then its topic slides, then its lab slides. New slides: model servers (Ollama, llama.cpp, vLLM), what a vector database is, the other ways to look things up, preparing documents for RAG",
+  "Real tools, real controls: the real-tool labs (G.1-G.4) have a new step 'Harness controls' with screenshots; Look inside the real tool has 'Its controls: try them' for Ollama, LiteLLM, Llama Guard, modelscan, pip, Chroma, mitmproxy and Phoenix",
+  "Lab D.1 (RAG) is simpler and hands-on: the documents on a meaning map, search them, then look up and answer, compare with and without the lookup",
+  "Lab B.2: five new pictures, each hiding text a different way; the hidden text can't be seen without the contrast switch",
+  "Every guide starts with where the lab fits; Start also starts the labs a lab depends on; Lab A.2's simple mode is one column"
  ],
- "image": "khishtandar/ai-security-labs@sha256:0cc462bb9c232a7e1eee3c9becdeeb11390ede4c68f6a4dac182e36dc94bcd6e"
+ "image": "khishtandar/ai-security-labs@sha256:92ebd06aa532d9b4786c052f097ceda107d6b07b4a79776e013a36be69eb95e9"
 }
