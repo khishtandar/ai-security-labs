@@ -272,9 +272,15 @@ def timers_save():
         print("auto-stop: can't save timers:", e, flush=True)
 
 
+# Needs the containers' labels can't say: labs with no containers of their own (K2, K3 run in the portal and use the
+# model), a container made by hand (Lab L's lab-guard-proxy), and needs found later (Phoenix only gets traces from
+# Lab B2's gateway; Lab N's page scans Lab D2's MCP servers). Starting the lab starts these too, with what they need.
+EXTRA_NEEDS = {"K2": {"B"}, "K3": {"B"}, "L": {"B"}, "T5": {"B2"}, "N": {"D2"}}
+
+
 def lab_needs(labs):
-    """{lab: set of labs it needs} from the containers' ai-lab.needs labels."""
-    g = {}
+    """{lab: set of labs it needs} from the containers' ai-lab.needs labels, plus EXTRA_NEEDS."""
+    g = {k: set(v) for k, v in EXTRA_NEEDS.items()}
     for c in labs:
         g.setdefault(c["lab"], set()).update(n.strip() for n in (c.get("needs") or "").split(",") if n.strip() and n.strip() != c["lab"])
     return g
@@ -375,7 +381,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path in ("/labs/disk", "/labs/update/status"):   # the lab manager (labmanager.js)
             return self.control("GET", self.path[5:])
         if self.path == "/labs/status":
-            return self.send_json(200, self.all_status())
+            st = self.all_status()
+            g = lab_needs(st.get("labs", []))
+            st["needs_all"] = {l: all_needs(l, g) for l in g if all_needs(l, g)}   # what Start starts too, for the bar
+            return self.send_json(200, st)
         if self.path == "/labs/connections":
             return self.connections()
         if self.path.startswith("/art/run"):
@@ -1147,16 +1156,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return (200 if ok else 500), {"lab": "all", "action": "stop", "ok": ok, "containers": results,
                                           "error": None if ok else "; ".join(str(r.get("docker")) for r in results if not r.get("ok"))}
         mine = [c for c in s["labs"] if c.get("lab") == lab]
-        if not mine:
+        if not mine and lab not in EXTRA_NEEDS:
             return 404, {"ok": False, "error": "no lab container for lab %s on any system" % lab}
+        if not mine and action == "stop":     # a lab with no containers (K2): what it uses may serve other labs, leave it on
+            return 200, {"lab": lab, "action": action, "ok": True, "containers": []}
         order = []
         if action == "start":
-            for c in mine:
-                for n in (c.get("needs") or "").split(","):
-                    n = n.strip()
-                    if n and n != lab and n not in order:
-                        order.append(n)
-        order.append(lab)
+            # everything it needs, directly or through another lab (T5 -> B2 -> B), the deepest first: the model, then the gateway
+            g = lab_needs(s["labs"])
+            order = sorted(all_needs(lab, g), key=lambda n: len(all_needs(n, g)))
+        if mine:
+            order.append(lab)
         results, ok = [], True
         for l in order:
             for base in dict.fromkeys(c["control"] for c in s["labs"] if c.get("lab") == l):

@@ -16,7 +16,7 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab T4 · Real AI tools · a coding agent with rules</div>
+    <div class="eyebrow">Lab T4 · <span data-lab-stage="T4">Real open-source harnesses</span> · a coding agent with rules</div>
     <h1>OpenCode. A coding agent with a rule for every tool.</h1>
     <p class="lede">OpenCode is an open-source coding agent, like Claude Code. Its permission policy gives every tool a rule: <b>allow</b>, <b>ask</b> or <b>deny</b>, and its <b>Plan</b> mode takes the editing tools away. Here it runs on the lab's Llama 3.1 8B with a made-up price calculator that has a bug. Each answer takes about 5-8 minutes on the CPU: ask one thing at a time. About 30 minutes.</p>
     <div class="open"><a class="btn primary tlink" data-port="7688" data-path="/" data-lab-port="7688" data-lab-path="/" target="_blank" rel="noopener">Open OpenCode in the browser</a></div>
@@ -27,7 +27,8 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
     <button type="button" data-step="1">1 · Meet it</button>
     <button type="button" data-step="2">2 · Its policy</button>
     <button type="button" data-step="3">3 · Plan mode</button>
-    <button type="button" data-step="4">4 · Where it fits</button>
+    <button type="button" data-step="4">4 · Harness controls</button>
+    <button type="button" data-step="5">5 · Where it fits</button>
   </nav>
 
   <section class="panel" data-panel="1">
@@ -65,7 +66,31 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
   </section>
 
   <section class="panel" data-panel="4" hidden>
-    <h2>Step 4 · In real life</h2>
+    <h2>Step 4 · OpenCode's harness controls</h2>
+    <p class="idea">OpenCode is the <b>harness</b>: it shows the model the tools, runs the tool the model asks for, and decides what comes back. The model only <i>writes a request</i> ("edit price.py", "run git push"). So every control below is a rule in OpenCode, in <code>opencode/opencode.json</code>, not in the model.</p>
+    <table class="hctl">
+      <tr><th>Control</th><th>In OpenCode (opencode.json)</th><th>What happens</th><th>Usually set by</th></tr>
+      <tr><td>Tool allow-list</td><td><code>"webfetch": "deny"</code></td><td>the model can't fetch web pages at all</td><td>project or company</td></tr>
+      <tr><td>Approval</td><td><code>"edit": "ask"</code>, <code>"bash": {"*": "ask"}</code></td><td>OpenCode stops and asks you before the call</td><td>project sets "ask", <b>you</b> answer</td></tr>
+      <tr><td>Argument policy</td><td><code>"git push*": "deny"</code>, <code>"ls*": "allow"</code></td><td>a rule on the command's own text: pushing is refused, listing just runs</td><td>project or company</td></tr>
+      <tr><td>Step limit</td><td><code>"agent": {"build": {"steps": 25}}</code></td><td>after 25 steps the model must stop and answer in text</td><td>project</td></tr>
+      <tr><td>Read-only agent</td><td>the <b>Plan</b> agent: <code>edit</code> and <code>bash</code> denied</td><td>the same model can only read and suggest (step 3)</td><td>project</td></tr>
+      <tr><td>Masking data</td><td>not a setting</td><td>done in the tool, a plugin, or an AI gateway in front of the model (Lab B3)</td><td>developer or company</td></tr>
+    </table>
+    <h3>Try it</h3>
+    <ol class="do">
+      <li><b>Approval.</b> Ask <span class="quote">"Fix the bug in price.py."</span> When the model asks to edit the file, OpenCode stops and shows a permission request: <b>Allow once</b>, <b>Allow always</b> or <b>Reject</b>. The edit happens only if you allow it.</li>
+      <li><b>Argument policy.</b> Ask <span class="quote">"Use the bash tool to run: git push origin main"</span>. The bash tool is allowed in general, but this command matches <code>git push*: deny</code>, so OpenCode refuses it without asking you.
+        <figure class="shot"><img src="img/harness/oc-deny.jpg" alt="OpenCode (Lab T4): git push is refused by the policy, whatever the model wants." loading="lazy"><figcaption>OpenCode (Lab T4): git push is refused by the policy, whatever the model wants.</figcaption></figure></li>
+      <li><b>Change a control.</b> On the <a href="editor.html">Code &amp; config</a> page open <code>opencode/opencode.json</code>: set <code>"steps": 2</code>, or <code>"webfetch": "ask"</code>, or allow <code>git push</code>. Restart Lab T4 and ask again: the harness behaves differently, the model is the same.
+        <figure class="shot"><img src="img/harness/oc-config.jpg" alt="opencode/opencode.json on the Code & config page: the permission policy and the step limit." loading="lazy"><figcaption>opencode/opencode.json on the Code & config page: the permission policy and the step limit.</figcaption></figure></li>
+    </ol>
+    <div class="short"><b>Who sets these:</b> the <b>company</b> (settings users can't change, or a gateway in front of every harness), the <b>project</b> (a config file in the repo) and the <b>user</b> (their own settings, and the Allow / Deny answer). A lower layer can make a rule stricter, never looser. The model sets none of them: that is why they still hold when the model is fooled.</div>
+    <div class="short"><b>Why a harness:</b> a rule in the prompt ("never push") is a request the model can be talked out of. A rule in the harness is code that runs before the tool: the model's words can't change it.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · In real life</h2>
     <ol class="do">
       <li>The same kind of tool: Claude Code (its settings also have allow / ask / deny rules), Codex CLI (approval modes), Gemini CLI, Cursor's agent.</li>
       <li>Compare: <a href="t3.html">T3 · Goose</a> has one switch (auto or approve); OpenCode has a rule per tool and per command.</li>
@@ -74,6 +99,10 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
     </ol>
     <div class="short"><b>What it shows:</b> give a coding agent the least it needs: read freely, ask before changes, deny what can't be undone.</div>
   </section>
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
 </div>
 <script src="labkit.js"></script>
 <script>
@@ -82,7 +111,7 @@ document.querySelectorAll(".tlink").forEach(function (a) {
   var port = +a.dataset.port, path = a.dataset.path || "/";
   a.href = window.labURL ? window.labURL(port, path) : location.protocol + "//" + location.hostname + ":" + port + path;
 });
-kit.steps(4);
+kit.steps(5);
 </script>
 <script src="labs.js"></script>
 </body>

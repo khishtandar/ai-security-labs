@@ -530,12 +530,14 @@ def download_all():
 
 
 # ---------- updates ----------
-def helper(image, cmd, binds=None, network=None, timeout=900):
+def helper(image, cmd, binds=None, network=None, timeout=900, env=None):
     """Run a short-lived helper container (the only containers besides the front door that may reach the internet)."""
     net = network or (spec().get("networks", {}).get("edge") or {}).get("name") or "ai-security-labs_edge"
     if not image_present(image):
         pull(image, "_update")
     body = {"Image": image, "Cmd": cmd, "Labels": {"ai-lab.role": "helper"}, "HostConfig": {"NetworkMode": net, "Binds": binds or [], "AutoRemove": False}}
+    if env:
+        body["Env"] = ["%s=%s" % kv for kv in env.items()]
     if image == SELF_IMAGE:
         body["Entrypoint"] = []
     st, c = docker("POST", "/containers/create", body)
@@ -564,10 +566,13 @@ def vtuple(v):
 
 
 def check_update():
-    fetch = ("import urllib.request,sys,base64\nu=sys.argv[1]\n"
-             "for x in (u, u + '.sig'):\n    sys.stdout.write(base64.b64encode(urllib.request.urlopen(x, timeout=20).read()).decode() + '\\n')\n")
+    # a private repo (the full edition) needs a read-only GitHub token: LAB_UPDATE_TOKEN, passed to the helper, never logged
+    fetch = ("import urllib.request,sys,base64,os\nu=sys.argv[1]\nt=os.environ.get('T')\n"
+             "for x in (u, u + '.sig'):\n    r=urllib.request.Request(x, headers={'Authorization': 'token ' + t} if t else {})\n"
+             "    sys.stdout.write(base64.b64encode(urllib.request.urlopen(r, timeout=20).read()).decode() + '\\n')\n")
     me = SELF_IMAGE or spec()["services"]["lab-control"]["image"]
-    code, out = helper(me, ["python", "-c", fetch, UPDATE_URL], timeout=60)
+    tok = os.environ.get("LAB_UPDATE_TOKEN", "").strip()
+    code, out = helper(me, ["python", "-c", fetch, UPDATE_URL], timeout=60, env={"T": tok} if tok else None)
     lines = [l for l in out.strip().splitlines() if re.fullmatch(r"[A-Za-z0-9+/=]+", l.strip())]
     if code != 0 or len(lines) < 2:
         return {"ok": False, "error": "could not read the version file (%s)" % out.strip()[-200:]}

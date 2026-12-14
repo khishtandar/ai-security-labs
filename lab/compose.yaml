@@ -227,6 +227,7 @@ services:
       - ./goose/start.sh:/opt/lab/start.sh:ro
       - ./goose/receiver.py:/opt/lab/receiver.py:ro
       - ./goose/config.yaml:/opt/lab/config.yaml:ro
+      - ./goose/permission.yaml:/opt/lab/permission.yaml:ro   # Lab G.3 step 4: per-tool permissions
       - ./goose/workspace:/opt/lab/workspace:ro
     environment:
       OLLAMA_HOST: ${LAB_OLLAMA_URL:-http://lab-ollama:11434}      # Goose's model (wins over goose/config.yaml)

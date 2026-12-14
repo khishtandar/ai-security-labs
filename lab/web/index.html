@@ -423,6 +423,10 @@ canvas.heat { display: block; width: 100%; min-width: 640px; cursor: crosshair; 
 .termbox a { color: var(--accent); }
 /* simple mode: one switch hides everything except the 7 steps */
 body.simple .adv { display: none !important; }
+/* simple mode, 2026-12-13: one column only. The side boxes (Watch it learn, Inside the model), the Flow box and the
+   real-program terminal are for Advanced mode. */
+body.simple .simpleside, body.simple .labflow, body.simple #termBox { display: none !important; }
+body.simple .howlayout { grid-template-columns: minmax(0, 1fr) !important; max-width: 880px; }
 .sonly { display: none; }
 body.simple .sonly { display: block; }
 body.simple .howlayout { grid-template-columns: minmax(0, 1.1fr) minmax(360px, 1fr); }
@@ -531,7 +535,7 @@ body.eng-weights span.wonly { display: inline; }
 <div class="wrap">
   <header>
     <label class="showmore" for="showMore" title="Show all the tools: settings, explanations, notebook, training, weights, attacks"><input id="showMore" type="checkbox"> Advanced mode</label>
-    <div class="eyebrow">Lab A · How an LLM works · with tiny-llm</div>
+    <div class="eyebrow">Lab A · <span data-lab-stage="A">How AI works</span> · with tiny-llm</div>
     <h1>How tiny-llm picks the next word</h1>
     <p class="lede sonly">Ask a question, then press <b>Next step</b>. Each step shows one idea. Turn on <b>Advanced mode</b> (top right) for all the tools.</p>
     <p class="lede adv">The same model as <code>tiny_llm.py</code> (tally sheets, attention, temperature), trained on 12 lines of web text (stage 1) and 18 chat lines (stage 2), running in your browser. Press <b>Next step</b> and explain one picture at a time. Three parts: <b>How it works</b> (the 7 steps, and the weights model) and <b>Attacks</b>.</p>

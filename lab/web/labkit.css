@@ -66,3 +66,9 @@ code, .mono { font-family: var(--mono); font-size: .9em; }
 .card span { font-size: .85rem; color: var(--mute); font-weight: 600; } .card b { font: 700 1.5rem var(--mono); } .card em { font-style: normal; font-size: .82rem; color: var(--mute); }
 .thinking::after { content: " ▍"; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* Real-tool labs, step "Harness controls": screenshots of the real tool (2026-12-13) */
+figure.shot { margin: 10px 0 14px; }
+figure.shot img { display: block; width: 100%; max-width: 760px; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+figure.shot figcaption { font-size: .85rem; color: var(--mute); margin-top: 4px; max-width: 760px; }
+table.hctl td:first-child { white-space: nowrap; font-weight: 600; }

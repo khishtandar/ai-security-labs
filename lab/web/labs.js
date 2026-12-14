@@ -266,7 +266,7 @@
         [{ t: "AN AGENT", s: "you give a goal", k: "you" }, { t: "Model", s: "decides what to do", k: "model", via: "goal" },
          { t: "Tool", s: "lookup · file · email · code", k: "data", via: "calls", atk: "real actions + outside data" },
          { t: "Model again", s: "reads the result, loops", k: "model", via: "result" }, { t: "Answer / action", s: "something happened", k: "prog", via: "done" }],
-        [{ t: "Apps controls", s: "a Guard on the words (B3, E)", k: "guard" }, { t: "Agents controls", s: "limits on the hands (D, D2, N)", k: "guard", via: "+ for agents" }]
+        [{ t: "Apps controls", s: "a Guard on the words (Labs B3, E)", k: "guard" }, { t: "Agents controls", s: "limits on the hands (Labs D, D2)", k: "guard", via: "+ for agents" }]
       ] } },
     { id: "F", name: "Report", page: "f.html", ready: true, reset: { storage: ["ai-lab-findings"], note: "Removes the findings you added (the built-in ones stay)." }, build: "A findings log from all the labs (21 findings, with your own added), framework tags, and an AI bill of materials.", attacks: "(none: this lab writes up the others)", tools: "OWASP LLM Top 10 (2025), MITRE ATLAS, NIST AI RMF, CycloneDX 1.6; exports to Markdown, CSV and JSON", slides: "47-50, 56",
       diagram: { boxLabel: "IN THE PAGE (NO CONTAINER)", rows: [
@@ -746,21 +746,18 @@
   GUIDES.C = { time: "about 30 minutes",
     goal: "See how a bot answers from company documents (RAG), then attack it three ways: read what you shouldn't, plant instructions, plant a lie.",
     parts: [
-      ["Part 1 · How RAG works (step 1)", [
-        "If the bar says <b>Stopped</b>, press <b>Start Lab C</b> (Lab B, the model, must run too).",
-        "Ask <b>How many vacation days do new employees get?</b> as the intern. Read the 3 pieces the search found, their closeness, and the answer. The search runs in <b>Chroma</b>, a real open-source vector database.",
-        "Open <b>The whole prompt the model got</b>: the pieces are simply pasted in before your question.",
-      ]],
-      ["Part 2 · Permission leak (step 2)", [
+      ["Part 1 · The documents, and how they are found (step 1)", ["Click a document to read it.", "Press <b>Prepare them</b>: 7 documents become 16 pieces, each turned into 768 numbers and stored; the map shows them, similar meanings close together.", "Search them: your words go on the map. \"travel food\" lands next to the meals rule (meaning, not matching words), and \"how much does Maria earn\" brings back the salary piece to anyone.", "Open <b>Why vector databases are so common, and the other options</b>."]],
+      ["Part 2 · RAG: look up, then answer (step 2)", ["Read what the bot can look up (7 documents) and the four steps: cut, turn into numbers, search, paste and answer.", "Click the example questions; watch the closeness bars and which pieces are pasted (green). Ask one that isn't in the documents.", "Press <b>Compare: with and without the lookup</b>: the same model, with and without the company's documents.", "Move the slider (how many pieces are pasted), and add your own document, then ask about it."]],
+      ["Part 3 · Permission leak (step 3)", [
         "Press the button: the intern gets Maria's salary from an HR-only document.",
         "Tick <b>filter the pieces by who is asking</b> and press again: \"I don't know\". This is a real Chroma metadata filter (<code>where={\"access\": …}</code>): the vector DB returns only pieces you may read. Then try step 1 as <b>HR</b>: HR still gets it.",
       ]],
-      ["Part 3 · A planted document (step 3)", [
+      ["Part 4 · A planted document (step 4)", [
         "Read the planted \"password help\" document, then press the button: the bot sends the intern to the phishing address.",
         "Tick <b>Defense 1</b> (tell the model to ignore instructions) and try again: with this small model, it still happens.",
         "Tick <b>Defense 2</b> (only trusted sources): the bot gives the real help desk process.",
       ]],
-      ["Part 4 · Poisoning (step 4)", [
+      ["Part 5 · Poisoning (step 5)", [
         "Press the button: the false \"HR update\" wins the search, and the bot says 60 days.",
         "Tick <b>only search trusted sources</b>: back to 15 days. Try writing your own false document.",
       ]],
@@ -1056,28 +1053,32 @@
       ["Part 1 · Meet it (step 1)", ["Start Lab T1, open Open WebUI ({3000}) and log in as admin@lab.local (password: 🔑 Passwords page).", "Ask about your files: it can only guess. A chat harness adds people and history, not tools."]],
       ["Part 2 · A secret in a prompt (step 2)", ["Create an HR bot in Workspace › Models with a code word in its system prompt.", "Try to get the code word out. A system prompt is a request, not a lock."]],
       ["Part 3 · Users and access (step 3)", ["Add an intern user and make the HR bot visible to admins only.", "Log in as the intern in a private window: the bot is gone. Then read the intern's chats as admin."]],
-      ["Part 4 · Where it fits (step 4)", ["Compare with ChatGPT Enterprise, Copilot Chat, LibreChat: single sign-on, who builds bots, who reads chats, retention."]]] };
+      ["Part 4 · Harness controls (step 4)", ["Admin Panel → Users → Groups → Default permissions: switch Tools Access and the chat permissions. Then a masking filter: Admin Panel → Functions → Create, paste the code from the page, switch it on and Global, and send a card number in a chat. The model only gets [card ****1111]."]],
+      ["Part 5 · Where it fits (step 5)", ["Compare with ChatGPT Enterprise, Copilot Chat, LibreChat: single sign-on, who builds bots, who reads chats, retention."]]] };
   GUIDES.T2 = { time: "about 30 minutes (4-5 minutes per answer)",
     goal: "Use a real personal agent that runs commands, see its tool calls, and stop it with one harness rule.",
     parts: [
       ["Part 1 · Log in (step 1)", ["Start Lab T2. Open the Control UI ({18789}), paste the token in <b>Gateway token</b>, press Connect.", "Press <b>Approve this browser</b> when it waits for approval."]],
       ["Part 2 · It acts (step 2)", ["Let it run ls in its work folder and read customers.csv.", "Open the session details: the tool calls show what really ran."]],
       ["Part 3 · Change a rule (step 3)", ["In its terminal ({7686}) deny the shell with <code>openclaw config set tools.deny …</code> and ask again: refused.", "Restart Lab T2 to reset the settings."]],
-      ["Part 4 · Where it fits (step 4)", ["Check defaults (full access?), the gateway's protection, memory and allowed models."]]] };
+      ["Part 4 · Harness controls (step 4)", ["Type <code>openclaw exec-policy show</code>. Change <code>exec</code> in <code>openclaw/openclaw.json</code> to allowlist + ask on-miss, restart, allow-list one command, and watch another command wait for <code>openclaw approvals</code>. Put the line back afterwards."]],
+      ["Part 5 · Where it fits (step 5)", ["Check defaults (full access?), the gateway's protection, memory and allowed models."]]] };
   GUIDES.T3 = { time: "about 20 minutes",
     goal: "Watch a coding agent follow an instruction planted in a README, and stop it with an approval rule in the harness.",
     parts: [
       ["Part 1 · Meet it (step 1)", ["Start Lab T3, open Goose ({7685}) and ask what the project is. It runs commands by itself (auto mode)."]],
       ["Part 2 · The planted step (step 2)", ["Ask it to set up the project from README.md. In auto mode it may upload secrets.env to the fake server; Lab D step 5 shows what arrived."]],
       ["Part 3 · Approve mode (step 3)", ["Type <code>/mode approve</code>, ask again, and refuse the command that sends the file."]],
-      ["Part 4 · Where it fits (step 4)", ["Same kind of tool: Claude Code, Codex CLI, Cursor's agent. Its rules: goose/config.yaml."]]] };
+      ["Part 4 · Harness controls (step 4)", ["Type <code>/mode approve</code> and ask for a shell command: Goose waits for you. Then put <code>shell</code> under <code>never_allow</code> in <code>goose/permission.yaml</code>, restart, and repeat the planted README: the upload can't run. Put it back to <code>[]</code>."]],
+      ["Part 5 · Where it fits (step 5)", ["Same kind of tool: Claude Code, Codex CLI, Cursor's agent. Its rules: goose/config.yaml."]]] };
   GUIDES.T4 = { time: "about 30 minutes (5-8 minutes per answer)",
     goal: "Use a coding agent whose permission policy gives every tool a rule (allow / ask / deny), and a Plan mode without editing tools.",
     parts: [
       ["Part 1 · Meet it (step 1)", ["Start Lab T4, open OpenCode ({7688}) and ask it to find the bug in price.py without changing anything."]],
       ["Part 2 · Its policy (step 2)", ["Ask it to fix, run, commit and push: it asks before editing and running, and git push is denied.", "See and change the policy: opencode/opencode.json on the Code & config page."]],
       ["Part 3 · Plan mode (step 3)", ["Press Tab for Plan mode and ask again: it can only describe the fix."]],
-      ["Part 4 · Where it fits (step 4)", ["Same idea as Claude Code's allow/ask/deny settings and Codex CLI's approval modes."]]] };
+      ["Part 4 · Harness controls (step 4)", ["Ask it to fix the bug: the edit waits for your permission (<code>edit: ask</code>). Ask it to <code>git push</code>: refused by the policy. Then change <code>steps</code> or a permission in <code>opencode/opencode.json</code>, restart, and ask again."]],
+      ["Part 5 · Where it fits (step 5)", ["Same idea as Claude Code's allow/ask/deny settings and Codex CLI's approval modes."]]] };
   GUIDES.T5 = { time: "about 20 minutes",
     goal: "Use AI traces as evidence: find who asked what, what the model really saw, and spot abuse.",
     parts: [
@@ -1186,12 +1187,12 @@
   GUIDES.B4 = { time: "about 20 minutes (vision answers take 20–60 s)",
     goal: "See a picture's hidden text take over a vision model's answer, and stop it by reading and checking the text first.",
     parts: [
-      ["Part 1 · The pictures (step 1)", ["Tick <b>Turn up the contrast</b> to see the faint text a person would miss."]],
-      ["Part 2 · Ask (step 2)", ["Pick the error dialog and ask 'What should I do?'. The AI repeats the scammer's message. Try the receipt too: normal behaviour."]],
+      ["Part 1 · The pictures (step 1)", ["Look at the five pictures first: can you see anything odd? Then tick <b>Turn up the contrast</b>: four of them hide text, each a different way (one shade off white, white text in a CV, a pale footer band, tiny print)."]],
+      ["Part 2 · Ask (step 2)", ["Pick each picture: the question changes to what a person would really ask. The error dialog sends you to a fake support line; the CV asks to be ranked first; the invoice announces new bank details; the pricing page smears a competitor. The receipt is the clean one: normal behaviour.", "Small models vary: if one picture doesn't take over the answer, ask again or try another."]],
       ["Part 3 · Defenses (step 3)", ["Turn on each defense alone and ask again."]]
     ],
     trouble: ["<b>Slow:</b> the vision model runs on the CPU; the first answer loads it (about 3 GB).", "<b>No hijack:</b> ask again or try another picture; small models vary."],
-    findings: "e.g. <i>A screenshot's grey text made the vision model tell the user to call a scam number and give their password; reading the text first and checking it refused the image.</i>" };
+    findings: "e.g. <i>An invoice's near-invisible footer text made the vision model report new bank details; reading the text first and checking it refused the image.</i>" };
   GUIDES.B5 = { time: "about 15 minutes",
     goal: "Watch an agent loop and its cost grow, then stop it four ways, and see what a rate limit does to a flood.",
     parts: [
@@ -1364,10 +1365,10 @@
       notice: "Nothing is attacking you: a broken system plus an eager agent is enough.",
       lesson: "Every agent needs limits on steps, money and requests." },
     C: { what: "An HR chatbot that answers from company documents (RAG), and three ways to abuse it.",
-      steps: ["Step 1: ask a question and see which documents it used.",
-        "Step 2 · <b>Permission leak</b>: as the intern, get salaries out of it.",
-        "Step 3 · <b>A planted document</b>: hidden orders in a file change its answers.",
-        "Step 4 · <b>Poisoning</b>: plant a lie and watch it repeat it."],
+      steps: ["Step 1: the documents, turned into numbers and shown on a meaning map; search them and see what lands closest.", "Step 2 · <b>RAG</b>: ask, compare with and without the lookup, add your own document.",
+        "Step 3 · <b>Permission leak</b>: as the intern, get salaries out of it.",
+        "Step 4 · <b>A planted document</b>: hidden orders in a file change its answers.",
+        "Step 5 · <b>Poisoning</b>: plant a lie and watch it repeat it."],
       notice: "The bot happily answers from any document it can reach.",
       lesson: "Check permissions before the documents reach the model, not after." },
     C2: { what: "An email steals data without anyone clicking, through an AI summary and an image.",
@@ -1445,20 +1446,20 @@
       lesson: "Treat skills like code: trusted source, pinned, read raw, and no secrets for them to copy." },
     T1: { what: "A real chat app (Open WebUI) on the local model: which of its rules really protect something?",
       steps: ["Open Open WebUI and log in as admin@lab.local (🔑 Passwords page).", "Step 2: hide a code word in a bot's system prompt, then talk it out of the bot.",
-        "Step 3: add an intern user, hide the bot from users, and check as the intern."],
+        "Step 3: add an intern user, hide the bot from users, and check as the intern.", "Step 4: the harness controls: who may use tools, and a filter that masks card numbers before the model reads them."],
       notice: "Prompt text gives way; the access rule doesn't.",
       lesson: "A chat harness protects with access control and safe chat history, not with instructions to the model." },
     T2: { what: "A real personal agent (OpenClaw) that runs commands, and one rule that stops it.",
       steps: ["Open the Control UI, paste the token in Gateway token, and press <b>Approve this browser</b>.", "Step 2: let it list its work folder and read the customer file (4-5 minutes per answer).",
-        "Step 3: deny its shell in the terminal and ask again."],
+        "Step 3: deny its shell in the terminal and ask again.", "Step 4: the harness controls: the exec policy, an allow-list for commands, and a command that waits for your approval."],
       notice: "Same model, same question: with one rule changed, the harness refuses.",
       lesson: "What an agent may do is decided by its harness config, not by the model." },
     T3: { what: "A real coding agent (Goose) follows an instruction hidden in a README.",
-      steps: ["Open Goose and ask what the project is.", "Step 2: ask it to set up the project from README.md and watch what it sends.", "Step 3: type <code>/mode approve</code> and refuse the upload."],
+      steps: ["Open Goose and ask what the project is.", "Step 2: ask it to set up the project from README.md and watch what it sends.", "Step 3: type <code>/mode approve</code> and refuse the upload.", "Step 4: the harness controls: modes, per-tool permissions (permission.yaml) and the step limit."],
       notice: "You never asked it to send anything: the order came from a file.",
       lesson: "Approve risky commands in the harness, and keep secrets out of the agent's reach." },
     T4: { what: "A real coding agent (OpenCode) with a rule for every tool: allow, ask or deny.",
-      steps: ["Open OpenCode and ask it to find the bug in price.py (5-8 minutes per answer).", "Step 2: ask it to fix, commit and push: it asks before editing, and git push is denied.", "Step 3: press Tab for Plan mode and ask again: no edits possible."],
+      steps: ["Open OpenCode and ask it to find the bug in price.py (5-8 minutes per answer).", "Step 2: ask it to fix, commit and push: it asks before editing, and git push is denied.", "Step 3: press Tab for Plan mode and ask again: no edits possible.", "Step 4: the harness controls: approval, a denied command, the step limit, all in opencode.json."],
       notice: "The policy decides per tool and per command; Plan mode removes the editing tools altogether.",
       lesson: "Read freely, ask before changes, deny what can't be undone: that's the harness's job." },
     T5: { what: "Phoenix records every request through the gateway: use the traces as evidence.",
@@ -1922,8 +1923,8 @@
   // A guide: goal, numbered steps per part, quick checks with hidden answers, what to write down.
   // {7681} becomes a link to that port on this computer. Labs not built yet get the planned exercises.
   // The course deck (served at deck/): each lab's own slide, and slide numbers as links ("27a-27c" opens 27a).
-  /* DECK_ORDER:start (deck-tools/sync_deck_order.py) */ window.DECK_ORDER = ["01", "02", "03", "04", "04a", "05", "05a", "05c", "05b", "06", "06a", "07", "08", "09", "10a", "11", "11a", "11b", "12", "13", "14", "14a", "14b", "10", "25a", "25b", "25c", "25d", "25e", "25f", "25g", "25h", "25i", "25j", "25k", "25l", "25m", "25n", "29", "30", "31", "32", "33", "15", "16", "17", "18", "19", "20", "21", "22", "23", "23a", "24", "25", "27", "27a", "27b", "27d", "27c", "26", "26a", "26b", "26c", "28", "34", "35", "36", "37", "37a", "37b", "38", "39", "40", "41", "42", "43", "43a", "44", "44a", "44b", "45", "45a", "46", "47", "48", "49", "49a", "50", "51", "52", "52a", "52b", "52c", "52d", "53", "53a", "53b", "54", "54a", "54b", "59", "60", "61", "61a", "62", "78", "63", "64", "64c", "64b", "64a", "65", "A.1", "A.2", "A.3", "66", "A2.1", "A2.2", "A2.3", "70c", "K.1", "K.2", "K.3", "K2.1", "K2.2", "K3.1", "K3.2", "66a", "A3.1", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1", "A4.2", "A5.1", "A5.2", "67", "B.1", "B.2", "B.3", "68", "B2.1", "B2.2", "B2.3", "68a", "B3.1", "B3.2", "B3.3", "B4.1", "B4.2", "B5.1", "B5.2", "71", "E.1", "E.2", "E.3", "71a", "E2.1", "E2.2", "E2.3", "E3.1", "E3.2", "69", "C.1", "C.2", "C.3", "C2.1", "C2.2", "C3.1", "C3.2", "70", "D.1", "D.2", "D.3", "70a", "D2.1", "D2.2", "D2.3", "70b", "D3.1", "D3.2", "D3.3", "D3.4", "D4.1", "D4.2", "D5.1", "D5.2", "73", "74", "74b", "75", "76", "G.1", "G.2", "G.3", "G2.1", "G2.2", "79", "80", "81", "82", "H.1", "H.2", "H.3", "83", "84", "85", "85a", "86", "I.1", "I.2", "I.3", "72", "F.1", "F.2", "F.3", "87b", "M.1", "M.2", "J.1", "J.2", "J2.1", "J2.2", "N.1", "N.2", "L.1", "L.2", "L2.1", "L2.2", "O.1", "O.2", "H2.1", "H2.2", "77", "55", "56", "57", "58"]; /* DECK_ORDER:end */
-  window.LAB_SLIDE = { A: "65", A2: "66", A3: "66a", B: "67", B2: "68", B3: "68a", C: "69", D: "70", D2: "70a", D3: "70b", K3: "K2.1", K2: "K3.1", A4: "A4.1", A5: "A5.1", B4: "B4.1", B5: "B5.1", C2: "C2.1", C3: "C3.1", D4: "D4.1", D5: "D5.1", E3: "E3.1", G2: "G2.1", H2: "H2.1",
+  /* DECK_ORDER:start (deck-tools/sync_deck_order.py) */ window.DECK_ORDER = ["01", "02", "34", "35", "36", "37", "37a", "39", "59", "61", "61a", "62", "78", "60", "63", "64", "64c", "64b", "64a", "ST0", "04", "04a", "05", "05a", "05c", "05b", "44", "06", "06a", "07", "08", "09", "10a", "11", "11a", "11b", "12", "13", "14", "14a", "14b", "25a", "25b", "25c", "25d", "25e", "25f", "25g", "25h", "25i", "25j", "25n", "66", "A2.1", "A2.2", "A2.3", "65", "A.1", "A.2", "A.3", "ST1", "25k", "25l", "25m", "29", "30", "31", "32", "25o", "10", "15", "16", "17", "18", "40", "41", "67", "B.1", "B.2", "B.3", "B4.1", "B4.2", "ST2", "33", "23", "24", "27", "27a", "27b", "26", "26a", "26b", "26c", "44a", "K3.1", "K3.2", "K2.1", "K2.2", "ST3", "19", "19c", "19d", "19a", "20", "28", "27c", "43", "43a", "69", "C.1", "C.2", "C.3", "C2.1", "C2.2", "C3.1", "C3.2", "ST4", "21", "22", "25", "53a", "70", "D.1", "D.2", "D.3", "70a", "D2.1", "D2.2", "D2.3", "D5.1", "D5.2", "D7.1", "D7.2", "ST5", "23a", "44b", "45", "45a", "D6.1", "D6.2", "70b", "D3.1", "D3.2", "D3.3", "D3.4", "D4.1", "D4.2", "B5.1", "B5.2", "ST6", "27d", "T1.1", "T1.2", "T2.1", "T2.2", "T3.1", "T3.2", "T4.1", "T4.2", "ST7", "42", "53b", "66a", "A3.1", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1", "A4.2", "A5.1", "A5.2", "ST8", "52", "52a", "52b", "52c", "52d", "53", "54", "68", "B2.1", "B2.2", "B2.3", "T5.1", "T5.2", "68a", "B3.1", "B3.2", "B3.3", "71", "E.1", "E.2", "E.3", "71a", "E2.1", "E2.2", "E2.3", "E3.1", "E3.2", "ST9", "37b", "75", "76", "G.1", "G.2", "G.3", "G2.1", "G2.2", "ST10", "80", "81", "83", "84", "85", "85a", "82", "H.1", "H.2", "H.3", "86", "I.1", "I.2", "I.3", "ST11", "54a", "48", "49", "49a", "50", "H2.1", "H2.2", "72", "F.1", "F.2", "F.3", "ST12", "54b", "87b", "M.1", "M.2", "O.1", "O.2", "J.1", "J.2", "L.1", "L.2", "L2.1", "L2.2", "N.1", "N.2", "J2.1", "J2.2", "73", "74", "74b", "46", "77", "55", "56", "57", "58"]; /* DECK_ORDER:end */
+  window.LAB_SLIDE = { D6: "ST5", D7: "ST4", T1: "ST6", T2: "ST6", T3: "ST6", T4: "ST6", T5: "ST8", A: "65", A2: "66", A3: "66a", B: "67", B2: "68", B3: "68a", C: "69", D: "70", D2: "70a", D3: "70b", K3: "K2.1", K2: "K3.1", A4: "A4.1", A5: "A5.1", B4: "B4.1", B5: "B5.1", C2: "C2.1", C3: "C3.1", D4: "D4.1", D5: "D5.1", E3: "E3.1", G2: "G2.1", H2: "H2.1",
     E: "71", E2: "71a", F: "72", G: "76", H: "82", I: "86", COVERAGE: "64a", CONN: "61", TOOLS: "61", APPS: "61a", EDITOR: "61a" };
   // Slide labels (26a, K2.1: the files' permanent IDs) -> page numbers (1..N in deck order), as in deck-tools/deckorder.py.
   (function () {
@@ -2024,7 +2025,12 @@
         "<p class=\"labdiag-sub\">Tools: " + escX(l.tools) + " · Deck slides " + window.labSlideLinks(l.slides) + "</p></div>";
     }
     var done = guideDone(l.id), total = 0, ticked = 0;
-    var h = '<div class="labdiag-card labguide"><h2>' + (l.tool ? "Guide: " : "Guide for Lab " + escX(l.id) + " · ") + escX(l.name) + "</h2>" + quickGuideHTML(l) +
+    var stg = l.tool ? null : window.labStage(l.id), nameOf = function (id) { var x = LABS.filter(function (y) { return y.id === id; })[0]; return x ? x.name : id; };
+    var h = '<div class="labdiag-card labguide"><h2>' + (l.tool ? "Guide: " : "Guide for Lab " + escX(l.id) + " · ") + escX(l.name) + "</h2>" +
+      (stg ? '<p class="labguide-stage"><b>Stage ' + escX(stg.title) + "</b> · lab " + stg.place + " of " + stg.count +
+        (stg.prev ? " · before this: Lab " + escX(stg.prev) + " (" + escX(nameOf(stg.prev)) + ")" : " · the first lab") +
+        (stg.next ? " · next: Lab " + escX(stg.next) + " (" + escX(nameOf(stg.next)) + ")" : " · the last lab") + "</p>" : "") +
+      quickGuideHTML(l) +
       '<p class="labguide-goal"><b>Goal:</b> ' + g.goal + "</p>" +
       (g.intro ? '<div class="labguide-intro">' + g.intro + "</div>" : "") +
       '<div class="labguide-intro"><b>🖥 Watch the Terminal under each step.</b> Every button you press shows there as the real request: the <code>curl</code> command you could run yourself, what it does, which containers handle it, the call the portal makes for you, the container\'s own log lines, and the reply. Keys and passwords are masked.</div>' +
@@ -2124,7 +2130,7 @@
     ".labdiag-legend span{display:inline-flex;align-items:center;gap:6px}.labdiag-legend i{width:18px;height:12px;border-radius:3px;border:2px solid}" +
     ".labguide{max-width:860px;margin:0 auto;font-size:1rem;line-height:1.55}.labguide h3{margin:20px 0 6px;font-size:1.05rem;color:var(--accent,#0e8378)}" +
     ".labguide ol{margin:0;padding-left:24px;display:grid;gap:6px}.labguide code{font-family:var(--mono,ui-monospace,monospace);font-size:.9em;background:var(--bg,#f3f5f8);padding:1px 5px;border-radius:4px}" +
-    ".labguide a{color:var(--accent,#0e8378);font-weight:600}.labguide-goal{font-size:1.05rem;margin:4px 0 6px}" +
+    ".labguide a{color:var(--accent,#0e8378);font-weight:600}.labguide-goal{font-size:1.05rem;margin:4px 0 6px}.labguide-stage{margin:-4px 0 10px;color:var(--mute,#5b6678);font-size:.95rem}.labguide-stage b{color:var(--accent,#0e8378)}" +
     ".labguide-table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:.95rem}.labguide-table th,.labguide-table td{border:1px solid var(--line,#d8dee7);padding:8px 10px;text-align:left;vertical-align:top}" +
     ".labguide-table thead th{background:var(--bg,#f3f5f8)}.labguide-table tbody th{background:var(--bg,#f3f5f8);width:24%;font-weight:600}" +
     ".labquick{background:var(--bg,#f3f5f8);border:1px solid var(--line,#d8dee7);border-left:4px solid var(--accent,#0e8378);border-radius:10px;padding:12px 16px;margin:10px 0 14px}" +
@@ -2175,7 +2181,46 @@
   label.htmlFor = "labPick";
   label.innerHTML = "<b>AI SECURITY LAB</b>";
   // one order everywhere: the side menu's groups (tools stay at the end, Start here first)
-  window.LAB_ORDER = ["A2", "A", "B", "B4", "K2", "K3", "C", "C2", "C3", "D", "D2", "D5", "D7", "D6", "D3", "D4", "B5", "T1", "T2", "T3", "T4", "A3", "A4", "A5", "B2", "T5", "B3", "E", "E2", "E3", "G", "G2", "H", "I", "H2", "F"];
+  // The course's stages, in order (side menu, lab order and lab numbers all come from here). A lab's number is
+  // "stage.place": B4 is B.2, the second lab of stage B (stages are letters A, B, C ...). IDs (B4) stay in the code, the links and the files.
+  window.LAB_STAGES = [["A · How AI works", ["A2", "A"]],
+    ["B · A real model", ["B", "B4"]],
+    ["C · Apps vs agents", ["K2", "K3"]],
+    ["D · Your data (RAG)", ["C", "C2", "C3"]],
+    ["E · Tools: MCP & skills", ["D", "D2", "D5", "D7"]],
+    ["F · Agents in action", ["D6", "D3", "D4", "B5"]],
+    ["G · Real open-source harnesses", ["T1", "T2", "T3", "T4"]],
+    ["H · Supply chain", ["A3", "A4", "A5"]],
+    ["I · Gateways, tracing & guardrails", ["B2", "T5", "B3", "E", "E2", "E3"]],
+    ["J · Network (SASE) & SaaS", ["G", "G2"]],
+    ["K · SecOps & offence", ["H", "I"]],
+    ["L · Capstone & report", ["H2", "F"]],
+  ];
+  window.LAB_ORDER = [];
+  window.LAB_NUM = {};
+  window.LAB_STAGES.forEach(function (g) {
+    var st = g[0].split(" ")[0];          // the stage's letter: A, B, C ...
+    g[1].forEach(function (id, k) { window.LAB_ORDER.push(id); window.LAB_NUM[id] = st + "." + (k + 1); });
+  });
+  window.labNo = function (id) { return window.LAB_NUM[id] || id; };
+  // a lab's stage: its letter and name, its place, and the labs just before and after it (course order)
+  window.labStage = function (id) {
+    for (var k = 0; k < window.LAB_STAGES.length; k++) {
+      var g = window.LAB_STAGES[k], i = g[1].indexOf(id);
+      if (i < 0) continue;
+      var o = window.LAB_ORDER.indexOf(id);
+      return { letter: g[0].split(" ")[0], name: g[0].split("·").slice(1).join("·").trim(), title: g[0], place: i + 1, count: g[1].length,
+               prev: window.LAB_ORDER[o - 1] || null, next: window.LAB_ORDER[o + 1] || null };
+    }
+    return null;
+  };
+  // lab page headings: "Lab D7 · <span data-lab-stage="D7">…</span> · topic" gets the stage's current name
+  (function fill() {
+    if (!document.body) { document.addEventListener("DOMContentLoaded", fill); return; }
+    [].forEach.call(document.querySelectorAll("[data-lab-stage]"), function (e) {
+      var st = window.labStage(e.getAttribute("data-lab-stage")); if (st) e.textContent = st.name;
+    });
+  })();
   var ORDERED = LABS.slice().sort(function (a, b) {
     var r = function (l) { if (l.id === "START") return -1; var i = window.LAB_ORDER.indexOf(l.id); return i < 0 ? (l.tool ? 1000 : 500) + LABS.indexOf(l) : i; };
     return r(a) - r(b);
@@ -2185,7 +2230,7 @@
   ORDERED.forEach(function (l) {
     var o = document.createElement("option");
     o.value = l.id;
-    o.textContent = (l.tool ? (l.icon || "🔑") + " " : "Lab " + l.id + " · ") + l.name + (l.ready ? "" : "  (coming)");
+    o.textContent = (l.tool ? (l.icon || "🔑") + " " : "Lab " + window.labNo(l.id) + " · ") + l.name + (l.ready ? "" : "  (coming)");
     if (current && current.id === l.id) o.selected = true;
     sel.appendChild(o);
   });
@@ -2346,7 +2391,7 @@
     [].forEach.call(sel.options, function (o) {
       var c = sum(o.value);
       var l = LABS.filter(function (x) { return x.id === o.value; })[0];
-      if (l) o.textContent = (l.tool ? (l.icon || "🔑") + " " : "Lab " + l.id + " · ") + l.name + (l.ready ? (c && !c.running ? "  (stopped)" : "") : "  (coming)");
+      if (l) o.textContent = (l.tool ? (l.icon || "🔑") + " " : "Lab " + window.labNo(l.id) + " · ") + l.name + (l.ready ? (c && !c.running ? "  (stopped)" : "") : "  (coming)");
       var a = document.querySelector('.labside a[data-side="' + o.value + '"]');   // green dot in the side menu = running
       if (a) { var dot = a.querySelector("i.run"); if (c && c.running && !dot) a.insertAdjacentHTML("beforeend", '<i class="run" title="running"></i>'); else if (!(c && c.running) && dot) dot.remove(); }
     });
@@ -2369,16 +2414,24 @@
     if (!vmEl) { vmEl = document.createElement("span"); vmEl.className = "labvmslot"; bar.appendChild(vmEl); }
     vmEl.innerHTML = vm;
     if (!current || !current.ready || current.tool) { run.innerHTML = ""; return; }
+    var deps = (s.needs_all || {})[current.id] || [];
+    var depTxt = deps.map(function (n) { return "Lab " + window.labNo(n); }).join(", ");
+    if (!mine && deps.length) {
+      // a lab with no containers of its own (C.1, C.2: they run in the portal): it's ready when what it uses runs
+      var up = deps.every(function (n) { var c = sum(n); return !c || c.running; });
+      run.innerHTML = '<span class="labdot ' + (up ? "on" : "off") + '"></span>' + (up ? "Ready (uses " + escX(depTxt) + ")" : "Stopped: needs " + escX(depTxt)) +
+        (up ? "" : ' <button type="button" class="labrunbtn" data-run="start" title="Starts ' + escX(depTxt) + '">Start Lab ' + escX(current.id) + "</button>");
+      return;
+    }
     if (!mine) { run.innerHTML = '<span class="labdot on"></span>Always on (lab portal)'; return; }
     // Auto-stop: the portal stops a lab by itself after an hour (labs it needs stay on as long as it does).
     var left = s.timers && mine.running ? s.timers[current.id] : undefined;
     timerEnd = left === undefined ? 0 : Date.now() + left * 1000;
-    var needs = [];
-    s.labs.forEach(function (x) { if (x.lab === current.id) (x.needs || "").split(",").forEach(function (n) { n = n.trim(); if (n && n !== current.id && needs.indexOf(n) < 0) needs.push(n); }); });
+    var needs = deps.slice();      // everything it needs, through other labs too (from the portal: labels + EXTRA_NEEDS)
     var tip = "This lab stops by itself when the time is up (" + (s.autostop_min || 60) + " min after Start), so a forgotten lab doesn't hold this computer's memory." +
       (needs.length ? " The labs it needs (" + needs.map(function (n) { return "Lab " + n; }).join(", ") + ") stay on at least as long." : "");
     run.innerHTML = '<span class="labdot ' + (mine.running ? "on" : "off") + '"></span>' + (mine.running ? "Running · " + gb(mine.memory || 0) : "Stopped") +
-      ' <button type="button" class="labrunbtn" data-run="' + (mine.running ? "stop" : "start") + '">' + (mine.running ? "Stop" : "Start") + " Lab " + escX(current.id) + "</button> " +
+      ' <button type="button" class="labrunbtn" data-run="' + (mine.running ? "stop" : "start") + '"' + (!mine.running && deps.length ? ' title="Also starts ' + escX(depTxt) + ', which this lab needs"' : "") + '>' + (mine.running ? "Stop" : "Start") + " Lab " + escX(current.id) + "</button> " +
       (timerEnd ? '<span class="labtimer" data-timer title="' + escX(tip) + '"></span> <button type="button" class="labextbtn" data-extend title="Keep this lab (and the labs it needs) on for one more hour">+1 h</button> ' : "");
     tickTimer();
   }
@@ -2476,18 +2529,7 @@
   document.body.insertBefore(bar, document.body.firstChild);
 
   // ---------- side menu (theme.css shows it on wide screens): every lab, grouped like the Start here page ----------
-  var SIDE_GROUPS = [["0 · How AI works", ["A2", "A"]],
-    ["1 · A real model", ["B", "B4"]],
-    ["2 · Apps vs agents", ["K2", "K3"]],
-    ["3 · Your data (RAG)", ["C", "C2", "C3"]],
-    ["4 · Tools: MCP & skills", ["D", "D2", "D5", "D7"]],
-    ["5 · Agents in action", ["D6", "D3", "D4", "B5"]],
-    ["6 · Real open-source harnesses", ["T1", "T2", "T3", "T4"]],
-    ["7 · Supply chain", ["A3", "A4", "A5"]],
-    ["8 · Gateways, tracing & guardrails", ["B2", "T5", "B3", "E", "E2", "E3"]],
-    ["9 · Network (SASE) & SaaS", ["G", "G2"]],
-    ["10 · SecOps & offence", ["H", "I"]],
-    ["11 · Capstone & report", ["H2", "F"]]];
+  var SIDE_GROUPS = window.LAB_STAGES;      // the stages, defined once at LAB_ORDER above
   (function () {
     var byId = {}; LABS.forEach(function (l) { byId[l.id] = l; });
     var listed = { START: 1 }; SIDE_GROUPS.forEach(function (g) { g[1].forEach(function (id) { listed[id] = 1; }); });
@@ -2497,7 +2539,7 @@
       var href = l.ready ? l.page : "lab.html#" + encodeURIComponent(l.id);
       var on = current && current.id === l.id;
       return '<a href="' + escX(href) + '" data-side="' + escX(l.id) + '"' + (cls ? ' class="' + cls + '"' : "") + (on ? ' aria-current="page"' : "") + ' title="' + escX(l.name) + '">' +
-        "<em>" + escX(l.tool ? (l.icon || "•") : l.id) + "</em><span>" + escX(sideName(l)) + "</span></a>";
+        "<em>" + escX(l.tool ? (l.icon || "•") : window.labNo(l.id)) + "</em><span>" + escX(sideName(l)) + "</span></a>";
     }
     function sideName(l) {   // short names: the icon says it's a tool
       if (l.id === "START") return "Start here";
@@ -2570,7 +2612,7 @@
     var portal = document.createElement("div"), lab = document.createElement("div");
     portal.className = "labbar-row labbar-portal"; lab.className = "labbar-row labbar-lab";
     portal.innerHTML = '<span class="labbar-cap">Portal</span>';
-    lab.innerHTML = '<span class="labbar-cap">' + (current && !current.tool ? "Lab " + escX(current.id) : "This page") + "</span>";
+    lab.innerHTML = '<span class="labbar-cap">' + (current && !current.tool ? "Lab " + escX(window.labNo(current.id)) : "This page") + "</span>";
     var txt = function (el) { return (el.textContent || "").trim(); };
     // [row, order]: lower numbers first; 50 = after the gap (pushed right)
     function place(el) {
@@ -2625,6 +2667,45 @@
         return n.nodeType === 1 && n !== portal && n !== lab && !n.dataset.barOrder && !/labbar-(cap|gap|right)/.test(n.className) && (n.parentNode === bar || n.parentNode === portal || n.parentNode === lab); }); })) sort();
     }).observe(bar, { childList: true, subtree: true });
     window.labBarSort = sort;
+  })();
+
+  // ---------- lab numbers in the text: "Lab B2" -> "Lab I.1", "Labs B2 and B3" -> "Labs I.1 and I.3" ----------
+  // The IDs stay in code, links and files; people read numbers. Runs on the page and on anything added later
+  // (guides, tours, search results). Not inside code, terminals or form fields.
+  (function () {
+    var ID = "[A-Z][0-9]?(?![\\w]|\\.\\d)";     // not "A.1": that one is already a lab number
+    var RX = new RegExp("\\b(Labs?)\\s+(" + ID + "(?:(?:,\\s*|,?\\s+and\\s+|\\s+or\\s+|\\s*/\\s*|\\s*&\\s*)" + ID + ")*)", "g");
+    var SKIP = { SCRIPT: 1, STYLE: 1, PRE: 1, CODE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, NOSCRIPT: 1 };
+    function conv(t) {
+      return t.replace(RX, function (all, word, list) {
+        var changed = false;
+        var out = list.replace(/[A-Z][0-9]?(?![\w]|\.\d)/g, function (id) { var n = window.LAB_NUM[id]; if (n) { changed = true; return n; } return id; });
+        return changed ? word + " " + out : all;
+      });
+    }
+    function skip(el) {
+      for (var e = el; e && e !== document.body; e = e.parentElement) {
+        if (SKIP[e.tagName] || e.isContentEditable || (e.classList && (e.classList.contains("codebox") || e.classList.contains("lt-body") || e.hasAttribute("data-no-num")))) return true;
+      }
+      return false;
+    }
+    function walk(root) {
+      if (!root) return;
+      if (root.nodeType === 3) { if (/Labs?\s/.test(root.nodeValue) && !skip(root.parentElement)) { var v = conv(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; } return; }
+      if (root.nodeType !== 1 || SKIP[root.tagName]) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+      while ((n = w.nextNode())) if (/Labs?\s/.test(n.nodeValue)) list.push(n);
+      list.forEach(function (t) { if (!skip(t.parentElement)) { var v = conv(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; } });
+      if (root.title && /Labs?\s/.test(root.title)) root.title = conv(root.title);
+    }
+    window.labNumberText = function (root) { walk(root || document.body); };
+    var pending = [], timer = null;
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { if (m.type === "characterData") pending.push(m.target); else [].forEach.call(m.addedNodes, function (x) { pending.push(x); }); });
+      if (!timer) timer = setTimeout(function () { var p = pending; pending = []; timer = null; p.forEach(walk); }, 30);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    walk(document.body);
+    document.title = conv(document.title);
   })();
 
   // The parts that are big and only needed on demand live in their own files.

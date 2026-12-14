@@ -90,17 +90,18 @@ var S = [["A2", "mail", "mail.html", "Example Mail", "Spam filter (classic ML)",
   ["I", "inbox", "inbox.html", "Jordan's inbox", "Attacks with AI", "i.html", "Receive an AI-written phishing email and a fake CFO call. What do you do?", "mail-warning"]];
 // The course's stages, in course order (the side menu's order).
 var FAM = [
-  ["0 · How AI works", "How AI works", "#16A398", "What a model is and how it learns.", ["A2", "A"]],
-  ["1 · A real model", "A real model", "#3A4660", "A real LLM and how chatbots get attacked, also through pictures.", ["B", "B4"]],
-  ["2 · Apps vs agents", "Apps vs agents", "#0E8378", "An app answers; an agent acts.", ["K2", "K3"]],
-  ["3 · Your data (RAG)", "RAG", "#2457C5", "Assistants that answer from company documents.", ["C", "C2", "C3"]],
-  ["4 · Tools: MCP & skills", "MCP & skills", "#F26B3A", "What an agent can reach, and how it's told to work.", ["D", "D2", "D5", "D7"]],
-  ["5 · Agents in action", "Agents in action", "#E8590C", "Browsing, teams of agents, running code, runaway costs.", ["D6", "D3", "D4", "B5"]],
-  ["7 · Supply chain", "Supply chain", "#0E8378", "Model files, packages and training data you didn't make.", ["A3", "A4", "A5"]],
-  ["8 · Gateways, tracing & guardrails", "Gateways & guardrails", "#5B6CF0", "The company's AI gateway, and checks on what goes in and comes out.", ["B2", "T5", "B3", "E", "E2", "E3"]],
-  ["9 · Network (SASE) & SaaS", "Network & SaaS", "#DC3545", "What the company network sees, and AI inside SaaS apps.", ["G", "G2"]],
-  ["10 · SecOps & offence", "SOC & attackers", "#E8A92B", "AI in the SOC, and AI used by attackers.", ["H", "I"]],
-  ["11 · Capstone & report", "Capstone", "#B42318", "Everything together: on call, then the risk report.", ["H2", "F"]]];
+  ["A · How AI works", "How AI works", "#16A398", "What a model is and how it learns.", ["A2", "A"]],
+  ["B · A real model", "A real model", "#3A4660", "A real LLM and how chatbots get attacked, also through pictures.", ["B", "B4"]],
+  ["C · Apps vs agents", "Apps vs agents", "#0E8378", "An app answers; an agent acts.", ["K2", "K3"]],
+  ["D · Your data (RAG)", "Your data (RAG)", "#2457C5", "Assistants that answer from company documents.", ["C", "C2", "C3"]],
+  ["E · Tools: MCP & skills", "Tools: MCP & skills", "#F26B3A", "What an agent can reach, and how it's told to work.", ["D", "D2", "D5", "D7"]],
+  ["F · Agents in action", "Agents in action", "#E8590C", "Browsing, teams of agents, running code, runaway costs.", ["D6", "D3", "D4", "B5"]],
+  ["H · Supply chain", "Supply chain", "#0E8378", "Model files, packages and training data you didn't make.", ["A3", "A4", "A5"]],
+  ["I · Gateways, tracing & guardrails", "Gateways, tracing & guardrails", "#5B6CF0", "The company's AI gateway, and checks on what goes in and comes out.", ["B2", "T5", "B3", "E", "E2", "E3"]],
+  ["J · Network (SASE) & SaaS", "Network (SASE) & SaaS", "#DC3545", "What the company network sees, and AI inside SaaS apps.", ["G", "G2"]],
+  ["K · SecOps & offence", "SecOps & offence", "#E8A92B", "AI in the SOC, and AI used by attackers.", ["H", "I"]],
+  ["L · Capstone & report", "Capstone & report", "#B42318", "Everything together: on call, then the risk report.", ["H2", "F"]],
+  ];
 // Labs whose "user view" is a real tool on its own port (no made-up website)
 var REAL = [["T1", 3000, "Open WebUI", "The chat app staff use: log in, pick a bot, chat."],
   ["T2", 18789, "OpenClaw Control UI", "A personal agent: chat and watch its tool calls."],
@@ -109,6 +110,11 @@ var REAL = [["T1", 3000, "Open WebUI", "The chat app staff use: log in, pick a b
   ["T5", 6006, "Phoenix", "Every request through the gateway, as traces."],
 ];
 var famOf = {}, order = [];
+// lab numbers ("stage.place"), the same as the lab portal's: the stage letter is the start of each stage's title.
+// (The real-tool labs T1-T4 are stage G, which has no sample websites.)
+var NUMS = {}; FAM.forEach(function (f) { var st = f[0].split(" ")[0]; f[4].forEach(function (id, k) { NUMS[id] = st + "." + (k + 1); }); });
+["T1", "T2", "T3", "T4"].forEach(function (id, k) { NUMS[id] = "G." + (k + 1); });
+var labNo = function (id) { return NUMS[id] || id; };
 FAM.forEach(function (f, i) { f[4].forEach(function (id) { famOf[id] = i; order.push(id); }); });
 S.sort(function (a, b) { return order.indexOf(a[0]) - order.indexOf(b[0]); });
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -119,9 +125,9 @@ var pick = -1;
 try { pick = +(sessionStorage.getItem("uv-pick") || -1); } catch (e) {}
 function card(s) {
   var f = FAM[famOf[s[0]]] || FAM[0];
-  return '<div class="card site" style="--c:' + f[2] + '"><a class="thumb" href="' + s[2] + '" target="_blank" rel="noopener"><img src="img/shot-' + s[1] + '.jpg" alt="" loading="lazy"><span class="badge"><b>Lab ' + esc(s[0]) + "</b>" + esc(s[4]) + "</span></a>" +
+  return '<div class="card site" style="--c:' + f[2] + '"><a class="thumb" href="' + s[2] + '" target="_blank" rel="noopener"><img src="img/shot-' + s[1] + '.jpg" alt="" loading="lazy"><span class="badge"><b>Lab ' + esc(labNo(s[0])) + "</b>" + esc(s[4]) + "</span></a>" +
     '<div class="body"><h3><span data-lucide="' + s[7] + '"></span>' + esc(s[3]) + "</h3><p>" + esc(s[6]) + '</p><div class="row"><a class="btn" href="' + s[2] + '" target="_blank" rel="noopener">Open the website <span data-lucide="arrow-up-right"></span></a>' +
-    '<a class="lab" href="../' + s[5] + '" target="_blank">Lab ' + esc(s[0]) + " page</a></div></div></div>";
+    '<a class="lab" href="../' + s[5] + '" target="_blank">Lab ' + esc(labNo(s[0])) + " page</a></div></div></div>";
 }
 function draw() {
   var q = document.getElementById("q").value.trim().toLowerCase();
@@ -137,7 +143,7 @@ function draw() {
   }).join("");
   var real = REAL.filter(function (r) { return !q || r.join(" ").toLowerCase().indexOf(q) >= 0; });
   if (pick < 0 && real.length) html += '<section class="fam" style="--c:#3A4660"><h2><i></i>Real tools you log into</h2><p>These labs use real open-source apps, so their user view is the app itself (logins on the 🔑 Passwords page in the portal).</p><ul class="realtools">' +
-    real.map(function (r) { return '<li><a href="' + location.protocol + "//" + location.hostname + ":" + r[1] + '/" target="_blank" rel="noopener"><b>' + esc(r[2]) + "</b></a> · Lab " + esc(r[0]) + " · " + esc(r[3]) + "</li>"; }).join("") + "</ul></section>";
+    real.map(function (r) { return '<li><a href="' + location.protocol + "//" + location.hostname + ":" + r[1] + '/" target="_blank" rel="noopener"><b>' + esc(r[2]) + "</b></a> · Lab " + esc(labNo(r[0])) + " · " + esc(r[3]) + "</li>"; }).join("") + "</ul></section>";
   document.getElementById("list").innerHTML = html || '<p class="none">No website matches "' + esc(q) + '".</p>';
   if (window.lucide) lucide.createIcons();
 }

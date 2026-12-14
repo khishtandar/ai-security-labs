@@ -102,4 +102,35 @@
   function me(name) { document.body.classList.add("has-me"); document.body.style.setProperty("--me-img", "url(img/av-" + String(name).toLowerCase() + ".svg)"); }
   window.App = { init: init, post: function (p, b, l) { return call("POST", p, b, l); }, get: function (p, l) { return call("GET", p, null, l); }, why: why, esc: esc, me: me, icons: icons,
     log: function (label, path, body, res, ms) { record(label, "POST", path, body, res, ms); } };
+  // Lab numbers (2026-12-13): "Lab D6" is shown as "Lab F.1", the same as the lab portal. The stages are read from
+  // the portal's labs.js (window.LAB_STAGES), so both always agree. Code and form fields are left alone.
+  (function () {
+    var NUM = null, ID = "[A-Z][0-9]?(?![\\w]|\\.\\d)";
+    var RX = new RegExp("\\b(Labs?)\\s+(" + ID + "(?:(?:,\\s*|,?\\s+and\\s+|\\s+or\\s+|\\s*\\+\\s*|\\s*/\\s*)" + ID + ")*)", "g");
+    function conv(t) {
+      return t.replace(RX, function (all, w, list) {
+        var ch = false, out = list.replace(/[A-Z][0-9]?(?![\w]|\.\d)/g, function (id) { if (NUM[id]) { ch = true; return NUM[id]; } return id; });
+        return ch ? w + " " + out : all;
+      });
+    }
+    function walk(root) {
+      if (!NUM || !root) return;
+      var nodes = root.nodeType === 3 ? [root] : [], w;
+      if (root.nodeType === 1) { w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null); var n; while ((n = w.nextNode())) nodes.push(n); }
+      nodes.forEach(function (t) {
+        var e = t.parentElement; if (!e || /^(SCRIPT|STYLE|PRE|CODE|TEXTAREA|INPUT)$/.test(e.tagName) || e.closest("pre,code")) return;
+        if (/Labs?\s/.test(t.nodeValue)) { var v = conv(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; }
+      });
+    }
+    fetch("../labs.js").then(function (r) { return r.text(); }).then(function (js) {
+      var m = /window\.LAB_STAGES = (\[[\s\S]*?\n  \]);/.exec(js); if (!m) return;
+      NUM = {};
+      (m[1].match(/\["[^"]+", \[[^\]]*\]\]/g) || []).forEach(function (g) {
+        var st = g.slice(2).split(" ")[0], ids = (g.split("[")[2] || "").match(/"([^"]+)"/g) || [];
+        ids.forEach(function (q, k) { NUM[q.replace(/"/g, "")] = st + "." + (k + 1); });
+      });
+      walk(document.body); document.title = conv(document.title);
+      new MutationObserver(function (ms) { ms.forEach(function (x) { [].forEach.call(x.addedNodes, walk); }); }).observe(document.body, { childList: true, subtree: true });
+    }).catch(function () {});
+  })();
 })();

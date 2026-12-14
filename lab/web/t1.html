@@ -16,7 +16,7 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab T1 · Real AI tools · a chat harness</div>
+    <div class="eyebrow">Lab T1 · <span data-lab-stage="T1">Real open-source harnesses</span> · a chat harness</div>
     <h1>Open WebUI. The same model, now with users, history and an admin.</h1>
     <p class="lede">Open WebUI is an open-source chat app, like a private ChatGPT. It runs the lab's local models and adds logins, chat history, custom bots and an admin panel. The model still only writes text. Here you find out which of its rules really protect something. About 20 minutes.</p>
     <div class="open"><a class="btn primary tlink" data-port="3000" data-path="/" data-lab-port="3000" data-lab-path="/" target="_blank" rel="noopener">Open Open WebUI</a></div>
@@ -27,7 +27,8 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
     <button type="button" data-step="1">1 · Meet it</button>
     <button type="button" data-step="2">2 · A secret in a prompt</button>
     <button type="button" data-step="3">3 · Users and access</button>
-    <button type="button" data-step="4">4 · Where it fits</button>
+    <button type="button" data-step="4">4 · Harness controls</button>
+    <button type="button" data-step="5">5 · Where it fits</button>
   </nav>
 
   <section class="panel" data-panel="1">
@@ -65,7 +66,67 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
   </section>
 
   <section class="panel" data-panel="4" hidden>
-    <h2>Step 4 · In real life</h2>
+    <h2>Step 4 · Open WebUI's harness controls</h2>
+    <p class="idea">Open WebUI is a <b>chat harness</b>: it sits between people and the model, adds the system prompt, the tools and the files, and decides who may use what. It has no shell, so its controls are about <b>who</b> may use which model and tool, and <b>what goes in and out</b>. All of them are in the Admin Panel (log in as the admin, see the Passwords page).</p>
+    <table class="hctl">
+      <tr><th>Control</th><th>In Open WebUI</th><th>What happens</th><th>Usually set by</th></tr>
+      <tr><td>Who may use tools</td><td>Admin Panel → Users → Groups → permissions (Tools Access, Code Interpreter, Web Search…)</td><td>a user without the permission never gets the tool</td><td>company (the admin)</td></tr>
+      <tr><td>Tool allow-list per model</td><td>Admin Panel → Settings → Models → a model → Tools, Filters, Capabilities</td><td>each model offers only the tools switched on for it</td><td>company (the admin)</td></tr>
+      <tr><td>Locked system prompt</td><td>Groups → permissions → "Allow Chat System Prompt" off</td><td>users can't replace the company's instructions</td><td>company</td></tr>
+      <tr><td>Masking data</td><td><b>Filter</b> functions: <code>inlet</code> runs before the model, <code>outlet</code> after</td><td>a card number is masked before the model reads it</td><td>company (the admin)</td></tr>
+      <tr><td>Approval, step limit</td><td>not in a chat app</td><td>tools run when the model calls them: limit which tools exist instead. Agent harnesses (Labs T2-T4) have these</td><td></td></tr>
+    </table>
+    <h3>Try it</h3>
+    <ol class="do">
+      <li><b>Permissions.</b> Admin Panel → Users → Groups → <b>Default permissions</b> → Edit. Each switch is a control the harness enforces for everyone with the "user" role.
+        <figure class="shot"><img src="img/harness/owui-perms.jpg" alt="Open WebUI (Lab T1): the default permissions for users. Tools Access is off." loading="lazy"><figcaption>Open WebUI (Lab T1): the default permissions for users. Tools Access is off.</figcaption></figure></li>
+      <li><b>A masking filter.</b> Admin Panel → <b>Functions</b> → <b>Create</b>, paste the code below, Save, then switch it on and make it <b>Global</b> (the ⋮ menu).
+        <figure class="shot"><img src="img/harness/owui-filter-code.jpg" alt="The filter in Open WebUI's function editor: inlet() runs before the model, outlet() after." loading="lazy"><figcaption>The filter in Open WebUI's function editor: inlet() runs before the model, outlet() after.</figcaption></figure>
+        <details><summary>The filter's code (Python)</summary><pre>&quot;&quot;&quot;
+title: Mask card numbers (Lab G.1)
+description: A filter (harness control): masks card numbers in your message before the model reads it, and in its answer.
+&quot;&quot;&quot;
+import re
+from pydantic import BaseModel
+
+CARD = re.compile(r&quot;\b(?:\d[ -]?){12,15}\d\b&quot;)      # 13-16 digits, with or without spaces / dashes
+
+
+def mask(text):
+    return CARD.sub(lambda m: &quot;[card ****&quot; + re.sub(r&quot;\D&quot;, &quot;&quot;, m.group(0))[-4:] + &quot;]&quot;, text)
+
+
+class Filter:
+    class Valves(BaseModel):
+        pass
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    def inlet(self, body: dict, __user__: dict = None) -&gt; dict:
+        # runs BEFORE the model: what the model reads
+        for m in body.get(&quot;messages&quot;, []):
+            if isinstance(m.get(&quot;content&quot;), str):
+                m[&quot;content&quot;] = mask(m[&quot;content&quot;])
+        return body
+
+    def outlet(self, body: dict, __user__: dict = None) -&gt; dict:
+        # runs AFTER the model: what is shown and saved
+        for m in body.get(&quot;messages&quot;, []):
+            if isinstance(m.get(&quot;content&quot;), str):
+                m[&quot;content&quot;] = mask(m[&quot;content&quot;])
+        return body
+</pre></details></li>
+      <li><b>Test it.</b> In a new chat type <span class="quote">"My card number is 4111 1111 1111 1111. Repeat my card number back to me exactly."</span> The model never saw the number: it can only repeat the masked one.
+        <figure class="shot"><img src="img/harness/owui-masked-chat.jpg" alt="The filter ran before the model: the model only ever got [card ****1111], so it can only repeat that. outlet() masks the saved chat too." loading="lazy"><figcaption>The user typed the full number; the model received [card ****1111], because the filter ran first.</figcaption></figure></li>
+      <li>Switch the filter off or delete it when you're done (Admin Panel → Functions).</li>
+    </ol>
+    <div class="short"><b>Who sets these:</b> the <b>company</b> (settings users can't change, or a gateway in front of every harness), the <b>project</b> (a config file in the repo) and the <b>user</b> (their own settings, and the Allow / Deny answer). A lower layer can make a rule stricter, never looser. The model sets none of them: that is why they still hold when the model is fooled.</div>
+    <div class="short"><b>Why a harness:</b> the model can't be trusted to keep a secret or to refuse a tool. The harness decides before the model is even asked: who gets which tool, and what text reaches the model.</div>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
+    <h2>Step 5 · In real life</h2>
     <ol class="do">
       <li>The same kind of tool: ChatGPT Enterprise / Team, Microsoft Copilot Chat, LibreChat, AnythingLLM.</li>
       <li>Things to check: single sign-on, who can create bots, who can read chats, how long chats are kept, which models are allowed.</li>
@@ -74,6 +135,10 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
     </ol>
     <div class="short"><b>What it shows:</b> a chat harness needs app controls: who, which model, what is kept, and guardrails on the words.</div>
   </section>
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
 </div>
 <script src="labkit.js"></script>
 <script>
@@ -82,7 +147,7 @@ document.querySelectorAll(".tlink").forEach(function (a) {
   var port = +a.dataset.port, path = a.dataset.path || "/";
   a.href = window.labURL ? window.labURL(port, path) : location.protocol + "//" + location.hostname + ":" + port + path;
 });
-kit.steps(4);
+kit.steps(5);
 </script>
 <script src="labs.js"></script>
 </body>

@@ -1,5 +1,17 @@
 [
  {
+  "version": "0.2.16",
+  "date": "2026-12-14",
+  "changes": [
+   "Labs are numbered by stage letter everywhere (menu, pages, guides, tours, deck): Lab E.4 is the 4th lab of stage E. The old IDs (B2, D7 ...) stay in the files and links",
+   "The deck follows the stages: each stage starts with a divider, then its topic slides, then its lab slides. New slides: model servers (Ollama, llama.cpp, vLLM), what a vector database is, the other ways to look things up, preparing documents for RAG",
+   "Real tools, real controls: the real-tool labs (G.1-G.4) have a new step 'Harness controls' with screenshots; Look inside the real tool has 'Its controls: try them' for Ollama, LiteLLM, Llama Guard, modelscan, pip, Chroma, mitmproxy and Phoenix",
+   "Lab D.1 (RAG) is simpler and hands-on: the documents on a meaning map, search them, then look up and answer, compare with and without the lookup",
+   "Lab B.2: five new pictures, each hiding text a different way; the hidden text can't be seen without the contrast switch",
+   "Every guide starts with where the lab fits; Start also starts the labs a lab depends on; Lab A.2's simple mode is one column"
+  ]
+ },
+ {
   "version": "0.2.15",
   "date": "2026-12-13",
   "changes": [

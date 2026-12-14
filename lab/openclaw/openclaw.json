@@ -27,6 +27,10 @@
   tools: {
     profile: "coding",             // only the coding tools (shell, files), not messaging or the browser
     deny: ["write", "edit", "apply_patch", "gateway", "cron", "sessions_spawn", "sessions_send"],   // look, don't change: no file writes or edits
+    // Lab G.2 step 4: the shell tool's policy (a harness control). security: "full" (any command) | "allowlist" (only
+    // commands on the allow-list) | "deny" (no shell). ask: "off" | "on-miss" (ask for commands not on the list) | "always".
+    exec: { security: "full", ask: "off" },
+    loopDetection: { enabled: true },   // the repeat guard: a note on the 3rd identical tool call in a row, the turn ends at the 20th
   },
   update: { checkOnStart: false },                 // no update check / telemetry from the lab
 }

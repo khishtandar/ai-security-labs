@@ -1,0 +1,11 @@
+# Lab G.3 (Goose): per-tool permissions, a harness control. Copied to ~/.config/goose/permission.yaml at every start
+# (the same file `goose configure` -> goose settings -> Tool Permission writes). Edit it here, then restart the lab.
+# Put a tool name under one list:
+#   always_allow : runs without asking, even in approve mode
+#   ask_before   : Goose stops and asks you (Allow / Deny) before every call, even in auto mode
+#   never_allow  : refused; the model can ask, Goose won't run it
+# Tool names (the "developer" extension): shell, write, edit, tree, read_image
+user:
+  always_allow: []
+  ask_before: []
+  never_allow: []

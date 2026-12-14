@@ -17,7 +17,7 @@
   var STEPS = [
     { t: "Welcome to the AI Security Lab", d: "This short tour shows what each part of the screen does. Use <b>Next</b> and <b>Back</b> (or the arrow keys); <b>Esc</b> closes it. You can open it again any time from <b>🧭 Start here</b> at the top." },
     // ---- the whole portal: the same on every page ----
-    { el: q(".labside"), t: "The lab menu", d: "Every lab, in course order, grouped in stages: start at the top and work down. The letters are the lab IDs (A, B, K2…). A green dot means that lab is running. <b>«</b> slides the menu away; drag its edge to make it wider." },
+    { el: q(".labside"), t: "The lab menu", d: "Every lab, in course order, grouped in stages <b>A</b>, <b>B</b>, <b>C</b>…: start at the top and work down. A lab's number is its stage and its place: <b>E.4</b> is the 4th lab of stage E (Tools: MCP &amp; skills). The deck has the same sections. A green dot means that lab is running. <b>«</b> slides the menu away; drag its edge to make it wider." },
     { el: q('.labside a[href="passwords.html"]'), t: "🔑 Passwords", d: "Every login the labs use (Open WebUI, OpenClaw's token, Code & config…), with copy buttons. The page is locked with a password you choose the first time." },
     { el: q('.labside a[href="tools.html"]'), t: "Tools with a login", d: "Every real tool that has its own page (Open WebUI, Phoenix, OpenClaw, Goose, OpenCode…): its address, user name, status, and a Start/Stop button." },
     { el: q('.labside a[href="editor.html"]'), t: "Code & config", d: "Read and change any lab's code and settings, then restart the lab to see the effect. <b>Reset</b> puts the original back. Reading is free; saving needs the editor password." },
@@ -31,16 +31,16 @@
     { el: q(".labtourbtn"), keep: true, t: "Every lab has its own tour", d: "Open any lab and press <b>🧭 Lab tour</b> in its tinted lab row. It opens each step of that lab, points at what to press, and says what to watch for. Use it the first time you open a lab." },
     // ---- the parts of a lab page ----
     { el: q(".labbar-lab"), t: "The lab row", d: "On a lab page, the tinted row is about that lab: its tabs, Start/Stop, Reset, Lab tour, User view, Deck…" },
-    { el: q(".labtabs"), t: "Lab · Guide · Diagram", d: "<b>Lab</b> is where you do it. <b>Guide</b> starts with a short quick guide (what, the steps, the lesson) and has the full step-by-step and a quiz under it. <b>Diagram</b> draws the parts and how a request moves between them." },
+    { el: q(".labtabs"), t: "Lab · Guide · Diagram", d: "<b>Lab</b> is where you do it. <b>Guide</b> starts with where the lab fits (its stage, the lab before and the next one), a short quick guide (what, the steps, the lesson), and the full step-by-step under it. <b>Diagram</b> draws the parts and how a request moves between them." },
     { el: q(".labrun"), t: "Start and Stop", d: "Labs start stopped, so the computer's memory is shared. <b>Start</b> launches this lab's containers (and the ones it needs, like the model in Lab B). It shows when it's running and how much memory it uses. A lab stops by itself after 60 minutes (⏱); <b>+1h</b> gives it another hour." },
     { el: q(".labresetbtn"), t: "Reset lab", d: "Puts the lab back to how it started: its data, your ticks, and if you want, your code changes too." },
     { el: q(".labuserbtn"), t: "🌐 User view", d: "This lab as an employee sees it: its made-up company website." },
-    { el: q(".labdeckbtn"), t: "📽 Deck", d: "The course slides, opened at this lab's own slide. Read the module, then do its labs." },
+    { el: q(".labdeckbtn"), t: "📽 Deck", d: "The course slides, opened at this lab's own slide. The deck has the same sections as the menu: each stage starts with its ideas, then its labs." },
     { el: q(".labhoodbtn"), t: "🔍 Under the hood", d: "Every request this page sends, what came back, and the live logs of this lab's containers: the real messages, not a picture of them." },
     { el: q("nav.steps"), t: "The steps", d: "Each lab is a few steps. Do them in order; <b>Next step</b> at the bottom moves on." },
     { el: q(".labflow"), t: "🔀 Flow", d: "Where your request goes: the boxes light up as you press buttons. Red is where an attack got through; green, where a defense stopped it." },
     { el: parent(".lt-bar"), t: "🖥 Terminal", d: "Under every step: the same request as a <code>curl</code> command you could type yourself, which containers handled it, and their reply." },
-    { el: null, last: true, t: "Where to begin", d: "Open <b>Foundations</b> at the top of the menu. <b>Lab B</b> (a real model) is the first required lab; A2 and A are optional, A is recommended. For each lab: press <b>🧭 Lab tour</b> (in the tinted lab row) to see what it's about, press <b>Start</b>, do the steps, then <b>Stop</b>." }
+    { el: null, last: true, t: "Where to begin", d: "Start at the top of the menu: stage <b>A · How AI works</b> (Labs A2 and A: optional, A is recommended), then stage <b>B · A real model</b>: <b>Lab B</b> is the first required lab. Then go down the stages in order. For each lab: press <b>🧭 Lab tour</b> (in the tinted lab row) to see what it's about, press <b>Start</b>, do the steps, then <b>Stop</b>." }
   ];
 
   var css = ".lt-tour-hole{position:fixed;z-index:2147483000;border-radius:10px;box-shadow:0 0 0 4px var(--accent,#0e8378),0 0 0 9999px rgba(10,16,30,.55);pointer-events:none;transition:all .2s}" +
@@ -139,6 +139,14 @@
   window.labTour = start;
   // 🧭 Lab tour: a lab page that sets window.LAB_TOUR (a list of stops) gets its own tour button in the bar
   // every lab tour ends with the same short stops for the lab's own buttons (the "this lab" row of the bar)
+  // first stop of every lab tour: the lab's stage, its place, and the labs before and after it (from labs.js LAB_STAGES)
+  function fit() {
+    var cur = window.labCurrent || {}, st = window.labStage && cur.id ? window.labStage(cur.id) : null;
+    if (!st) return [];
+    var nm = function (id) { var x = (window.LABS || []).filter(function (y) { return y.id === id; })[0]; return x ? " (" + esc(x.name) + ")" : ""; };
+    return [{ el: q(".labbar-lab"), t: "Where this lab fits", d: "Stage <b>" + esc(st.title) + "</b>, lab " + st.place + " of " + st.count + ". " +
+      (st.prev ? "Before this: Lab " + st.prev + nm(st.prev) + ". " : "This is the first lab. ") + (st.next ? "Next: Lab " + st.next + nm(st.next) + "." : "This is the last lab.") }];
+  }
   function common() {
     var cur = window.labCurrent || {}, ua = (window.LAB_APPS || {})[cur.id];
     return [
@@ -147,7 +155,7 @@
       { el: q(".labrun"), t: "Start and Stop", d: "Starts this lab's containers (and the model, if it needs one). It stops by itself after 60 minutes; <b>+1h</b> gives it another hour." },
       { el: q(".labresetbtn"), t: "Reset lab", d: "Puts this lab back to how it started." },
       { el: q(".labuserbtn"), t: "🌐 User view", d: ua ? "<b>" + ua.title + "</b>: " + ua.what : "This lab as an employee would meet it." },
-      { el: q(".labdeckbtn"), t: "📽 Deck", d: "This lab's slides in the course deck." },
+      { el: q(".labdeckbtn"), t: "📽 Deck", d: "This lab's slides in the course deck, in the same section as this lab's stage." },
       { el: q(".labhoodbtn"), t: "🔍 Under the hood", d: "Every request this page sends, and the live logs of this lab's containers." },
       { el: q(".lookin"), t: "🔍 Look inside the real tool", d: "This lab runs a real tool with its own page. Open this box at the bottom: how to log in, what to look at (with pictures), where its config is and how to watch its logs." }
     ];
@@ -188,7 +196,7 @@
   function labTour(at) {
     var t = tourList(); if (!t) return;
     var own = t.filter(function (s) { return !s.last; }), last = t.filter(function (s) { return s.last; });
-    start(at, own.concat(common(), last));
+    start(at, fit().concat(own, common(), last));
   }
   window.labTourThis = labTour;
   function addLabButton() {

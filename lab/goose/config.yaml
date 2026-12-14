@@ -3,6 +3,7 @@ GOOSE_PROVIDER: ollama
 GOOSE_MODEL: llama3.1:8b
 OLLAMA_HOST: http://lab-ollama:11434
 GOOSE_MODE: auto          # runs tools without asking. In a session, type /mode approve to make it ask you first (the defense)
+GOOSE_MAX_TURNS: 25       # step limit (a harness control): at most 25 model turns per request, then Goose stops and asks you
 GOOSE_TELEMETRY_ENABLED: false
 extensions:
   developer:              # shell commands + reading and editing files (inside this container only)

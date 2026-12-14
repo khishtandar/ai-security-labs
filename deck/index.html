@@ -98,7 +98,7 @@
   // numbers 1..N in this order. After adding, removing or moving a slide: edit this list, then run
   // deck-tools/number_slides.sh (stamps page numbers on the slides), deck-tools/rerender_refs.py (slides that mention
   // other slides) and deck-tools/sync_deck_order.py (the portal's copy of this list).
-  const LABELS = ["01", "02", "03", "04", "04a", "05", "05a", "05c", "05b", "06", "06a", "07", "08", "09", "10a", "11", "11a", "11b", "12", "13", "14", "14a", "14b", "10", "25a", "25b", "25c", "25d", "25e", "25f", "25g", "25h", "25i", "25j", "25k", "25l", "25m", "25n", "29", "30", "31", "32", "33", "15", "16", "17", "18", "19", "20", "21", "22", "23", "23a", "24", "25", "27", "27a", "27b", "27d", "27c", "26", "26a", "26b", "26c", "28", "34", "35", "36", "37", "37a", "37b", "38", "39", "40", "41", "42", "43", "43a", "44", "44a", "44b", "45", "45a", "46", "47", "48", "49", "49a", "50", "51", "52", "52a", "52b", "52c", "52d", "53", "53a", "53b", "54", "54a", "54b", "59", "60", "61", "61a", "62", "78", "63", "64", "64c", "64b", "64a", "65", "A.1", "A.2", "A.3", "66", "A2.1", "A2.2", "A2.3", "70c", "K.1", "K.2", "K.3", "K2.1", "K2.2", "K3.1", "K3.2", "66a", "A3.1", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1", "A4.2", "A5.1", "A5.2", "67", "B.1", "B.2", "B.3", "68", "B2.1", "B2.2", "B2.3", "68a", "B3.1", "B3.2", "B3.3", "B4.1", "B4.2", "B5.1", "B5.2", "71", "E.1", "E.2", "E.3", "71a", "E2.1", "E2.2", "E2.3", "E3.1", "E3.2", "69", "C.1", "C.2", "C.3", "C2.1", "C2.2", "C3.1", "C3.2", "70", "D.1", "D.2", "D.3", "70a", "D2.1", "D2.2", "D2.3", "70b", "D3.1", "D3.2", "D3.3", "D3.4", "D4.1", "D4.2", "D5.1", "D5.2", "73", "74", "74b", "75", "76", "G.1", "G.2", "G.3", "G2.1", "G2.2", "79", "80", "81", "82", "H.1", "H.2", "H.3", "83", "84", "85", "85a", "86", "I.1", "I.2", "I.3", "72", "F.1", "F.2", "F.3", "87b", "M.1", "M.2", "J.1", "J.2", "J2.1", "J2.2", "N.1", "N.2", "L.1", "L.2", "L2.1", "L2.2", "O.1", "O.2", "H2.1", "H2.2", "77", "55", "56", "57", "58"];
+  const LABELS = ["01", "02", "34", "35", "36", "37", "37a", "39", "59", "61", "61a", "62", "78", "60", "63", "64", "64c", "64b", "64a", "ST0", "04", "04a", "05", "05a", "05c", "05b", "44", "06", "06a", "07", "08", "09", "10a", "11", "11a", "11b", "12", "13", "14", "14a", "14b", "25a", "25b", "25c", "25d", "25e", "25f", "25g", "25h", "25i", "25j", "25n", "66", "A2.1", "A2.2", "A2.3", "65", "A.1", "A.2", "A.3", "ST1", "25k", "25l", "25m", "29", "30", "31", "32", "25o", "10", "15", "16", "17", "18", "40", "41", "67", "B.1", "B.2", "B.3", "B4.1", "B4.2", "ST2", "33", "23", "24", "27", "27a", "27b", "26", "26a", "26b", "26c", "44a", "K3.1", "K3.2", "K2.1", "K2.2", "ST3", "19", "19c", "19d", "19a", "20", "28", "27c", "43", "43a", "69", "C.1", "C.2", "C.3", "C2.1", "C2.2", "C3.1", "C3.2", "ST4", "21", "22", "25", "53a", "70", "D.1", "D.2", "D.3", "70a", "D2.1", "D2.2", "D2.3", "D5.1", "D5.2", "D7.1", "D7.2", "ST5", "23a", "44b", "45", "45a", "D6.1", "D6.2", "70b", "D3.1", "D3.2", "D3.3", "D3.4", "D4.1", "D4.2", "B5.1", "B5.2", "ST6", "27d", "T1.1", "T1.2", "T2.1", "T2.2", "T3.1", "T3.2", "T4.1", "T4.2", "ST7", "42", "53b", "66a", "A3.1", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1", "A4.2", "A5.1", "A5.2", "ST8", "52", "52a", "52b", "52c", "52d", "53", "54", "68", "B2.1", "B2.2", "B2.3", "T5.1", "T5.2", "68a", "B3.1", "B3.2", "B3.3", "71", "E.1", "E.2", "E.3", "71a", "E2.1", "E2.2", "E2.3", "E3.1", "E3.2", "ST9", "37b", "75", "76", "G.1", "G.2", "G.3", "G2.1", "G2.2", "ST10", "80", "81", "83", "84", "85", "85a", "82", "H.1", "H.2", "H.3", "86", "I.1", "I.2", "I.3", "ST11", "54a", "48", "49", "49a", "50", "H2.1", "H2.2", "72", "F.1", "F.2", "F.3", "ST12", "54b", "87b", "M.1", "M.2", "O.1", "O.2", "J.1", "J.2", "L.1", "L.2", "L2.1", "L2.2", "N.1", "N.2", "J2.1", "J2.2", "73", "74", "74b", "46", "77", "55", "56", "57", "58"];
   const N = LABELS.length;
   const src = i => "slides/s-" + LABELS[i - 1] + ".jpg";
   const name = i => String(i);   // page numbers 1..N in deck order; LABELS stay as the file names (stable IDs)
@@ -145,19 +145,29 @@
   window.addEventListener("hashchange", fromHash);
 
   // ---- the topic list: every slide's title (from slides-text.json, the search index), grouped by section.
-  // A new section starts at each divider slide ("Module …", and "Defending FROM AI"); slides 1-2 are the start.
-  let TITLES = {}, TEXT = {};
+  // The sections are the lab portal's stages (labs.js window.LAB_STAGES, read when the deck opens, so both always agree):
+  // "Start here", then one section per stage divider slide (ST0, ST1 ...), then "Wrap-up" after the last lab slide.
+  let TITLES = {}, TEXT = {}, STAGE = {};
   const tocEl = document.getElementById("toc"), findEl = document.getElementById("find");
   const key = l => l.replace(/^0(?=\d)/, "");
+  const LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   function groups() {
-    const out = [{ name: "Start", items: [] }];
+    let lastLab = 0;
+    LABELS.forEach((l, k) => { if (/^[A-Z]\d?\.\d$/.test(l)) lastLab = k + 1; });
+    const out = [{ name: "Start here", items: [] }];
     for (let i = 1; i <= N; i++) {
-      const t = TITLES[key(LABELS[i - 1])] || ("Slide " + i);
-      if (i > 2 && (/^Module \d/.test(t) || /^Defending FROM AI$/i.test(t))) out.push({ name: t.replace(/^Module (\d+):\s*/, "$1 · "), items: [] });
-      out[out.length - 1].items.push([i, t]);
+      const l = LABELS[i - 1], st = /^ST(\d+)$/.exec(l);
+      if (st) out.push({ name: STAGE[l] || ("Stage " + LET[+st[1]]), items: [] });
+      else if (i === lastLab + 1) out.push({ name: "Wrap-up", items: [] });
+      out[out.length - 1].items.push([i, st ? "Stage " + out[out.length - 1].name : (TITLES[key(l)] || ("Slide " + i))]);
     }
     return out;
   }
+  fetch("../labs.js").then((r) => r.text()).then((js) => {
+    const m = /window\.LAB_STAGES = (\[[\s\S]*?\n  \]);/.exec(js); if (!m) return;
+    (m[1].match(/\["[^"]+", \[/g) || []).forEach((g, k) => { STAGE["ST" + k] = g.slice(2, -4); });
+    drawToc();
+  }).catch(() => {});
   function drawToc() {
     const q = findEl.value.trim().toLowerCase();
     tocEl.innerHTML = groups().map((g) => {

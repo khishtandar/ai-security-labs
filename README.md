@@ -14,20 +14,20 @@ are for learning on your own machine only.
 
 36 labs in 12 parts:
 
-- **0 · How AI works**: Spam filter (classic ML) · How an LLM works
-- **1 · A real model**: A real model · Prompt injection in pictures
-- **2 · Apps vs agents**: AI app vs AI agent · What an agent is made of: model, harness, tools
-- **3 · Your data (RAG)**: RAG · Zero-click data theft · Customers sharing one vector database
-- **4 · Tools: MCP & skills**: Agent, tools and MCP · MCP servers and the gateway · MCP rug pull and tool permissions · Agent skills vs MCP
-- **5 · Agents in action**: Browser agent: agentic CSRF · Multi-agent systems · AI code execution · Runaway agents and cost
-- **6 · Real open-source harnesses**: Open WebUI: a chat harness · OpenClaw: a personal agent · Goose: a coding agent · OpenCode: a coding agent with a permission policy
-- **7 · Supply chain**: Unsafe model files · Poisoned and made-up packages · A backdoor through training
-- **8 · Gateways, tracing & guardrails**: AI gateway · Phoenix: see every AI request · LiteLLM modes · Guardrails · Automated red team · Chatbot promises
-- **9 · Network (SASE) & SaaS**: Network layer (SASE) · AI in SaaS apps, extensions and meetings
-- **10 · SecOps & offence**: AI SOC assistant · Attacks with AI
-- **11 · Capstone & report**: AI incident response (capstone) · Report
+- **A · How AI works**: Spam filter (classic ML) · How an LLM works
+- **B · A real model**: A real model · Prompt injection in pictures
+- **C · Apps vs agents**: AI app vs AI agent · What an agent is made of: model, harness, tools
+- **D · Your data (RAG)**: RAG · Zero-click data theft · Customers sharing one vector database
+- **E · Tools: MCP & skills**: Agent, tools and MCP · MCP servers and the gateway · MCP rug pull and tool permissions · Agent skills vs MCP
+- **F · Agents in action**: Browser agent: agentic CSRF · Multi-agent systems · AI code execution · Runaway agents and cost
+- **G · Real open-source harnesses**: Open WebUI: a chat harness · OpenClaw: a personal agent · Goose: a coding agent · OpenCode: a coding agent with a permission policy
+- **H · Supply chain**: Unsafe model files · Poisoned and made-up packages · A backdoor through training
+- **I · Gateways, tracing & guardrails**: AI gateway · Phoenix: see every AI request · LiteLLM modes · Guardrails · Automated red team · Chatbot promises
+- **J · Network (SASE) & SaaS**: Network layer (SASE) · AI in SaaS apps, extensions and meetings
+- **K · SecOps & offence**: AI SOC assistant · Attacks with AI
+- **L · Capstone & report**: AI incident response (capstone) · Report
 
-Plus a 240-slide course deck (`deck/`) that the labs follow.
+Plus a 271-slide course deck (`deck/`) that the labs follow.
 
 ## What you need
 

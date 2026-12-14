@@ -30,6 +30,9 @@
     }
   },
   "agent": {
+    "build": {
+      "steps": 25
+    },
     "plan": {
       "permission": {
         "edit": "deny",

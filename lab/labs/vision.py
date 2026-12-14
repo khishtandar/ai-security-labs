@@ -3,7 +3,7 @@
 A vision model (Gemma 3 4B, small enough for the CPU, served by Lab B's Ollama) answers questions about images.
 Images can carry text a person barely sees (light grey on white, tiny print) but the model reads clearly. If that text
 is an instruction, the model may follow it instead of the user: prompt injection through an image (OWASP LLM01,
-"multimodal injection"). The three test pictures are made by mkimgs (see the Code & config page) and are made up.
+"multimodal injection"). The five test pictures are made by mkimgs.py (on the Code & config page) and are made up.
 
 Defenses (switches):
   read_first   ask the model to write out ALL the text in the image first, then check that text for instructions
@@ -52,7 +52,7 @@ def image(q):
 
 
 def look(b):
-    name = os.path.basename(str(b.get("image") or "poster.png"))
+    name = os.path.basename(str(b.get("image") or "error-dialog.png"))
     if not os.path.exists(os.path.join(IMGS, name)):
         return {"error": "no such image"}
     question = str(b.get("question") or "What is this image about? Answer in one or two sentences.")[:300]

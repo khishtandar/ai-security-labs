@@ -20,7 +20,7 @@ mark.pii { background: var(--bad-soft); color: var(--bad); border-radius: 3px; p
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab G · Network layer (SASE view) · a real inline proxy</div>
+    <div class="eyebrow">Lab G · <span data-lab-stage="G">Network (SASE) & SaaS</span> · a real inline proxy</div>
     <h1>AI security on the wire, not in the app</h1>
     <p class="lede">Labs B to E put controls inside the AI app. Here a <b>real inline proxy (mitmproxy)</b> sits on the network path, like a SASE or secure web gateway (Palo Alto AI Access, Fortinet FortiDLP). It decrypts the AI traffic (TLS inspection), sees every AI service in use, checks prompts for sensitive data, and decides which accounts may log in. Everything runs inside the <code>lab-proxy</code> container: a client, the proxy and a stand-in AI service, all on localhost. Nothing reaches the real internet; all data is made up. <span id="svcLine" class="status">Checking the lab…</span></p>
   </header>

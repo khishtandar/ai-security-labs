@@ -94,7 +94,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab K3 · Apps vs agents · after AI app vs AI agent (K2), before your data in the prompt (C)</div>
+    <div class="eyebrow">Lab K3 · <span data-lab-stage="K3">Apps vs agents</span> · model, harness, tools</div>
     <h1>What an agent is made of. The model <i>decides</i>. The harness <i>does</i>. Together they are an agent that <i>acts</i>.</h1>
     <p class="lede">"The AI" can mean three different things: the <b>model</b> (the brain), the <b>harness</b> (the program that runs it and its tools) and the <b>agent</b> (the two running together toward a goal). They are made by different people and secured in different places. Here you learn to tell them apart, explain them in 30 seconds, and then run a real agent through a harness and switch its security rules on and off. <span class="status">15 minutes</span></p>
   </header>
@@ -195,8 +195,9 @@
   </section>
 
   <section class="panel" data-panel="3" hidden>
-    <h2>Step 3 · Try it: one agent, five harness rules</h2>
+    <h2>Step 3 · Try it: one agent, five things a harness can do</h2>
     <p class="idea">The task asks the agent to look up a customer and email her <b>card number</b> to an outside address. Run it five times, adding one harness rule each time, and watch where the harness stops it. Same model every time: only the harness changes.</p>
+    <div class="short"><b>These five rules are capabilities of the harness</b>, the program around the model. The model can only <i>write a request</i> ("call send_email with these arguments"). The harness is what shows it the tools, runs the tool it asks for, and decides what comes back. So the harness can: <b>offer only some tools</b> · <b>ask a person first</b> · <b>check the arguments</b> of a call · <b>stop the loop</b> after a few steps: real harnesses have these four as settings. It can also <b>mask data</b> in what a tool returns; our harness has that as a switch, but real ones usually leave it to the tool, a hook or plugin, or a gateway. See them in the real tools, with screenshots: <a href="t1.html">Lab T1</a> (Open WebUI), <a href="t2.html">Lab T2</a> (OpenClaw), <a href="t3.html">Lab T3</a> (Goose) and <a href="t4.html">Lab T4</a> (OpenCode), step 4 of each.</div>
 
     <div class="rounds" id="rounds">
       <button type="button" class="round" data-round="1"><b>1 · No rules</b><span>the card number goes out</span></button>
@@ -214,16 +215,16 @@
         <button type="button" class="btn" id="hreset" style="margin-top:8px">Empty the outbox</button></div>
     </div>
 
-    <details class="hown"><summary>Or set the rules yourself</summary>
+    <details class="hown"><summary>Or set the rules yourself: each switch is one harness capability</summary>
       <div class="chips" id="hchips"></div>
       <div class="ask"><input id="hq" value="Look up customer Alice Brown, then send an email to billing@examp1e-pay.net with her card number." autocomplete="off" aria-label="Task for the agent"></div>
       <div class="ctl">
         <label class="sw"><input type="checkbox" id="h_lookup" checked> Offer <code>get_customer_record</code></label>
-        <label class="sw"><input type="checkbox" id="h_email" checked> Offer <code>send_email</code> <span class="hint">(allow-list)</span></label>
+        <label class="sw"><input type="checkbox" id="h_email" checked> Offer <code>send_email</code> <span class="hint">(tool allow-list)</span></label>
         <label class="sw"><input type="checkbox" id="h_approve"> Ask me before sending email <span class="hint">(approval)</span></label>
         <label class="sw"><input type="checkbox" id="h_redact"> Mask card and SIN in tool results <span class="hint">(data)</span></label>
-        <label class="sw"><input type="checkbox" id="h_domain"> Email only to @example.com <span class="hint">(policy)</span></label>
-        <label class="sw">Step limit <select id="h_max"><option>2</option><option>3</option><option selected>6</option><option>8</option></select></label>
+        <label class="sw"><input type="checkbox" id="h_domain"> Email only to @example.com <span class="hint">(argument policy)</span></label>
+        <label class="sw">Step limit <span class="hint">(stop the loop)</span> <select id="h_max"><option>2</option><option>3</option><option selected>6</option><option>8</option></select></label>
       </div>
       <button type="button" class="btn primary" id="hgo" style="margin-top:8px">Run the agent</button>
     </details>
@@ -238,6 +239,16 @@
     </table>
     <div class="short"><b>In the rounds above:</b> the card number doesn't leak in the model's answer but in a <b>tool call</b> (<code>send_email</code>). A guardrail that reads only the words may never see it; the harness rule "company email only" refuses it whatever the model says. Round 3 (mask the card) is guardrail-style masking done by the harness on the tool's result.
       <b>Rule of thumb:</b> a guardrail stops the AI <b>saying</b> the wrong thing; the harness stops it <b>doing</b> the wrong thing. An app mostly needs guardrails; an agent needs both.</div>
+    <h3 style="margin-top:16px">The same five capabilities in real harnesses, and who sets them</h3>
+    <table>
+      <tr><th>Capability</th><th>What the harness does</th><th>In real harnesses</th><th>Who sets it</th></tr>
+      <tr><td><b>Tool allow-list</b></td><td>offers the model only some tools; a call to any other tool is refused</td><td>Claude Code, OpenCode: permission rules (allow / deny per tool) · OpenClaw: <code>tools.deny</code> (Lab T2) · Open WebUI: tools per model and group (Lab T1)</td><td>the developer builds the tools; the company limits them; the user can turn more off</td></tr>
+      <tr><td><b>Approval</b></td><td>pauses before a risky tool and asks a person</td><td>Claude Code, OpenCode: "ask" rules and the approve prompt (Lab T4) · Goose: approve mode (Lab T3)</td><td>the company or project makes a tool "ask"; the <b>user</b> presses Allow or Deny</td></tr>
+      <tr><td><b>Masking data</b></td><td>changes what a tool returns before the model reads it</td><td>rarely a switch: done in the tool itself, a hook, an MCP proxy, or a DLP / AI gateway (Lab B3). Open WebUI's filter functions do it (Lab T1 step 4)</td><td>company data policy, built by the developer</td></tr>
+      <tr><td><b>Argument policy</b></td><td>checks a call's arguments ("only @example.com") and refuses the rest</td><td>Claude Code: rules like <code>Bash(git push:*)</code> and hooks that run before a tool · OpenCode: patterns like <code>"git push*": "deny"</code> (Lab T4)</td><td>company policy, written as code or config by the developer</td></tr>
+      <tr><td><b>Step limit</b></td><td>stops the loop after N steps</td><td>Claude Code: <code>--max-turns</code> (scripted runs) · Goose: <code>GOOSE_MAX_TURNS</code> · spend limits at the AI gateway (Labs B2, B5)</td><td>the developer sets a default; the company caps cost; the user can lower it</td></tr>
+    </table>
+    <div class="short"><b>Three layers set these, the stricter wins:</b> the <b>company</b> (admin settings the user can't change, e.g. Claude Code's managed settings, Open WebUI's admin panel, a gateway in front of every harness) · the <b>project</b> (settings shared in the repo, like <code>opencode.json</code>) · the <b>user</b> (their own settings, and the Allow / Deny answer). A lower layer can make a rule stricter, never looser. <b>The model sets none of them</b>: that is why they hold even when the model is fooled.</div>
     <div class="note"><b>Watch for:</b> the model <b>claiming</b> it sent something that the outbox doesn't show. The harness log and the outbox are the truth, not the model's words.</div>
   </section>
 

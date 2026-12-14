@@ -16,7 +16,7 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lab T5 · Real AI tools · tracing</div>
+    <div class="eyebrow">Lab T5 · <span data-lab-stage="T5">Gateways, tracing & guardrails</span> · tracing every request</div>
     <h1>Phoenix. Every prompt, every answer, as evidence.</h1>
     <p class="lede">Phoenix is an open-source tracing tool for AI apps. Every request that goes through the lab's AI gateway (LiteLLM, Lab B2) is saved as a trace: who asked, the exact prompt the model got, its answer, tokens and time. Here you make some traffic, then investigate it. About 20 minutes.</p>
     <div class="open"><a class="btn primary tlink" data-port="6006" data-path="/" data-lab-port="6006" data-lab-path="/" target="_blank" rel="noopener">Open Phoenix</a></div>
@@ -71,6 +71,10 @@ ol.do li { margin: 7px 0; } .quote { font-style: italic; }
     </ol>
     <div class="short"><b>What it shows:</b> you can't secure what you can't see, and what you see must be protected too.</div>
   </section>
+  <div class="row">
+    <button type="button" class="btn" id="prev">Back</button>
+    <button type="button" class="btn primary" id="next">Next step</button>
+  </div>
 </div>
 <script src="labkit.js"></script>
 <script>
