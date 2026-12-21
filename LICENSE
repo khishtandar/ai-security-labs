@@ -1,0 +1,34 @@
+# AI Security Labs, free edition: source-available licence
+
+Copyright (c) 2026 Pouya Khishtandar. All rights reserved, except as granted below.
+
+This licence covers the free edition of AI Security Labs: its code, labs, pages, slides, guides and texts, in every
+form it is published in (including the Docker Hub images). By installing or using it you accept these terms.
+
+1. **What you may do.**
+   - Install and run the free edition, unchanged, on computers you control, for your own learning.
+   - Use it, unchanged, to teach or run training sessions that are free of charge.
+   - Read its code and texts to understand how the labs work, and change your own installed copy (for example on the
+     lab's Code & config page) to experiment, as long as you don't share the changed copy.
+   - Ask an AI assistant to explain a lab or help you with a problem while you use the labs.
+   - Share links to the official sources (the GitHub page and the Docker Hub image).
+2. **What you may not do.**
+   - Copy, publish, redistribute, mirror or upload the free edition or any substantial part of it, changed or not.
+   - Use it as a basis for other labs, courses, workshops, training material, products or services: adapting,
+     translating, rewriting or recreating it, in whole or in substantial part, is not allowed.
+   - Use it, or let any AI tool or automated system use it, as source material, input, reference or training data to
+     create, rewrite, translate or reproduce labs or works like it.
+   - Remove, hide or change the copyright notices, the licence, or the markers in the files.
+   - Use it commercially (selling it, paid courses or training, paid services) without the author's written permission.
+3. **The law still applies.** Nothing here limits what the law allows without permission (for example short quotes for
+   review, criticism or news).
+4. **Third parties.** Third-party software and AI models keep their own licences.
+5. **Earlier versions.** Versions up to 0.2.16 were published under MIT (code) and CC BY 4.0 (content); versions 0.2.17
+   to 0.2.19 under PolyForm Noncommercial 1.0.0 (code) and CC BY-NC-ND 4.0 (content). Those copies keep those licences.
+   This licence applies from version 0.2.20.
+6. **Ending.** This licence ends automatically if you break it. You must then stop using the free edition and delete
+   your copies.
+7. **No warranty.** The free edition is provided "as is", without any warranty. To the extent the law allows, the
+   author is not liable for any damage arising from its use.
+
+For any other use (a company training, a course, a partnership), ask the author.

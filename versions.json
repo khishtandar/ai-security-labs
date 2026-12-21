@@ -1,0 +1,10 @@
+{
+ "version": "0.2.20",
+ "date": "2026-12-21",
+ "changes": [
+  "New licence: the labs are source-available. Free to install, run and teach with, unchanged and free of charge; not to be copied, republished, or used (by people or AI tools) to build other labs, courses or products. See LICENSE.",
+  "The labs install only from Docker Hub (one docker run command). The GitHub page keeps the README, the licence and the signed version files; installs made with the old setup.sh can't update any more: reinstall with the docker run command.",
+  "Every code file ends with a copyright line."
+ ],
+ "image": "khishtandar/ai-security-labs@sha256:81882069639b235ba19c5df04a5695a0569ff6e970330a4cb800d46b7d140e5a"
+}
