@@ -19,8 +19,9 @@ curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/s
 | `--code ASL1...` | Unlocks the full labs with your access code. Passing a code means you accept the full edition's personal licence. |
 | `--docker-id <uuid>` | Fresh installs only: sets Docker's ID, for an access code that was made in advance for that ID. |
 | `--no-lan` | Keeps the lab reachable only on this machine (use the SSH tunnel from another computer). |
-| `--remove-old` | For a copy of an old lab machine you're handing over. Before installing, it also deletes every Docker container, image and volume that isn't this lab's, **empties the user's home folder** (keeps only `.bashrc`, `.profile`, `.bash_logout` and the SSH login files `authorized_keys` and `known_hosts`), removes system services that run a program from the home folder, switches off the user's crontab lines that point into it, and uninstalls packages that were installed from a downloaded `.deb` file. |
+| `--remove-old` | For a copy of an old lab machine you're handing over. Before installing, it also deletes every Docker container, image and volume that isn't this lab's, **empties the user's home folder** (keeps only `.bashrc`, `.profile`, `.bash_logout` and the SSH login files `authorized_keys` and `known_hosts`), removes system services that run a program from the home folder, switches off the user's crontab lines that point into it, uninstalls packages that were installed from a downloaded `.deb` file, and logs out of Tailscale (a copy is still on the original owner's Tailscale network). |
 | `--remove-package NAME` | Uninstalls a package by name (repeat for more). |
+| `--this-is-a-copy` | Runs even on a machine that has the labs' release key, i.e. a copy of the machine the labs are built on (with `--remove-old` the key is deleted with the home folder). |
 
 The same options work as environment variables: `LAB_CODE`, `LAB_DOCKER_ID`, `LAB_NO_LAN=1`, `LAB_REMOVE_OLD=1`.
 

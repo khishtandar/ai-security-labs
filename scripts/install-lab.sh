@@ -10,7 +10,10 @@
 #                          .bashrc, .profile, .bash_logout, .ssh/authorized_keys and .ssh/known_hosts), switches off and
 #                          removes system services that run a program from the home folder, switches off the user's
 #                          crontab lines that point into it, and uninstalls packages installed from a downloaded .deb file
+#                          and logs out of Tailscale (a copy is still on the original owner's Tailscale network)
 #            --remove-package NAME   uninstall a package (apt purge); repeat for more
+#            --this-is-a-copy        run even though the machine has the labs' release key (a copy of the machine they're
+#                                    built on: with --remove-old the key is deleted with the rest of the home folder)
 #   the same as environment variables: LAB_CODE, LAB_DOCKER_ID, LAB_NO_LAN=1, LAB_REMOVE_OLD=1
 #
 # What it does, in order (it never asks; it explains what it did at the end):
@@ -30,24 +33,27 @@ set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then exec sudo -E bash "$0" "$@"; fi     # it installs Docker and may set Docker's ID: needs root
 CODE="${LAB_CODE:-}"; DOCKER_ID="${LAB_DOCKER_ID:-}"; LAN=1; [ "${LAB_NO_LAN:-}" = "1" ] && LAN=0
-REMOVE_OLD=0; [ "${LAB_REMOVE_OLD:-}" = "1" ] && REMOVE_OLD=1; PKGS=()
+REMOVE_OLD=0; [ "${LAB_REMOVE_OLD:-}" = "1" ] && REMOVE_OLD=1; PKGS=(); COPY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --code) CODE="${2:-}"; shift 2;;
     --docker-id) DOCKER_ID="${2:-}"; shift 2;;
     --no-lan) LAN=0; shift;;
     --remove-old) REMOVE_OLD=1; shift;;
+    --this-is-a-copy) COPY=1; shift;;
     --remove-package) PKGS+=("${2:-}"); shift 2;;
     *) echo "unknown option: $1 (see the top of this script)"; exit 2;;
   esac
 done
 USER_NAME="${SUDO_USER:-}"; [ -z "$USER_NAME" ] && USER_NAME="$(logname 2>/dev/null || true)"
 # Safety: never on the machine the labs are built on (it has the release key).
-for h in /root /home/*; do
-  if [ -e "$h/.config/ai-security-labs/release-key.pem" ]; then
-    echo "This machine has the release key ($h/.config/ai-security-labs/release-key.pem): this is the machine the labs are built on. Stopped, nothing changed."; exit 1
-  fi
-done
+if [ "$COPY" != 1 ]; then
+  for h in /root /home/*; do
+    if [ -e "$h/.config/ai-security-labs/release-key.pem" ]; then
+      echo "This machine has the release key ($h/.config/ai-security-labs/release-key.pem): this is the machine the labs are built on. Stopped, nothing changed. On a copy of that machine, add --this-is-a-copy."; exit 1
+    fi
+  done
+fi
 USER_HOME="$(getent passwd "${USER_NAME:-root}" | cut -d: -f6)"; [ -z "$USER_HOME" ] && USER_HOME=/root
 export DEBIAN_FRONTEND=noninteractive
 NAME=ai-security-labs; IMAGE=khishtandar/ai-security-labs; URL=http://127.0.0.1:8000
@@ -140,6 +146,10 @@ if [ $REMOVE_OLD = 1 ]; then
     fi
   fi
   note "Removed every Docker container, image and volume that isn't this lab's, and the build cache."
+  # a copied machine is still logged into the original owner's Tailscale network, as the same machine: log it out
+  if command -v tailscale >/dev/null && tailscale status >/dev/null 2>&1; then
+    tailscale logout >/dev/null 2>&1 && note "Logged out of Tailscale (the copy was on the original owner's Tailscale network)." || true
+  fi
   # packages installed from a downloaded .deb file (no package source: apt lists them as "local"), e.g. a VPN client
   LOCALP=$(apt list --installed 2>/dev/null | awk -F/ '/,local\]/{print $1}' | grep -v '^docker' || true)
   for pk in $LOCALP; do apt-get purge -y -qq "$pk" >/dev/null 2>&1 && note "Uninstalled $pk (installed from a downloaded file)." || note "Couldn't uninstall $pk."; done
