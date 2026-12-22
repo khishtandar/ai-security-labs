@@ -1,8 +1,8 @@
 {
- "version": "0.2.20",
- "image": "khishtandar/ai-security-labs-full@sha256:66f98bac266c379f45d250d7d973f8ca02f4830690fab4f2a41435050c7fe6d4",
+ "version": "0.2.21",
+ "image": "khishtandar/ai-security-labs-full@sha256:db399f89b84e74d5205ff30669a8e572cfccdcd5be368ec2c1191b94dea0d4dd",
  "date": "2026-12-21",
  "changes": [
-  "Full edition 0.2.20: every lab of the free edition 0.2.20, plus the extra labs."
+  "Full edition 0.2.21: every lab of the free edition 0.2.21, plus the extra labs."
  ]
 }
