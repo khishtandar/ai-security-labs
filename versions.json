@@ -1,11 +1,10 @@
 {
- "version": "0.2.25",
+ "version": "0.2.26",
  "date": "2026-12-22",
  "changes": [
-  "New lab B.6, Langfuse: prompts and traces. The real Langfuse (open source, self-hosted) with a support bot that takes its prompt from it: sign in, see prompt versions and labels, follow a trace, change production as an insider with no deploy, roll back, and mask personal data in traces. Login on the Passwords page; Langfuse is also on the Tools page.",
-  "Lab B.4 step 4 names Langfuse as the open-source prompt management tool.",
-  "The course deck has a slide on prompt management (versions, labels, traces) and Lab B.6's two slides.",
-  "Updates now add the passwords of new labs to your lab's settings automatically."
+  "A tidier screen. The left menu hides by itself (move the mouse to the left edge; \ud83d\udccc pins it open), with the search at the top, then Start here, the Course deck and \u2699 Lab settings. Lab settings slides out with Auto / Light / Dark first, Under the hood, Updates, Disk & downloads, Model engine, Full labs & licence, every tool page (Passwords, Tools with a login, Code & config, Connections\u2026), and Stop all labs last. Shut down is now Stop all labs (it still offers to shut everything down). The top row of the bar is gone on wide screens, and the tours follow the new places.",
+  "Unlocking the full labs now always brings in the full labs' pages: before, an unlock to the same version number kept the free edition's pages.",
+  "Full edition: each lab start checks the access code with Docker Hub, so starting a lab needs internet, and a code the course owner withdraws stops the labs."
  ],
- "image": "khishtandar/ai-security-labs@sha256:d28d1ee1d1638936c459118de8ed494737cb6f471e564c501f3eb5e157cf15f3"
+ "image": "khishtandar/ai-security-labs@sha256:8197a44df37da5ee6e3413de90f6f4704fd16a834ab27c27f318421907fc7107"
 }

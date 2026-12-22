@@ -51,7 +51,7 @@ again). Everything comes from Docker Hub (`khishtandar/ai-security-labs`): the f
 downloads its own containers and the AI models it needs when you first start it (the first model-using lab: about 9 GB).
 
 - What it's doing, and the result of its offline check: `docker logs ai-security-labs`
-- Your passwords: the **🔑 Passwords** page (in Tools), or `docker exec tiny-llm cat /app/.env`
+- Your passwords: the **Passwords** page (in **⚙ Lab settings**, in the left menu under Start here), or `docker exec tiny-llm cat /app/.env`
 - The Docker socket line lets this one container create the lab's containers (it is the lab manager; nothing else gets that access).
 - To remove everything: stop the labs on the page, then `docker rm -f ai-security-labs tiny-llm lab-front` and
   `docker volume rm $(docker volume ls -q --filter name=ai-security-labs_)`
@@ -69,17 +69,18 @@ sends each request to the GPU, or to the normal CPU Ollama for what Docker Model
 (Docker Desktop's "host-side TCP support" off unless you need it).
 
 **Unlock the full labs (with a personal access code).** The course owner can give you an access code for the extra
-labs, for one computer: in the lab, **Updates & disk > 🔓 Full labs** shows **This computer's ID**; send it with your
+labs, for one computer: in the lab, **⚙ Lab settings > Full labs & licence** shows **This computer's ID**; send it with your
 request. Then paste the code there, tick **I accept** (the personal licence) and press **Unlock the full labs**. The
 full labs start labs only on that computer (a new Docker installation gets a new ID, and needs a new code). The code is checked with
 Docker Hub, kept only by the lab manager container (not by the lab pages or the labs), and used to download the full
 labs, like an update: the labs stop, the full version downloads, the page reloads, your passwords and lab data stay.
 **Forget my code** goes back to the free edition. Codes are personal (the full labs show the owner's name as a faint
-watermark on every page) and can be withdrawn by the course owner.
+watermark on every page) and can be withdrawn by the course owner: the full labs check the code with Docker Hub each time
+a lab starts, so they need internet to start a lab, and a withdrawn code stops them.
 
 ### Updates
 
-The **Updates & disk** button in the lab bar: each release is signed, and nothing is installed unless the signature
+**Updates** (in **⚙ Lab settings**, in the left menu under Start here): each release is signed, and nothing is installed unless the signature
 is valid. (Installs made with the old `setup.sh` from this repository before 0.2.20 can't update any more: remove them
 with `lab/lab stop all`, then install with the command above. Your passwords and lab data don't move over.)
 
