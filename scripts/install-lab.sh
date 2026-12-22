@@ -88,6 +88,15 @@ if [ -n "$OLD" ]; then
   docker rm -f $OLD >/dev/null; note "An older lab install's containers were removed (volumes and files kept)."
 fi
 
+# ---- 2b. an older lab install's nightly backup jobs (they push to the owner's GitHub repo): switched off, not deleted ----
+for u in "${USER_NAME:-root}" root; do
+  CT=$(crontab -u "$u" -l 2>/dev/null || true)
+  if grep -qE '^[^#].*(AI-security/backup\.sh|-labs/scripts/backup\.sh)' <<< "$CT"; then
+    sed -E 's#^([^#].*(AI-security/backup\.sh|-labs/scripts/backup\.sh).*)$#\# turned off by install-lab.sh: \1#' <<< "$CT" | crontab -u "$u" -
+    note "The older lab's nightly backup jobs in $u's crontab were switched off (commented out, see crontab -u $u -l)."
+  fi
+done
+
 # ---- 3. fresh: Docker's ID ----
 EXISTING=$(docker inspect -f '{{.Id}}' "$NAME" 2>/dev/null || true)     # by name (a name filter needs the leading "/")
 CID() { docker info --format '{{json .ID}}' | python3 -c "import hashlib,json,sys; r=json.load(sys.stdin); h=hashlib.sha256(('ai-security-labs:'+r).encode()).hexdigest().upper()[:12]; print('-'.join(h[i:i+4] for i in range(0,12,4)))"; }

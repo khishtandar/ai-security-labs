@@ -33,6 +33,9 @@ The same options work as environment variables: `LAB_CODE`, `LAB_DOCKER_ID`, `LA
 
 It deletes no lab data. Run it again any time to upgrade.
 
+On a copy of an older lab machine, it also removes the old lab's containers (their data stays) and switches off that
+machine's nightly backup jobs (commented out in crontab, not deleted), so the copy doesn't push to the original's repository.
+
 ## What you need
 
 - Ubuntu or Debian (other Linux: install Docker first), x86 or ARM
