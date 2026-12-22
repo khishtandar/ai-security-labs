@@ -1,8 +1,13 @@
 {
- "version": "0.2.21",
+ "version": "0.2.22",
  "date": "2026-12-21",
  "changes": [
-  "The lab images are rebuilt from 0.2.20's code, so every lab file in them carries the new licence's copyright line. The labs work as before."
+  "New lab B.3, Make a video (8-bit): a small image model (BK-SDM-Small) draws a 10-second 8-bit clip from your words, on the CPU; with the AI label, the prompt check and the cost of one request.",
+  "New lab B.5, Customise a model: one task done four ways (instructions, examples, RAG, LoRA fine-tuning of SmolLM2-135M) with real numbers.",
+  "Both models come as Docker Hub downloads with their licences (CreativeML Open RAIL-M, Apache 2.0) and work offline like every lab.",
+  "A lab's first start shows a progress panel: everything it downloads (models and containers), each one's progress, and one overall bar.",
+  "Every lab's Guide starts with \"Understand it first\" (what it is, why it matters, its parts, the words, step by step, the real world) and links the deck slides that teach its ideas; every page step has its part in the Guide.",
+  "The course deck has 19 new slides: theory for video generation, prompting techniques, fine-tuning and LoRA, better retrieval, tracing, evaluation, and cost and resilience, plus slides for the six newest labs."
  ],
- "image": "khishtandar/ai-security-labs@sha256:f420193b961b7f0f8302bf4ba778ac5befbac44e93bf5c0bf47a32c2ea970916"
+ "image": "khishtandar/ai-security-labs@sha256:2c84e7f86e8ad6495cc6ef0750089c55934952b0fae4bbfada2e4fed151f9134"
 }

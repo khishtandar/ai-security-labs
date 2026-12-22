@@ -13,10 +13,10 @@ the licence and the signed version files are what's here.
 
 ## The labs
 
-40 labs in 12 parts:
+42 labs in 12 parts:
 
 - **A · How AI works**: Spam filter (classic ML) · How an LLM works
-- **B · A real model**: A real model · Prompt injection in pictures · Prompt and context techniques
+- **B · A real model**: A real model · Prompt injection in pictures · Make a video (8-bit) · Prompt and context techniques · Customise a model: prompt, RAG or fine-tune
 - **C · Apps vs agents**: AI app vs AI agent · What an agent is made of: model, harness, tools
 - **D · Your data (RAG)**: RAG · Zero-click data theft · Customers sharing one vector database · Better retrieval
 - **E · Tools: MCP & skills**: Agent, tools and MCP · MCP servers and the gateway · MCP rug pull and tool permissions · Agent skills vs MCP
@@ -28,7 +28,7 @@ the licence and the signed version files are what's here.
 - **K · SecOps & offence**: AI SOC assistant · Attacks with AI
 - **L · Capstone & report**: AI incident response (capstone) · Report
 
-Plus a 271-slide course deck that the labs follow (in the lab: **Deck**).
+Plus a 290-slide course deck that the labs follow (in the lab: **Deck**).
 
 ## What you need
 
