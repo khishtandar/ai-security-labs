@@ -1,10 +1,11 @@
 {
- "version": "0.2.26",
+ "version": "0.2.27",
  "date": "2026-12-22",
  "changes": [
-  "A tidier screen. The left menu hides by itself (move the mouse to the left edge; \ud83d\udccc pins it open), with the search at the top, then Start here, the Course deck and \u2699 Lab settings. Lab settings slides out with Auto / Light / Dark first, Under the hood, Updates, Disk & downloads, Model engine, Full labs & licence, every tool page (Passwords, Tools with a login, Code & config, Connections\u2026), and Stop all labs last. Shut down is now Stop all labs (it still offers to shut everything down). The top row of the bar is gone on wide screens, and the tours follow the new places.",
-  "Unlocking the full labs now always brings in the full labs' pages: before, an unlock to the same version number kept the free edition's pages.",
-  "Full edition: each lab start checks the access code with Docker Hub, so starting a lab needs internet, and a code the course owner withdraws stops the labs."
+  "A new first page: what the lab is for, what it covers (every stage and lab), how a lab works, and a Start here button. It recommends beginning with Lab B.1 (A real model); stage A is the theory behind it.",
+  "Start here from the first page shows the menu and Lab settings, then carries on in Lab B.1 with the parts of a lab, and ends by offering that lab's own tour.",
+  "A new logo, also as the browser tab icon.",
+  "After an update, What's new opens by itself once (no button in the menu)."
  ],
- "image": "khishtandar/ai-security-labs@sha256:8197a44df37da5ee6e3413de90f6f4704fd16a834ab27c27f318421907fc7107"
+ "image": "khishtandar/ai-security-labs@sha256:2e40f0179a3e536466b256a6ee21ee660f937f7de89bc236b21398f8fe75bbd1"
 }
