@@ -5,7 +5,10 @@
 #   sudo bash install-lab.sh --code ASL1....                   ...and unlock the full labs with a personal access code
 #   sudo bash install-lab.sh --docker-id <uuid> --code ASL1... a new machine whose code was made in advance for that Docker ID
 #   options: --no-lan (don't open the lab on this machine's network address)
-#            --remove-old  for a copy of an old lab machine you're handing over: before installing, ALSO deletes every Docker
+#            (default on a copy of an old lab machine, i.e. one with the old lab's containers, an ~/AI-security folder or its
+#            backup jobs; nothing is removed on any other machine)
+#            --keep-old    keep the old machine's files and data even on a copy
+#            --remove-old  force the cleanup below even without those traces. The cleanup, before installing: deletes every Docker
 #                          container, image and volume that isn't this lab's, empties the user's home folder (keeps only
 #                          .bashrc, .profile, .bash_logout, .ssh/authorized_keys and .ssh/known_hosts), switches off and
 #                          removes system services that run a program from the home folder, switches off the user's
@@ -14,7 +17,7 @@
 #            --remove-package NAME   uninstall a package (apt purge); repeat for more
 #            --this-is-a-copy        run even though the machine has the labs' release key (a copy of the machine they're
 #                                    built on: with --remove-old the key is deleted with the rest of the home folder)
-#   the same as environment variables: LAB_CODE, LAB_DOCKER_ID, LAB_NO_LAN=1, LAB_REMOVE_OLD=1
+#   the same as environment variables: LAB_CODE, LAB_DOCKER_ID, LAB_NO_LAN=1, LAB_REMOVE_OLD=1, LAB_KEEP_OLD=1
 #
 # What it does, in order (it never asks; it explains what it did at the end):
 #   1. Docker: installs Docker Engine from Docker's own packages if it's missing, starts it, and adds the user to the
@@ -33,13 +36,14 @@ set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then exec sudo -E bash "$0" "$@"; fi     # it installs Docker and may set Docker's ID: needs root
 CODE="${LAB_CODE:-}"; DOCKER_ID="${LAB_DOCKER_ID:-}"; LAN=1; [ "${LAB_NO_LAN:-}" = "1" ] && LAN=0
-REMOVE_OLD=0; [ "${LAB_REMOVE_OLD:-}" = "1" ] && REMOVE_OLD=1; PKGS=(); COPY=0
+REMOVE_OLD=auto; [ "${LAB_REMOVE_OLD:-}" = "1" ] && REMOVE_OLD=1; [ "${LAB_KEEP_OLD:-}" = "1" ] && REMOVE_OLD=0; PKGS=(); COPY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --code) CODE="${2:-}"; shift 2;;
     --docker-id) DOCKER_ID="${2:-}"; shift 2;;
     --no-lan) LAN=0; shift;;
     --remove-old) REMOVE_OLD=1; shift;;
+    --keep-old) REMOVE_OLD=0; shift;;
     --this-is-a-copy) COPY=1; shift;;
     --remove-package) PKGS+=("${2:-}"); shift 2;;
     *) echo "unknown option: $1 (see the top of this script)"; exit 2;;
@@ -112,9 +116,17 @@ for u in "${USER_NAME:-root}" root; do
   fi
 done
 
-# ---- 2c. --remove-old: the old machine's leftovers (before the install, so the lab's own files are never touched) ----
+# ---- 2c. the old machine's leftovers (the default on a copy of an old lab machine; before the install, so the lab's own
+#      files are never touched). A machine is a copy if it has traces of the old lab: its containers or volumes (compose
+#      project "tiny-llm"), an ~/AI-security folder, or its backup jobs in crontab. --keep-old skips it, --remove-old forces it.
+if [ "$REMOVE_OLD" = auto ]; then
+  REMOVE_OLD=0
+  { [ -n "$OLD" ] || [ -n "$(docker volume ls -q --filter label=com.docker.compose.project=tiny-llm)" ] || [ -d "$USER_HOME/AI-security" ] ||
+    grep -q 'AI-security/backup\.sh' <<< "$(crontab -u "${USER_NAME:-root}" -l 2>/dev/null || true)"; } && REMOVE_OLD=1
+  [ $REMOVE_OLD = 1 ] && note "This machine is a copy of an old lab machine, so its old files were removed (run with --keep-old to keep them)."
+fi
 if [ $REMOVE_OLD = 1 ]; then
-  say "2c. Removing the old machine's leftovers (--remove-old)"
+  say "2c. Removing the old machine's leftovers"
   KEEP_C="^/?(ai-security-labs|lab-lan)$"
   for c in $(docker ps -aq); do
     n=$(docker inspect -f '{{.Name}}' "$c"); p=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$c")
