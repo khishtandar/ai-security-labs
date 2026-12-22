@@ -1,9 +1,11 @@
 {
- "version": "0.2.24",
+ "version": "0.2.25",
  "date": "2026-12-22",
  "changes": [
-  "Lab B.4 (Prompt and context techniques) has the Lab B.1 design: the work area on top with a step bar, Explain this step, Show me for each step, and its own lab tour.",
-  "Lab B.4: the question boxes wrap and grow with long questions; step 2's 1B / 3B choice now really switches the model."
+  "New lab B.6, Langfuse: prompts and traces. The real Langfuse (open source, self-hosted) with a support bot that takes its prompt from it: sign in, see prompt versions and labels, follow a trace, change production as an insider with no deploy, roll back, and mask personal data in traces. Login on the Passwords page; Langfuse is also on the Tools page.",
+  "Lab B.4 step 4 names Langfuse as the open-source prompt management tool.",
+  "The course deck has a slide on prompt management (versions, labels, traces) and Lab B.6's two slides.",
+  "Updates now add the passwords of new labs to your lab's settings automatically."
  ],
- "image": "khishtandar/ai-security-labs@sha256:a8868fd48b1723237dceace81a440e070b553ad6f2126516354dd43bdd342095"
+ "image": "khishtandar/ai-security-labs@sha256:d28d1ee1d1638936c459118de8ed494737cb6f471e564c501f3eb5e157cf15f3"
 }
