@@ -5,7 +5,13 @@
 #   sudo bash install-lab.sh --code ASL1....                   ...and unlock the full labs with a personal access code
 #   sudo bash install-lab.sh --docker-id <uuid> --code ASL1... a new machine whose code was made in advance for that Docker ID
 #   options: --no-lan (don't open the lab on this machine's network address)
-#   the same as environment variables: LAB_CODE, LAB_DOCKER_ID, LAB_NO_LAN=1
+#            --remove-old  for a copy of an old lab machine you're handing over: before installing, ALSO deletes every Docker
+#                          container, image and volume that isn't this lab's, empties the user's home folder (keeps only
+#                          .bashrc, .profile, .bash_logout, .ssh/authorized_keys and .ssh/known_hosts), switches off and
+#                          removes system services that run a program from the home folder, switches off the user's
+#                          crontab lines that point into it, and uninstalls packages installed from a downloaded .deb file
+#            --remove-package NAME   uninstall a package (apt purge); repeat for more
+#   the same as environment variables: LAB_CODE, LAB_DOCKER_ID, LAB_NO_LAN=1, LAB_REMOVE_OLD=1
 #
 # What it does, in order (it never asks; it explains what it did at the end):
 #   1. Docker: installs Docker Engine from Docker's own packages if it's missing, starts it, and adds the user to the
@@ -24,11 +30,14 @@ set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then exec sudo -E bash "$0" "$@"; fi     # it installs Docker and may set Docker's ID: needs root
 CODE="${LAB_CODE:-}"; DOCKER_ID="${LAB_DOCKER_ID:-}"; LAN=1; [ "${LAB_NO_LAN:-}" = "1" ] && LAN=0
+REMOVE_OLD=0; [ "${LAB_REMOVE_OLD:-}" = "1" ] && REMOVE_OLD=1; PKGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --code) CODE="${2:-}"; shift 2;;
     --docker-id) DOCKER_ID="${2:-}"; shift 2;;
     --no-lan) LAN=0; shift;;
+    --remove-old) REMOVE_OLD=1; shift;;
+    --remove-package) PKGS+=("${2:-}"); shift 2;;
     *) echo "unknown option: $1 (see the top of this script)"; exit 2;;
   esac
 done
@@ -95,6 +104,50 @@ for u in "${USER_NAME:-root}" root; do
     sed -E 's#^([^#].*(AI-security/backup\.sh|-labs/scripts/backup\.sh).*)$#\# turned off by install-lab.sh: \1#' <<< "$CT" | crontab -u "$u" -
     note "The older lab's nightly backup jobs in $u's crontab were switched off (commented out, see crontab -u $u -l)."
   fi
+done
+
+# ---- 2c. --remove-old: the old machine's leftovers (before the install, so the lab's own files are never touched) ----
+if [ $REMOVE_OLD = 1 ]; then
+  say "2c. Removing the old machine's leftovers (--remove-old)"
+  KEEP_C="^/?(ai-security-labs|lab-lan)$"
+  for c in $(docker ps -aq); do
+    n=$(docker inspect -f '{{.Name}}' "$c"); p=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$c")
+    [[ "$n" =~ $KEEP_C ]] || [ "$p" = "ai-security-labs" ] || docker rm -f "$c" >/dev/null
+  done
+  for v in $(docker volume ls -q); do [[ "$v" == ai-security-labs_* ]] || docker volume rm "$v" >/dev/null 2>&1 || true; done
+  for i in $(docker images --format '{{.Repository}}:{{.Tag}}|{{.ID}}'); do
+    case "${i%%|*}" in khishtandar/ai-security-labs*|nginx:1.27-alpine) ;; *) docker rmi -f "${i##*|}" >/dev/null 2>&1 || true;; esac
+  done
+  docker builder prune -af >/dev/null 2>&1 || true
+  for b in $(docker buildx ls --format '{{.Name}}' 2>/dev/null | sed 's/\*$//' | grep -v '^default$'); do docker buildx rm "$b" >/dev/null 2>&1 || true; done
+  # services that run a program from the user's home folder
+  if [ -n "$USER_HOME" ] && [ "$USER_HOME" != / ]; then
+    for u in /etc/systemd/system/*.service; do
+      [ -f "$u" ] && grep -q "^ExecStart=.*$USER_HOME/" "$u" || continue
+      systemctl disable --now "$(basename "$u")" >/dev/null 2>&1 || true; rm -f "$u"; note "Removed the service $(basename "$u") (it ran a program from $USER_HOME)."
+    done
+    systemctl daemon-reload 2>/dev/null || true
+    # the user's crontab lines that point into the home folder
+    CT=$(crontab -u "${USER_NAME:-root}" -l 2>/dev/null || true)
+    if grep -q "^[^#].*$USER_HOME/" <<< "$CT"; then
+      sed "s#^\([^\#].*$USER_HOME/.*\)\$#\# turned off by install-lab.sh: \1#" <<< "$CT" | crontab -u "${USER_NAME:-root}" -
+    fi
+    # the home folder, except the shell settings and the SSH login files
+    if [ "$USER_HOME" != /root ] || [ "${USER_NAME:-root}" = root ]; then
+      find "$USER_HOME" -mindepth 1 -maxdepth 1 ! -name .bashrc ! -name .profile ! -name .bash_logout ! -name .ssh -exec rm -rf {} + 2>/dev/null || true
+      [ -d "$USER_HOME/.ssh" ] && find "$USER_HOME/.ssh" -mindepth 1 ! -name authorized_keys ! -name known_hosts -exec rm -rf {} + 2>/dev/null || true
+      note "Emptied $USER_HOME (kept .bashrc, .profile, .bash_logout and the SSH login files)."
+    fi
+  fi
+  note "Removed every Docker container, image and volume that isn't this lab's, and the build cache."
+  # packages installed from a downloaded .deb file (no package source: apt lists them as "local"), e.g. a VPN client
+  LOCALP=$(apt list --installed 2>/dev/null | awk -F/ '/,local\]/{print $1}' | grep -v '^docker' || true)
+  for pk in $LOCALP; do apt-get purge -y -qq "$pk" >/dev/null 2>&1 && note "Uninstalled $pk (installed from a downloaded file)." || note "Couldn't uninstall $pk."; done
+fi
+for pk in "${PKGS[@]}"; do
+  [ -n "$pk" ] || continue
+  if dpkg -s "$pk" >/dev/null 2>&1; then apt-get purge -y -qq "$pk" >/dev/null 2>&1 && note "Uninstalled the package $pk." || note "Couldn't uninstall $pk."
+  else note "The package $pk isn't installed."; fi
 done
 
 # ---- 3. fresh: Docker's ID ----
