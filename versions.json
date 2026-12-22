@@ -1,11 +1,8 @@
 {
- "version": "0.2.27",
+ "version": "0.2.28",
  "date": "2026-12-22",
  "changes": [
-  "A new first page: what the lab is for, what it covers (every stage and lab), how a lab works, and a Start here button. It recommends beginning with Lab B.1 (A real model); stage A is the theory behind it.",
-  "Start here from the first page shows the menu and Lab settings, then carries on in Lab B.1 with the parts of a lab, and ends by offering that lab's own tour.",
-  "A new logo, also as the browser tab icon.",
-  "After an update, What's new opens by itself once (no button in the menu)."
+  "Ask AI can open in its own window (\u29c9), so it stays put while you move between labs. On the lab pages it now comes back faster, without re-checking the model each time, and keeps a half-typed question."
  ],
- "image": "khishtandar/ai-security-labs@sha256:2e40f0179a3e536466b256a6ee21ee660f937f7de89bc236b21398f8fe75bbd1"
+ "image": "khishtandar/ai-security-labs@sha256:498a624c6f5ffbf70f21bae9435d1e57548a6267203fe3ba42265fb4590494a2"
 }
