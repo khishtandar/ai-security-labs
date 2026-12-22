@@ -1,8 +1,9 @@
 {
- "version": "0.2.23",
+ "version": "0.2.24",
  "date": "2026-12-22",
  "changes": [
-  "Lab B.1's Guide goes straight to the full step-by-step guide (no quick guide): its chat bar has Show me and Explain this step for each step."
+  "Lab B.4 (Prompt and context techniques) has the Lab B.1 design: the work area on top with a step bar, Explain this step, Show me for each step, and its own lab tour.",
+  "Lab B.4: the question boxes wrap and grow with long questions; step 2's 1B / 3B choice now really switches the model."
  ],
- "image": "khishtandar/ai-security-labs@sha256:cfdd855e884647f650880a4d9ca1932ea550c47b1d82c72075924a4a8049d4e1"
+ "image": "khishtandar/ai-security-labs@sha256:a8868fd48b1723237dceace81a440e070b553ad6f2126516354dd43bdd342095"
 }
