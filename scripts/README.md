@@ -2,11 +2,17 @@
 
 Installs or upgrades AI Security Labs on Ubuntu or Debian. No questions.
 
+**1. Install** (at the end it prints this machine's **Computer ID**):
+
+```
+curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/scripts/install-lab.sh | sudo bash
+```
+
+**2. Unlock the full labs**: send the Computer ID to the course owner. With the access code you get back, either paste it in the lab (**Lab settings > Full labs & licence**) or run:
+
 ```
 curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/scripts/install-lab.sh | sudo bash -s -- --code ASL1...
 ```
-
-Leave out `--code` to unlock later in the lab (**Lab settings > Full labs & licence**).
 
 | Option | |
 |---|---|
