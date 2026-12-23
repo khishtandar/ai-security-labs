@@ -19,8 +19,8 @@
 #      docker group (so they can use Docker without sudo after logging in again).
 #   2. An older lab install on this machine (compose project "tiny-llm"): its containers are removed so they
 #      don't hold the lab's ports. Its volumes, images and files stay.
-#   3. Fresh install only: with --docker-id, sets Docker's ID first (the computer ID an access code was made for).
-#      An existing install never gets a new ID: its access code is tied to the old one.
+#   3. Fresh install only: gives Docker this machine's own ID (copies of a machine share one), or the one from --docker-id
+#      (the computer ID an access code was made for). An existing install keeps its ID: its access code is tied to it.
 #   4. Fresh: installs the lab (docker run ... khishtandar/ai-security-labs). Existing: starts it if stopped, then runs the
 #      lab's own signed update (the same as Lab settings > Updates), and waits for the new version.
 #   5. --code: unlocks the full labs. Passing a code means accepting the full edition's personal licence.
@@ -83,8 +83,6 @@ echo "Docker $(docker version --format '{{.Server.Version}}') is running."
 if [ -n "$USER_NAME" ] && [ "$USER_NAME" != root ] && ! grep -qw docker <<< "$(id -nG "$USER_NAME")"; then
   groupadd -f docker; usermod -aG docker "$USER_NAME"; note "$USER_NAME was added to the docker group: log out and in again to use Docker without sudo."
 fi
-FREE=$(df -BG --output=avail "$(docker info --format '{{.DockerRootDir}}')" 2>/dev/null | tail -1 | tr -dc 0-9)
-[ -n "$FREE" ] && [ "$FREE" -lt 40 ] && note "Only ${FREE} GB free for Docker: the labs need about 100 GB (40 GB to start)."
 
 # ---- 2. an older lab install (compose project "tiny-llm") ----
 OLD=$(docker ps -aq --filter label=com.docker.compose.project=tiny-llm)
@@ -150,25 +148,34 @@ if [ $REMOVE_OLD = 1 ]; then
   fi
   # packages installed from a downloaded .deb file (no package source: apt lists them as "local"), e.g. a VPN client
   LOCALP=$(apt list --installed 2>/dev/null | awk -F/ '/,local\]/{print $1}' | grep -v '^docker' || true)
-  for pk in $LOCALP; do apt-get purge -y -qq "$pk" >/dev/null 2>&1 && note "Uninstalled $pk (installed from a downloaded file)." || note "Couldn't uninstall $pk."; done
+  for pk in $LOCALP; do
+    for sv in $(dpkg -L "$pk" 2>/dev/null | grep -E '/systemd/system/[^/]+\.service$' | xargs -r -n1 basename); do systemctl disable --now "$sv" >/dev/null 2>&1 || true; done
+    pkill -f "/opt/$pk" 2>/dev/null || true
+    if apt-get purge -y -qq "$pk" >/dev/null 2>&1 || dpkg --purge --force-all "$pk" >/dev/null 2>&1; then note "Uninstalled $pk (installed from a downloaded file)."
+    else note "Couldn't uninstall $pk: run  sudo dpkg --purge --force-all $pk  to see why."; fi
+  done
 fi
+
+FREE=$(df -BG --output=avail "$(docker info --format '{{.DockerRootDir}}')" 2>/dev/null | tail -1 | tr -dc 0-9)
+[ -n "$FREE" ] && [ "$FREE" -lt 40 ] && note "Only ${FREE} GB free for Docker: the labs need about 100 GB (40 GB to start)."
 
 # ---- 3. fresh: Docker's ID ----
 EXISTING=$(docker inspect -f '{{.Id}}' "$NAME" 2>/dev/null || true)     # by name (a name filter needs the leading "/")
 CID() { docker info --format '{{json .ID}}' | python3 -c "import hashlib,json,sys; r=json.load(sys.stdin); h=hashlib.sha256(('ai-security-labs:'+r).encode()).hexdigest().upper()[:12]; print('-'.join(h[i:i+4] for i in range(0,12,4)))"; }
-if [ -n "$DOCKER_ID" ]; then
-  if [ -n "$EXISTING" ] || docker volume inspect "${NAME}_unlock" >/dev/null 2>&1; then
-    note "--docker-id was ignored: this machine already has the lab, and its access code is tied to its current ID."
-  elif [[ "$DOCKER_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
-    say "3. Setting Docker's ID (for the access code made in advance)"
-    ROOTDIR=$(docker info --format '{{.DockerRootDir}}')
-    systemctl stop docker docker.socket 2>/dev/null || snap stop docker 2>/dev/null || true
-    printf '%s' "$DOCKER_ID" > "$ROOTDIR/engine-id"
-    systemctl start docker 2>/dev/null || snap start docker 2>/dev/null || true
-    for _ in $(seq 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
-  else
-    note "--docker-id '$DOCKER_ID' doesn't look like 0b136f70-6d67-4cc8-b042-9597b64dae4b: ignored."
+# Every fresh install gets its own Docker ID (the computer ID access codes are made for): copies of a machine share one.
+if [ -n "$EXISTING" ] || docker volume inspect "${NAME}_unlock" >/dev/null 2>&1; then
+  [ -n "$DOCKER_ID" ] && note "--docker-id was ignored: this machine already has the lab, and its access code is tied to its current ID."
+else
+  if [ -n "$DOCKER_ID" ] && ! [[ "$DOCKER_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+    note "--docker-id '$DOCKER_ID' doesn't look like 0b136f70-6d67-4cc8-b042-9597b64dae4b: a new random ID was used instead."; DOCKER_ID=""
   fi
+  [ -z "$DOCKER_ID" ] && DOCKER_ID=$(python3 -c "import uuid; print(uuid.uuid4())")
+  say "3. Giving Docker this machine's own ID"
+  ROOTDIR=$(docker info --format '{{.DockerRootDir}}')
+  systemctl stop docker docker.socket 2>/dev/null || snap stop docker 2>/dev/null || pkill -x dockerd 2>/dev/null || true
+  sleep 2; printf '%s' "$DOCKER_ID" > "$ROOTDIR/engine-id"
+  systemctl start docker 2>/dev/null || snap start docker 2>/dev/null || (nohup dockerd >/var/log/dockerd.log 2>&1 &)
+  for _ in $(seq 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
 fi
 
 # ---- 4. install or upgrade ----
