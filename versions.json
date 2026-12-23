@@ -1,9 +1,9 @@
 {
- "version": "0.2.29",
+ "version": "0.2.30",
  "date": "2026-12-22",
  "changes": [
-  "Lab B.1 shows the Terminal again, right under the chat: every message the page sends to the model, the call the portal makes for you, the reply and the container's log.",
-  "Ask AI gives complete, cleaner answers: they're no longer cut off mid-sentence, it prefers the labs' own guides over slide text, and it uses Llama 3.2 3B, which sticks to the sources and keeps products apart."
+  "Ask AI answers the basics (what is AI, a token, an agent, RAG, MCP\u2026), how to use the lab (starting a lab, passwords, updates, unlocking, a slow model\u2026) and common security questions, and anything else from the model's own knowledge, marked as general knowledge.",
+  "Diagrams for Open WebUI, OpenClaw, Goose, OpenCode and Phoenix; every lab tour now covers every step; texts point to Lab settings for the SSH terminal and the browser."
  ],
- "image": "khishtandar/ai-security-labs@sha256:bfca97f1e82e14a97d19b650c6fe0b0a1840da6e7cdcdda53266ed126448fafa"
+ "image": "khishtandar/ai-security-labs@sha256:be58203f13f04397f0941021fe3d45f5132d389f6ce12297a52bbc3e3bb844e5"
 }
