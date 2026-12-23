@@ -1,9 +1,8 @@
 {
- "version": "0.2.30",
+ "version": "0.2.31",
  "date": "2026-12-22",
  "changes": [
-  "Ask AI answers the basics (what is AI, a token, an agent, RAG, MCP\u2026), how to use the lab (starting a lab, passwords, updates, unlocking, a slow model\u2026) and common security questions, and anything else from the model's own knowledge, marked as general knowledge.",
-  "Diagrams for Open WebUI, OpenClaw, Goose, OpenCode and Phoenix; every lab tour now covers every step; texts point to Lab settings for the SSH terminal and the browser."
+  "Ask AI answers \"how do I use this lab?\" with the steps to follow (tour, guide, start, steps, flow and terminal, stop or reset), and on a lab page it also uses that lab's own guide."
  ],
- "image": "khishtandar/ai-security-labs@sha256:be58203f13f04397f0941021fe3d45f5132d389f6ce12297a52bbc3e3bb844e5"
+ "image": "khishtandar/ai-security-labs@sha256:83d8d29fd8bbf290134d57d2f42a9d73db1357b56f594faae1d55da215163c71"
 }
