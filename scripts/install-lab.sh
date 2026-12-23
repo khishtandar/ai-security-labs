@@ -1,23 +1,18 @@
 #!/bin/bash
 # install-lab.sh: install AI Security Labs, or upgrade it, on Ubuntu or Debian, with no questions.
 #
-#   sudo bash install-lab.sh                                   fresh install, or upgrade what's there
-#   sudo bash install-lab.sh --code ASL1....                   ...and unlock the full labs with a personal access code
-#   sudo bash install-lab.sh --docker-id <uuid> --code ASL1... a new machine whose code was made in advance for that Docker ID
-#   options: --no-lan (don't open the lab on this machine's network address)
-#            (default on a copy of an old lab machine, i.e. one with the old lab's containers, an ~/AI-security folder or its
-#            backup jobs; nothing is removed on any other machine)
-#            --keep-old    keep the old machine's files and data even on a copy
-#            --remove-old  force the cleanup below even without those traces. The cleanup, before installing: deletes every Docker
-#                          container, image and volume that isn't this lab's, empties the user's home folder (keeps only
-#                          .bashrc, .profile, .bash_logout, .ssh/authorized_keys and .ssh/known_hosts), switches off and
-#                          removes system services that run a program from the home folder, switches off the user's
-#                          crontab lines that point into it, and uninstalls packages installed from a downloaded .deb file
-#                          and logs out of Tailscale (a copy is still on the original owner's Tailscale network)
-#            --remove-package NAME   uninstall a package (apt purge); repeat for more
-#            --this-is-a-copy        run even though the machine has the labs' release key (a copy of the machine they're
-#                                    built on: with --remove-old the key is deleted with the rest of the home folder)
-#   the same as environment variables: LAB_CODE, LAB_DOCKER_ID, LAB_NO_LAN=1, LAB_REMOVE_OLD=1, LAB_KEEP_OLD=1
+#   sudo bash install-lab.sh                          install, or upgrade what's there
+#   sudo bash install-lab.sh --code ASL1....          ...and unlock the full labs with a personal access code
+#   options: --docker-id <uuid>  fresh install only: Docker's ID, for an access code made in advance for that ID
+#            --keep-old          on a copy of an old lab machine, keep its old files (by default they are removed)
+#            --no-lan            don't open the lab on this machine's network address
+#   (environment variables: LAB_CODE, LAB_DOCKER_ID, LAB_KEEP_OLD=1, LAB_NO_LAN=1)
+#
+# On a copy of an old lab machine (it has the old lab's containers, an ~/AI-security folder or its backup jobs) it first
+# removes the old machine's files: every Docker container, image and volume that isn't this lab's, everything in the user's
+# home folder (keeps .bashrc, .profile, .bash_logout, .ssh/authorized_keys, .ssh/known_hosts), services that run a program
+# from the home folder, the user's crontab lines that point into it, packages installed from a downloaded .deb file, and
+# its Tailscale login. On any other machine nothing is removed.
 #
 # What it does, in order (it never asks; it explains what it did at the end):
 #   1. Docker: installs Docker Engine from Docker's own packages if it's missing, starts it, and adds the user to the
@@ -36,28 +31,19 @@ set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then exec sudo -E bash "$0" "$@"; fi     # it installs Docker and may set Docker's ID: needs root
 CODE="${LAB_CODE:-}"; DOCKER_ID="${LAB_DOCKER_ID:-}"; LAN=1; [ "${LAB_NO_LAN:-}" = "1" ] && LAN=0
-REMOVE_OLD=auto; [ "${LAB_REMOVE_OLD:-}" = "1" ] && REMOVE_OLD=1; [ "${LAB_KEEP_OLD:-}" = "1" ] && REMOVE_OLD=0; PKGS=(); COPY=0
+REMOVE_OLD=auto; [ "${LAB_KEEP_OLD:-}" = "1" ] && REMOVE_OLD=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --code) CODE="${2:-}"; shift 2;;
     --docker-id) DOCKER_ID="${2:-}"; shift 2;;
     --no-lan) LAN=0; shift;;
-    --remove-old) REMOVE_OLD=1; shift;;
     --keep-old) REMOVE_OLD=0; shift;;
-    --this-is-a-copy) COPY=1; shift;;
-    --remove-package) PKGS+=("${2:-}"); shift 2;;
+    --remove-old|--this-is-a-copy) shift;;                          # older options: no longer needed
+    --remove-package) shift 2;;
     *) echo "unknown option: $1 (see the top of this script)"; exit 2;;
   esac
 done
 USER_NAME="${SUDO_USER:-}"; [ -z "$USER_NAME" ] && USER_NAME="$(logname 2>/dev/null || true)"
-# Safety: never on the machine the labs are built on (it has the release key).
-if [ "$COPY" != 1 ]; then
-  for h in /root /home/*; do
-    if [ -e "$h/.config/ai-security-labs/release-key.pem" ]; then
-      echo "This machine has the release key ($h/.config/ai-security-labs/release-key.pem): this is the machine the labs are built on. Stopped, nothing changed. On a copy of that machine, add --this-is-a-copy."; exit 1
-    fi
-  done
-fi
 USER_HOME="$(getent passwd "${USER_NAME:-root}" | cut -d: -f6)"; [ -z "$USER_HOME" ] && USER_HOME=/root
 export DEBIAN_FRONTEND=noninteractive
 NAME=ai-security-labs; IMAGE=khishtandar/ai-security-labs; URL=http://127.0.0.1:8000
@@ -118,12 +104,12 @@ done
 
 # ---- 2c. the old machine's leftovers (the default on a copy of an old lab machine; before the install, so the lab's own
 #      files are never touched). A machine is a copy if it has traces of the old lab: its containers or volumes (compose
-#      project "tiny-llm"), an ~/AI-security folder, or its backup jobs in crontab. --keep-old skips it, --remove-old forces it.
+#      project "tiny-llm"), an ~/AI-security folder, or its backup jobs in crontab. --keep-old skips it.
 if [ "$REMOVE_OLD" = auto ]; then
   REMOVE_OLD=0
   { [ -n "$OLD" ] || [ -n "$(docker volume ls -q --filter label=com.docker.compose.project=tiny-llm)" ] || [ -d "$USER_HOME/AI-security" ] ||
     grep -q 'AI-security/backup\.sh' <<< "$(crontab -u "${USER_NAME:-root}" -l 2>/dev/null || true)"; } && REMOVE_OLD=1
-  [ $REMOVE_OLD = 1 ] && note "This machine is a copy of an old lab machine, so its old files were removed (run with --keep-old to keep them)."
+  [ $REMOVE_OLD = 1 ] && note "This machine is a copy of an old lab machine, so its old files were removed (--keep-old keeps them)."
 fi
 if [ $REMOVE_OLD = 1 ]; then
   say "2c. Removing the old machine's leftovers"
@@ -166,11 +152,6 @@ if [ $REMOVE_OLD = 1 ]; then
   LOCALP=$(apt list --installed 2>/dev/null | awk -F/ '/,local\]/{print $1}' | grep -v '^docker' || true)
   for pk in $LOCALP; do apt-get purge -y -qq "$pk" >/dev/null 2>&1 && note "Uninstalled $pk (installed from a downloaded file)." || note "Couldn't uninstall $pk."; done
 fi
-for pk in "${PKGS[@]}"; do
-  [ -n "$pk" ] || continue
-  if dpkg -s "$pk" >/dev/null 2>&1; then apt-get purge -y -qq "$pk" >/dev/null 2>&1 && note "Uninstalled the package $pk." || note "Couldn't uninstall $pk."
-  else note "The package $pk isn't installed."; fi
-done
 
 # ---- 3. fresh: Docker's ID ----
 EXISTING=$(docker inspect -f '{{.Id}}' "$NAME" 2>/dev/null || true)     # by name (a name filter needs the leading "/")

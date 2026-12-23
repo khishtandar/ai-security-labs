@@ -18,20 +18,23 @@ curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/s
 |---|---|
 | `--code ASL1...` | Unlocks the full labs with your access code. Passing a code means you accept the full edition's personal licence. |
 | `--docker-id <uuid>` | Fresh installs only: sets Docker's ID, for an access code that was made in advance for that ID. |
+| `--keep-old` | On a copy of an old lab machine, keeps its old files (see below). |
 | `--no-lan` | Keeps the lab reachable only on this machine (use the SSH tunnel from another computer). |
-| *(default on a copy)* | On a copy of an old lab machine (it has the old lab's containers, an `~/AI-security` folder or its backup jobs), the script first removes the old machine's leftovers: every Docker container, image and volume that isn't this lab's, **everything in the user's home folder** (keeps only `.bashrc`, `.profile`, `.bash_logout` and the SSH login files `authorized_keys` and `known_hosts`), system services that run a program from the home folder, the user's crontab lines that point into it, packages installed from a downloaded `.deb` file, and its Tailscale login. On any other machine nothing is removed. |
-| `--keep-old` | Keeps the old machine's files and data, even on a copy. |
-| `--remove-old` | Does the cleanup even on a machine without those traces. |
-| `--remove-package NAME` | Uninstalls a package by name (repeat for more). |
-| `--this-is-a-copy` | Runs even on a machine that has the labs' release key, i.e. a copy of the machine the labs are built on (with `--remove-old` the key is deleted with the home folder). |
 
-The same options work as environment variables: `LAB_CODE`, `LAB_DOCKER_ID`, `LAB_NO_LAN=1`, `LAB_REMOVE_OLD=1`, `LAB_KEEP_OLD=1`.
+The same options work as environment variables: `LAB_CODE`, `LAB_DOCKER_ID`, `LAB_KEEP_OLD=1`, `LAB_NO_LAN=1`.
 
-A copy of an old lab machine, cleaned and unlocked in one go:
+### On a copy of an old lab machine
 
-```
-curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/scripts/install-lab.sh | sudo bash -s -- --this-is-a-copy --code ASL1...
-```
+If the machine has traces of the old lab (its containers, an `~/AI-security` folder, or its backup jobs), the script first
+removes the old machine's files, then installs a fresh lab:
+
+- every Docker container, image and volume that isn't this lab's
+- **everything in the user's home folder**, except `.bashrc`, `.profile`, `.bash_logout` and the SSH login files (`authorized_keys`, `known_hosts`)
+- system services that run a program from the home folder, and the user's crontab lines that point into it
+- packages installed from a downloaded `.deb` file
+- its Tailscale login
+
+Run it logged in as the copied user, so that user's home folder is the one cleaned. On any other machine nothing is removed.
 
 ## What it does
 
@@ -43,9 +46,6 @@ curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/s
 6. **Summary**: prints the address, the version and edition, the computer ID, and what it did.
 
 On a normal machine it deletes no data. Run it again any time to upgrade.
-
-On a copy of an older lab machine, it also removes the old lab's containers (their data stays) and switches off that
-machine's nightly backup jobs (commented out in crontab, not deleted), so the copy doesn't push to the original's repository.
 
 ## What you need
 
