@@ -1,9 +1,8 @@
 {
- "version": "0.2.38",
+ "version": "0.2.39",
  "date": "2026-12-23",
  "changes": [
-  "Ask AI explains more: questions about an idea get 2-3 short paragraphs (what it is, why it matters, an example and the lab that shows it); questions about using the lab stay short. Better answers to \"how do I stop prompt injection?\" and no made-up lab numbers.",
-  "The Explain this step panel no longer opens under Ask AI: Ask AI moves aside, or the panel opens next to it when Ask AI is docked."
+  "Ask AI has a getting-started answer: ask \"How do I get started with this lab?\" (now the first example) and it gives the steps at once, with links: the Start here tour, the course deck from Stage A, then Lab B.1 step by step. It works even before Lab B.1 is running."
  ],
- "image": "khishtandar/ai-security-labs@sha256:608e8007867227960a5076db3f9b09fcf5e563c602a9272e8ae4cb8f9bb874ed"
+ "image": "khishtandar/ai-security-labs@sha256:3480cdc399df36b032978ebd682a6c469083768ec3b8be166af395d7b2fbd87e"
 }
