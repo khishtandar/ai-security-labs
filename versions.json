@@ -1,8 +1,8 @@
 {
- "version": "0.2.39",
+ "version": "0.2.40",
  "date": "2026-12-23",
  "changes": [
-  "Ask AI has a getting-started answer: ask \"How do I get started with this lab?\" (now the first example) and it gives the steps at once, with links: the Start here tour, the course deck from Stage A, then Lab B.1 step by step. It works even before Lab B.1 is running."
+  "Ask AI knows which lab and step you're on: questions like \"why was my message blocked?\" or \"what do I do in this step?\" are answered about that lab. Questions that name another lab, or general ones like \"what is RAG?\", are answered as before."
  ],
- "image": "khishtandar/ai-security-labs@sha256:3480cdc399df36b032978ebd682a6c469083768ec3b8be166af395d7b2fbd87e"
+ "image": "khishtandar/ai-security-labs@sha256:b67865de8eaa6dda148c2d7dfbc6f4dee2acc8d33f7dc72a56fa28f4a59a82fb"
 }
