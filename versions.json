@@ -1,11 +1,8 @@
 {
- "version": "0.2.33",
+ "version": "0.2.34",
  "date": "2026-12-23",
  "changes": [
-  "Every lab in the Lab B.1 look: one work box with a step bar (Explain this step, Show me), a resize handle and the step cards below. Classic look in the lab row switches back, to compare.",
-  "User view sites for 8 more labs (B.3, B.4, B.5, B.6, D.4, E.4, I.7, I.8), each with its How to use this site guide.",
-  "Ask AI gives better answers: which lab covers a topic, this lab, a step, a slide, comparisons, and the tools (Langfuse, LiteLLM, Phoenix and more); off-topic questions get a general-knowledge answer.",
-  "A pop-up when a new version is out, with what's new and a button to the update."
+  "Every User view site now has its How to use this site guide: what it is, how to start, and use cases with what to try, what you'll see and the lesson."
  ],
- "image": "khishtandar/ai-security-labs@sha256:e4dd2ab826fc4389db875b72d576e5755a57e41858433f6841b6d9ce3ab0045d"
+ "image": "khishtandar/ai-security-labs@sha256:7e01046fec5b235c1c5d119c46171b18f9af9a5ee14c056e9985dfe5e465e8ce"
 }
