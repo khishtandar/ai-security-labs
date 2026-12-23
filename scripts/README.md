@@ -1,62 +1,18 @@
 # install-lab.sh
 
-Installs AI Security Labs on Ubuntu or Debian, or upgrades an existing install. It never asks a question.
-
-## Run it
-
-```
-curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/scripts/install-lab.sh | sudo bash
-```
-
-With a personal access code for the full labs:
+Installs or upgrades AI Security Labs on Ubuntu or Debian. No questions.
 
 ```
 curl -fsSL https://raw.githubusercontent.com/khishtandar/ai-security-labs/main/scripts/install-lab.sh | sudo bash -s -- --code ASL1...
 ```
 
-| Option | What it does |
+Leave out `--code` to unlock later in the lab (**Lab settings > Full labs & licence**).
+
+| Option | |
 |---|---|
-| `--code ASL1...` | Unlocks the full labs with your access code. Passing a code means you accept the full edition's personal licence. |
-| `--docker-id <uuid>` | Fresh installs only: sets Docker's ID, for an access code that was made in advance for that ID. |
-| `--keep-old` | On a copy of an old lab machine, keeps its old files (see below). |
-| `--no-lan` | Keeps the lab reachable only on this machine (use the SSH tunnel from another computer). |
+| `--code ASL1...` | unlock the full labs (accepts their personal licence) |
+| `--docker-id <uuid>` | fresh install: the Docker ID an access code was made for |
+| `--keep-old` | on a copy of an old lab machine, don't remove its old files |
+| `--no-lan` | reachable only on this machine |
 
-The same options work as environment variables: `LAB_CODE`, `LAB_DOCKER_ID`, `LAB_KEEP_OLD=1`, `LAB_NO_LAN=1`.
-
-### On a copy of an old lab machine
-
-If the machine has traces of the old lab (its containers, an `~/AI-security` folder, or its backup jobs), the script first
-removes the old machine's files, then installs a fresh lab:
-
-- every Docker container, image and volume that isn't this lab's
-- **everything in the user's home folder**, except `.bashrc`, `.profile`, `.bash_logout` and the SSH login files (`authorized_keys`, `known_hosts`)
-- system services that run a program from the home folder, and the user's crontab lines that point into it
-- packages installed from a downloaded `.deb` file
-- its Tailscale login
-
-Run it logged in as the copied user, so that user's home folder is the one cleaned. On any other machine nothing is removed.
-
-## What it does
-
-1. **Docker**: installs Docker Engine from Docker's own packages if it's missing, starts it, and adds you to the `docker` group.
-2. **Fresh machine**: installs the lab and waits until it answers.
-3. **Lab already installed**: starts it if needed and runs the lab's own signed update (the same as **Lab settings > Updates**). An existing install keeps its Docker ID, so its access code keeps working.
-4. **Access code**: unlocks the full labs.
-5. **Network**: opens the lab on this machine's address, so other computers on your network can use it. Use trusted networks only: some lab apps are vulnerable on purpose. It also saves an SSH tunnel command in `~/lab-tunnel.txt`.
-6. **Summary**: prints the address, the version and edition, the computer ID, and what it did.
-
-On a normal machine it deletes no data. Run it again any time to upgrade.
-
-## What you need
-
-- Ubuntu or Debian (other Linux: install Docker first), x86 or ARM
-- `sudo` (or run as root)
-- Internet for the downloads
-- About 100 GB of free disk (40 GB to start), 24-32 GB of memory
-
-## Afterwards
-
-- Open the address it prints (or `http://127.0.0.1:8000` on the machine itself).
-- Your passwords: **Lab settings > Passwords**.
-- Unlock later: **Lab settings > Full labs & licence**, or run the script again with `--code`.
-- Stop the network access: `docker rm -f lab-lan`
+On a copy of an old lab machine it first removes the old files: everything in the user's home folder except the shell and SSH login files, all other Docker data, and the old services, packages and logins. Run it as the copied user.
