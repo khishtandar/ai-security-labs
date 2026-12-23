@@ -1,8 +1,8 @@
 {
- "version": "0.2.34",
+ "version": "0.2.35",
  "date": "2026-12-23",
  "changes": [
-  "Every User view site now has its How to use this site guide: what it is, how to start, and use cases with what to try, what you'll see and the lesson."
+  "Ask AI starts Lab B.1 by itself when you ask a question and its model isn't running, says so, and answers as soon as the model is ready."
  ],
- "image": "khishtandar/ai-security-labs@sha256:7e01046fec5b235c1c5d119c46171b18f9af9a5ee14c056e9985dfe5e465e8ce"
+ "image": "khishtandar/ai-security-labs@sha256:28542a68eceb0f720482164c2fbdca1b6fbe1521eee83576e6826412aa39bded"
 }
