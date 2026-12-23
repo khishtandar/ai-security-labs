@@ -1,8 +1,9 @@
 {
- "version": "0.2.40",
+ "version": "0.2.41",
  "date": "2026-12-23",
  "changes": [
-  "Ask AI knows which lab and step you're on: questions like \"why was my message blocked?\" or \"what do I do in this step?\" are answered about that lab. Questions that name another lab, or general ones like \"what is RAG?\", are answered as before."
+  "Ask AI explains what you're testing: ask \"why was my message blocked?\" or \"explain the result\" on a lab page and it reads the result on screen (the checks, the Flow, the Terminal) and explains it.",
+  "The left menu opens by itself on the first page of a visit, so it's easy to find, then slides away as before."
  ],
- "image": "khishtandar/ai-security-labs@sha256:b67865de8eaa6dda148c2d7dfbc6f4dee2acc8d33f7dc72a56fa28f4a59a82fb"
+ "image": "khishtandar/ai-security-labs@sha256:2ab407032352a48e592370421147b2a1543836939f5e29c201dd5cf60a0c5a35"
 }
