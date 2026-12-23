@@ -1,8 +1,8 @@
 {
- "version": "0.2.35",
+ "version": "0.2.36",
  "date": "2026-12-23",
  "changes": [
-  "Ask AI starts Lab B.1 by itself when you ask a question and its model isn't running, says so, and answers as soon as the model is ready."
+  "Ask AI answers each new question on its own: an earlier question in the chat no longer hides the answer (\"what is RAG?\" after another question works). Follow-ups like \"how do I stop it?\" still use the earlier question."
  ],
- "image": "khishtandar/ai-security-labs@sha256:28542a68eceb0f720482164c2fbdca1b6fbe1521eee83576e6826412aa39bded"
+ "image": "khishtandar/ai-security-labs@sha256:1aad31a06fc6f5479d26b1d3e52575ab6a4c589e851f808e6efe0a3b151861b2"
 }
