@@ -1,10 +1,8 @@
 {
- "version": "0.2.44",
+ "version": "0.2.45",
  "date": "2026-12-26",
  "changes": [
-  "The Connections page shows for every container what it is made from, and which of its files you can change. The helper containers behind Langfuse are listed too.",
-  "The Code & config page also explains the containers that have no files to change, and why.",
-  "Small corrections on a few slides of the course deck."
+  "No new lab content in the free edition: this version keeps both editions on the same number."
  ],
- "image": "khishtandar/ai-security-labs@sha256:eb8c8ced8b6b4e0e345fc60bf5fe09e7ed7a16290e5f394acd91468fefb910f5"
+ "image": "khishtandar/ai-security-labs@sha256:b164797434adea5cf34fe2e75e2a628feaf89141518d7325125c2c88c54ae349"
 }
