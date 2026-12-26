@@ -1,9 +1,10 @@
 {
- "version": "0.2.43",
- "date": "2026-12-25",
+ "version": "0.2.44",
+ "date": "2026-12-26",
  "changes": [
-  "The course deck fits this edition: it shows only slides about labs and topics that you have here.",
-  "Two small fixes in the deck: the page numbers on the roadmap slide, and the list of labs now fits its page."
+  "The Connections page shows for every container what it is made from, and which of its files you can change. The helper containers behind Langfuse are listed too.",
+  "The Code & config page also explains the containers that have no files to change, and why.",
+  "Small corrections on a few slides of the course deck."
  ],
- "image": "khishtandar/ai-security-labs@sha256:d36e4011be62c98ab630cd32ba13453f6692905bff830eef7e7e86bcee04937b"
+ "image": "khishtandar/ai-security-labs@sha256:eb8c8ced8b6b4e0e345fc60bf5fe09e7ed7a16290e5f394acd91468fefb910f5"
 }
