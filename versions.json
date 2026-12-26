@@ -1,10 +1,9 @@
 {
- "version": "0.2.42",
+ "version": "0.2.43",
  "date": "2026-12-25",
  "changes": [
-  "Every page works on a phone: the lab pages, the User view sites and the course deck fit a small screen.",
-  "Screenshots open in the same window, with arrows to go to the next one and a close button.",
-  "The course deck is updated: new slides, including one about the ways to log in to coding agents."
+  "The course deck fits this edition: it shows only slides about labs and topics that you have here.",
+  "Two small fixes in the deck: the page numbers on the roadmap slide, and the list of labs now fits its page."
  ],
- "image": "khishtandar/ai-security-labs@sha256:658ab5dca949581d50a670657ae1185da04970510d5278b5cd53024e0e18b983"
+ "image": "khishtandar/ai-security-labs@sha256:d36e4011be62c98ab630cd32ba13453f6692905bff830eef7e7e86bcee04937b"
 }
