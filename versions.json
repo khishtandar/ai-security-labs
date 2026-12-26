@@ -1,9 +1,10 @@
 {
- "version": "0.2.41",
- "date": "2026-12-23",
+ "version": "0.2.42",
+ "date": "2026-12-25",
  "changes": [
-  "Ask AI explains what you're testing: ask \"why was my message blocked?\" or \"explain the result\" on a lab page and it reads the result on screen (the checks, the Flow, the Terminal) and explains it.",
-  "The left menu opens by itself on the first page of a visit, so it's easy to find, then slides away as before."
+  "Every page works on a phone: the lab pages, the User view sites and the course deck fit a small screen.",
+  "Screenshots open in the same window, with arrows to go to the next one and a close button.",
+  "The course deck is updated: new slides, including one about the ways to log in to coding agents."
  ],
- "image": "khishtandar/ai-security-labs@sha256:2ab407032352a48e592370421147b2a1543836939f5e29c201dd5cf60a0c5a35"
+ "image": "khishtandar/ai-security-labs@sha256:658ab5dca949581d50a670657ae1185da04970510d5278b5cd53024e0e18b983"
 }

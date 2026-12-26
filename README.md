@@ -28,7 +28,7 @@ the licence and the signed version files are what's here.
 - **K · SecOps & offence**: AI SOC assistant · Attacks with AI
 - **L · Capstone & report**: AI incident response (capstone) · Report
 
-Plus a 293-slide course deck that the labs follow (in the lab: **Deck**).
+Plus a 300-slide course deck that the labs follow (in the lab: **Deck**).
 
 ## What you need
 
