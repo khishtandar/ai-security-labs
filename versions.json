@@ -1,8 +1,8 @@
 {
- "version": "0.2.49",
+ "version": "0.2.50",
  "date": "2026-12-28",
  "changes": [
-  "Code & config opens without a password: read, change, save, restart and reset a lab's files directly."
+  "Small internal fixes. Nothing changes in the labs of the free edition."
  ],
- "image": "khishtandar/ai-security-labs@sha256:30fcef42c688d4273d721b0edc2ab10deff170304ca8796f6ab78f9f04aa8ce1"
+ "image": "khishtandar/ai-security-labs@sha256:b239da4c519118f52c220f64cd25cf6f0ba69cb831e69ecd64e0be8d8a88de47"
 }
