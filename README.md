@@ -20,7 +20,7 @@ the licence and the signed version files are what's here.
 - **C · Apps vs agents**: AI app vs AI agent · What an agent is made of: model, harness, tools
 - **D · Your data (RAG)**: RAG · Zero-click data theft · Customers sharing one vector database · Better retrieval
 - **E · Tools: MCP & skills**: Agent, tools and MCP · MCP servers and the gateway · MCP rug pull and tool permissions · Agent skills vs MCP
-- **F · Agents in action**: Browser agent: agentic CSRF · Multi-agent systems · AI code execution · Runaway agents and cost
+- **F · Agents in action**: Browser agent: agentic CSRF · Multi-agent systems (agentic AI) · AI code execution · Runaway agents and cost
 - **G · Real open-source harnesses**: Open WebUI: a chat harness · OpenClaw: a personal agent · Goose: a coding agent · OpenCode: a coding agent with a permission policy
 - **H · Supply chain**: Unsafe model files · Poisoned and made-up packages · A backdoor through training
 - **I · Gateways, tracing & guardrails**: AI gateway · Phoenix: see every AI request · LiteLLM modes · Guardrails · Automated red team · Chatbot promises · Test and monitor quality · Cost, speed and resilience

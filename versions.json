@@ -1,8 +1,10 @@
 {
- "version": "0.2.45",
- "date": "2026-12-26",
+ "version": "0.2.46",
+ "date": "2026-12-28",
  "changes": [
-  "No new lab content in the free edition: this version keeps both editions on the same number."
+  "Easier on a phone: the lab menu opens at the lab you are in and has a close button, and a slim bar lets you go to the lab before or after.",
+  "Clearer lab guides: the button names match the pages, passwords point to the Passwords page, and the guide about AI apps in the company explains every step.",
+  "The multi-agent lab is now called Multi-agent systems (agentic AI), and it explains the difference between agentic AI and an agent."
  ],
- "image": "khishtandar/ai-security-labs@sha256:b164797434adea5cf34fe2e75e2a628feaf89141518d7325125c2c88c54ae349"
+ "image": "khishtandar/ai-security-labs@sha256:8ebda2c21912dc905a88dcad438e4314a6fd2dda972674a97651015c18f035e1"
 }
