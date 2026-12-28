@@ -1,8 +1,8 @@
 {
- "version": "0.2.52",
+ "version": "0.2.53",
  "date": "2026-12-28",
  "changes": [
-  "Small internal fixes. Nothing changes in the labs of the free edition."
+  "Slides: two overview slides were cut off at the bottom (the lab list for stages A-D, and From the deck to the lab). They fit now."
  ],
- "image": "khishtandar/ai-security-labs@sha256:274fb4c4eff1b941c305b45b45d90d91cc418bd9352e13c430e325093adb1c93"
+ "image": "khishtandar/ai-security-labs@sha256:659517c064fdf05cb74d63c7125f2d7a8eda10367351d3705b47f40440c1ade6"
 }
