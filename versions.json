@@ -1,10 +1,8 @@
 {
- "version": "0.2.47",
+ "version": "0.2.48",
  "date": "2026-12-28",
  "changes": [
-  "New progress window: an update, a roll back and the unlock of the full labs now show the download, the steps and the time on a full page, and the lab opens by itself when it's ready. You see it from the next update on.",
-  "Safer updates: everything downloads before the labs stop. If the download fails, your version stays as it was.",
-  "Fixed: after an unlock the page could wait forever when both editions had the same version number."
+  "More reliable settings: the lab manager saves one change at a time, so quick clicks no longer lose an earlier choice."
  ],
- "image": "khishtandar/ai-security-labs@sha256:57f140e88486048989d5bf89e8a4c026d40110fa834aa0496f89ffeda9f448de"
+ "image": "khishtandar/ai-security-labs@sha256:823ca501561d3d68566b28ef208d74a302b6c71cecce5c51a8522b0c905ae795"
 }
