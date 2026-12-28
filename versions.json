@@ -1,10 +1,10 @@
 {
- "version": "0.2.46",
+ "version": "0.2.47",
  "date": "2026-12-28",
  "changes": [
-  "Easier on a phone: the lab menu opens at the lab you are in and has a close button, and a slim bar lets you go to the lab before or after.",
-  "Clearer lab guides: the button names match the pages, passwords point to the Passwords page, and the guide about AI apps in the company explains every step.",
-  "The multi-agent lab is now called Multi-agent systems (agentic AI), and it explains the difference between agentic AI and an agent."
+  "New progress window: an update, a roll back and the unlock of the full labs now show the download, the steps and the time on a full page, and the lab opens by itself when it's ready. You see it from the next update on.",
+  "Safer updates: everything downloads before the labs stop. If the download fails, your version stays as it was.",
+  "Fixed: after an unlock the page could wait forever when both editions had the same version number."
  ],
- "image": "khishtandar/ai-security-labs@sha256:8ebda2c21912dc905a88dcad438e4314a6fd2dda972674a97651015c18f035e1"
+ "image": "khishtandar/ai-security-labs@sha256:57f140e88486048989d5bf89e8a4c026d40110fa834aa0496f89ffeda9f448de"
 }
