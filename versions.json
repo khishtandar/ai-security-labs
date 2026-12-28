@@ -1,8 +1,8 @@
 {
- "version": "0.2.48",
+ "version": "0.2.49",
  "date": "2026-12-28",
  "changes": [
-  "More reliable settings: the lab manager saves one change at a time, so quick clicks no longer lose an earlier choice."
+  "Code & config opens without a password: read, change, save, restart and reset a lab's files directly."
  ],
- "image": "khishtandar/ai-security-labs@sha256:823ca501561d3d68566b28ef208d74a302b6c71cecce5c51a8522b0c905ae795"
+ "image": "khishtandar/ai-security-labs@sha256:30fcef42c688d4273d721b0edc2ab10deff170304ca8796f6ab78f9f04aa8ce1"
 }
