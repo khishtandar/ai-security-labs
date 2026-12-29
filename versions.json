@@ -1,8 +1,8 @@
 {
- "version": "0.2.55",
+ "version": "0.2.56",
  "date": "2026-12-28",
  "changes": [
-  "Small internal fixes. Nothing changes in the labs of the free edition."
+  "Slides: most slides are redrawn with their proper font, so the text is clearer. The content is the same."
  ],
- "image": "khishtandar/ai-security-labs@sha256:46746f56beda753b63537dfff52c5c41ae32f9337b0e134694d5a43687f0ba71"
+ "image": "khishtandar/ai-security-labs@sha256:83e91f78f0d87f1c5616cda12323907d96bc7919bc7b7e3f3260f2c5d988affe"
 }
