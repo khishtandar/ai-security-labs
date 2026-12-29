@@ -1,8 +1,9 @@
 {
- "version": "0.2.57",
- "date": "2026-12-28",
+ "version": "0.2.58",
+ "date": "2026-12-29",
  "changes": [
-  "Small fixes inside the lab. The labs and slides of this edition are the same."
+  "Example pictures in the labs: under the work area of a step you can open \"Example: what you should see\" and compare it with your own result. Click a picture to enlarge it.",
+  "Fixed: three attacks did not always work with the small model. In Lab D.2 the hidden picture is now really loaded, in Lab D.1 (step 5) the false document now fools the bot, and in Lab E.1 (step 4) the agent really deletes the files."
  ],
- "image": "khishtandar/ai-security-labs@sha256:deaa2807e3385b3f2e7336fff9c5ae6a8230740876eddb6f6721a6b628ae0602"
+ "image": "khishtandar/ai-security-labs@sha256:1bc12fb973f05303cd89b7a3dbe161d58d1cb5afc87a2cb4b79b152bbc5c0e17"
 }
