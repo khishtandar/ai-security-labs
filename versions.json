@@ -1,8 +1,8 @@
 {
- "version": "0.2.54",
+ "version": "0.2.55",
  "date": "2026-12-28",
  "changes": [
   "Small internal fixes. Nothing changes in the labs of the free edition."
  ],
- "image": "khishtandar/ai-security-labs@sha256:945a884882eb753c70e1f79018d4d23ab2d788f903e823a240bd56de01ed5fec"
+ "image": "khishtandar/ai-security-labs@sha256:46746f56beda753b63537dfff52c5c41ae32f9337b0e134694d5a43687f0ba71"
 }
