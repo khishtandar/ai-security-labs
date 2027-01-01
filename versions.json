@@ -1,8 +1,10 @@
 {
- "version": "0.2.64",
- "date": "2026-12-30",
+ "version": "0.2.65",
+ "date": "2027-01-01",
  "changes": [
-  "Small internal fixes. Nothing changes in the labs of the free edition."
+  "When a lab can't download or start, the page now shows the reason in plain words, what to do, and the full message with a Copy button. Examples: the download limit of Docker Hub, a full disk, a certificate problem, a port that is already in use.",
+  "A download that stands still for more than 2 minutes now says so.",
+  "The first start of a lab with AI models lists every model it downloads, with its progress."
  ],
- "image": "khishtandar/ai-security-labs@sha256:d5394cf5ef7df1f51f945040d793ad3e5941b82de0bba036dd12dc00119c4222"
+ "image": "khishtandar/ai-security-labs@sha256:fa00fef1cbe1b6a7a68a24d65b00f9e69903276e1231900891a0c38ecc4379b7"
 }
