@@ -1,10 +1,14 @@
 {
- "version": "0.2.65",
- "date": "2027-01-01",
+ "version": "0.2.66",
+ "date": "2027-01-02",
  "changes": [
-  "When a lab can't download or start, the page now shows the reason in plain words, what to do, and the full message with a Copy button. Examples: the download limit of Docker Hub, a full disk, a certificate problem, a port that is already in use.",
-  "A download that stands still for more than 2 minutes now says so.",
-  "The first start of a lab with AI models lists every model it downloads, with its progress."
+  "All labs were checked again: every page on a computer and at phone size, and the main buttons of the labs.",
+  "The example pictures open large when you click them.",
+  "The course coverage page and Lab L.2 show the lab numbers from the menu, and the links on the coverage page work.",
+  "Long prompts are no longer cut off in Labs I.3, H.3 and I.6, and Labs I.8 and E.3 show the question they send.",
+  "Lab K.1: the table with the AI's answers is easier to read. Labs B.4 and B.6 have their steps at the left, like the other labs.",
+  "On a phone, the lab diagrams have a readable size: swipe to see all of them.",
+  "Clearer messages when a lab isn't running or the model is slow."
  ],
- "image": "khishtandar/ai-security-labs@sha256:fa00fef1cbe1b6a7a68a24d65b00f9e69903276e1231900891a0c38ecc4379b7"
+ "image": "khishtandar/ai-security-labs@sha256:377ea0353d26a9530b1f5ea92a31d1e65c1550a1c0342708404248340bca1d8c"
 }
